@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}Profile · 60 Seconds of Fame{% endblock %}
+{% block body %}
+<section class="page-head"><div><p class="eyebrow">{{ 'Teacher' if user.is_super else 'Student' }}</p><h1>{{ user.full_name or user.username }}</h1></div></section>
+<div class="split">
+  <section aria-labelledby="acc-h">
+    <div class="sec-head"><h2 id="acc-h">Account</h2></div>
+    <dl class="kv">
+      <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
+      <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+      <div><dt>{{ 'Class' if user.is_super else 'Grade' }}</dt><dd>Grade {{ user.grade }}</dd></div>
+      <div><dt>Joined</dt><dd>{{ user.created_at.strftime('%d %b %Y') }}</dd></div>
+      {% if user.last_login %}<div><dt>Last sign-in</dt><dd><time datetime="{{ user.last_login.strftime('%Y-%m-%dT%H:%M:%SZ') }}" data-local>{{ user.last_login.strftime('%d %b, %H:%M') }} UTC</time></dd></div>{% endif %}
+      {% if not user.is_super %}<div><dt>Tests taken</dt><dd>{{ total }}</dd></div>
+      <div><dt>Accuracy</dt><dd>{{ accuracy ~ '%' if accuracy is not none else '–' }}</dd></div>{% endif %}
+    </dl>
+    {% if not user.is_super %}<p class="fine">Your grade is set at sign-up and can't be changed here.</p>
+    <p><a class="btn btn-quiet btn-sm" href="{{ url_for('export') }}">{{ icon('download') }}Download my data (CSV)</a></p>{% endif %}
+  </section>
+  <section aria-labelledby="pw-h">
+    <div class="sec-head"><h2 id="pw-h">Change password</h2></div>
+    <form method="post" class="form">
+      <div class="field"><label for="cp">Current password</label><input id="cp" name="current_password" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="np">New password</label><input id="np" name="new_password" type="password" autocomplete="new-password" minlength="6" required><span class="hint">At least 6 characters.</span></div>
+      <div class="field"><label for="cf">Confirm new password</label><input id="cf" name="confirm_password" type="password" autocomplete="new-password" minlength="6" required></div>
+      <button class="btn" type="submit">Update password</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

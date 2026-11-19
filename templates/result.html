@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, empty with context %}
+{% block title %}{{ LABELS[att.subject] }} results · 60 Seconds of Fame{% endblock %}
+{% block body %}
+<nav class="crumb" aria-label="Breadcrumb">
+  {% if mine %}<a href="{{ url_for('dashboard') }}">{{ icon('left') }}Dashboard</a>
+  {% else %}<a href="{{ url_for('report_student', uid=att.user_id) }}">{{ icon('left') }}Back to {{ att.user.username }}</a>{% endif %}
+</nav>
+
+<section class="res-hero">
+  <div>
+    <p class="eyebrow">{{ icon(ICONS[att.subject]) }}{{ LABELS[att.subject] }} · <time datetime="{{ att.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}" data-local>{{ att.created_at.strftime('%d %b, %H:%M') }} UTC</time></p>
+    <div class="score-fig"><span class="score">{{ att.score }}</span><span class="of">correct</span></div>
+    {% if is_pb %}<p class="pb">{{ icon('trend') }}New personal best<span>previous {{ prev_best }}</span></p>
+    {% elif first %}<p class="pb quiet">First recorded {{ LABELS[att.subject] }} test</p>{% endif %}
+  </div>
+  <dl class="res-stats">
+    <div><dt>Answered</dt><dd>{{ att.attempted }}</dd></div>
+    <div><dt>Accuracy</dt><dd>{{ att.accuracy }}%</dd></div>
+    <div><dt>Time taken</dt><dd>{{ (att.duration_s or 0)|round|int }}<small>s</small></dd></div>
+    <div><dt>Per answer</dt><dd>{% if avg_sec %}{{ avg_sec }}<small>s</small>{% else %}–{% endif %}</dd></div>
+  </dl>
+</section>
+<p class="summary">{{ n_wrong }} incorrect · {{ LABELS[att.subject] }} average {{ subj_avg }} · previous best {{ prev_best if prev_best is not none else 'none yet' }}</p>
+
+<div class="btn-row res-actions">
+  {% if mine %}
+  <a class="btn" href="{{ url_for('quiz', subject=att.subject) }}">{{ icon('play') }}Play again</a>
+  <a class="btn btn-quiet" href="{{ url_for('results') }}">{{ icon('list') }}Results history</a>
+  <a class="btn btn-quiet" href="{{ url_for('leaderboard', subject=att.subject) }}">{{ icon('bars') }}Leaderboard</a>
+  <a class="btn btn-quiet" href="{{ url_for('dashboard') }}">{{ icon('home') }}Dashboard</a>
+  {% else %}
+  <a class="btn btn-quiet" href="{{ url_for('report_student', uid=att.user_id) }}">{{ icon('left') }}Back to {{ att.user.username }}</a>
+  {% endif %}
+</div>
+
+<section class="reveal" data-review aria-labelledby="rv-h">
+  <div class="sec-head">
+    <h2 id="rv-h">Answer review</h2>
+    <div class="segmented" role="group" aria-label="Filter answers">
+      <button type="button" class="on" data-show="all" aria-pressed="true">All {{ att.answers|length }}</button>
+      <button type="button" data-show="wrong" aria-pressed="false" {% if not n_wrong %}disabled{% endif %}>Incorrect {{ n_wrong }}</button>
+    </div>
+  </div>
+  {% if att.answers %}
+  <ol class="review">
+    {% for r in att.answers %}<li class="rv {{ 'ok' if r.is_correct else 'bad' }}">
+      <span class="rv-mark" aria-hidden="true">{{ icon('check' if r.is_correct else 'x') }}</span>
+      <span class="sr-only">{{ 'Correct.' if r.is_correct else 'Incorrect.' }}</span>
+      <div class="rv-q">{{ r.question.text }}</div>
+      <div class="rv-a"><span class="lbl">Your answer</span><b>{{ r.chosen }}</b></div>
+      {% if not r.is_correct %}<div class="rv-c"><span class="lbl">Correct answer</span><b>{{ r.question.answer }}</b></div>{% endif %}
+    </li>{% endfor %}
+  </ol>
+  {% else %}{{ empty('No answers recorded', 'The timer ran out before any question was answered.', url_for('quiz', subject=att.subject) if mine else None, 'Play again') }}{% endif %}
+</section>
+{% endblock %}

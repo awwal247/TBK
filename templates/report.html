@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, empty with context %}
+{% block title %}Class report · 60 Seconds of Fame{% endblock %}
+{% block body %}
+{% set rlabel = ranges[rng][0] %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Grade {{ grade }}{% if user.full_name %} · {{ user.full_name }}{% endif %}</p>
+    <h1>Class report</h1>
+    <p class="muted lede">Multiplication tables for this grade: {{ tables|join(', ') }}</p>
+  </div>
+  <div id="export" class="export">
+    <p class="eyebrow">Export · all time</p>
+    <div class="btn-row">
+      <a class="btn btn-quiet btn-sm" href="{{ url_for('report_pdf') }}">{{ icon('file') }}PDF report</a>
+      <a class="btn btn-quiet btn-sm" href="{{ url_for('report_csv') }}">{{ icon('download') }}Summary CSV</a>
+      <a class="btn btn-quiet btn-sm" href="{{ url_for('report_attempts_csv') }}">{{ icon('download') }}All attempts CSV</a>
+    </div>
+  </div>
+</section>
+
+{% if rows %}
+<section class="reveal" aria-label="Overview">
+  <dl class="metrics">
+    <div><dt>Students</dt><dd>{{ overview.students }}</dd><small>{{ overview.active }} with tests{% if rng != 'all' %} · {{ rlabel|lower }}{% endif %}</small></div>
+    <div><dt>Tests taken</dt><dd>{{ overview.attempts }}</dd><small>{{ rlabel }}</small></div>
+    <div><dt>Class accuracy</dt><dd>{{ overview.acc ~ '%' if overview.acc is not none else '–' }}</dd><small>correct of answered</small></div>
+  </dl>
+  <table class="plain sum">
+    <thead><tr><th scope="col">Subject</th><th scope="col">Tests</th><th scope="col">Avg score</th><th scope="col">Accuracy</th></tr></thead>
+    <tbody>{% for key in SUBJECTS %}{% set s = summary[key] %}<tr><th scope="row">{{ LABELS[key] }}</th><td>{{ s.count }}</td><td>{{ s.avg if s.avg is not none else '–' }}</td><td>{{ s.acc ~ '%' if s.acc is not none else '–' }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+<section id="analytics" class="reveal" aria-labelledby="heat-h">
+  <div class="sec-head">
+    <h2 id="heat-h">Performance heatmap</h2>
+    <div class="segmented" role="tablist" aria-label="Heatmap view">
+      <button type="button" role="tab" class="on" aria-selected="true" data-view="subjects">By subject</button>
+      <button type="button" role="tab" aria-selected="false" data-view="tables">Times tables</button>
+    </div>
+  </div>
+  <p class="fine top">Accuracy (% of answers correct) · {{ rlabel }}. A dash means no answers yet.</p>
+
+  <div data-view-panel="subjects">
+    <table class="heat">
+      <thead><tr><th scope="col" class="hn">Student</th>{% for k in shown %}<th scope="col">{{ LABELS[k] }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in rows %}<tr><th scope="row" class="hn"><button type="button" class="name" data-student="{{ r.user.id }}">{{ r.user.username }}</button></th>
+        {% for k in shown %}{% set d = r.subjects[k] %}<td class="hc {{ heat_band(d.acc, d.answered) }}" title="{{ r.user.username }}, {{ LABELS[k] }}: {{ d.acc ~ '% from ' ~ d.answered ~ ' answers' if d.answered else 'no answers' }}">{{ d.acc if d.answered else '–' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <div data-view-panel="tables" hidden>
+    <table class="heat">
+      <thead><tr><th scope="col" class="hn">Student</th>{% for t in tables %}<th scope="col">×{{ t }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in rows %}<tr><th scope="row" class="hn"><button type="button" class="name" data-student="{{ r.user.id }}">{{ r.user.username }}</button></th>
+        {% for t in tables %}{% set d = r.tables.get(t) %}<td class="hc {{ heat_band(d.acc, d.n) if d else 'none' }}" title="{{ r.user.username }}, ×{{ t }}: {{ d.acc ~ '% from ' ~ d.n ~ ' answers' if d else 'no answers' }}">{{ d.acc if d else '–' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <ul class="legend" aria-label="Heatmap legend">
+    <li><i class="sw h4"></i>85% and above</li><li><i class="sw h3"></i>70–84%</li><li><i class="sw h2"></i>50–69%</li><li><i class="sw h1"></i>Below 50%</li><li><i class="sw none"></i>No data</li>
+  </ul>
+</section>
+{% endif %}
+
+<section id="students" class="reveal" aria-labelledby="stu-h">
+  <div class="sec-head"><h2 id="stu-h">Students</h2><p class="muted">{{ rows|length }} in Grade {{ grade }}</p></div>
+
+  {% if rows %}
+  <div class="toolbar">
+    <div class="search" role="search">
+      {{ icon('search') }}
+      <input id="q" type="search" placeholder="Search by username or email" autocomplete="off" aria-label="Search students" aria-controls="q-results" aria-expanded="false">
+      <span id="q-spin" class="spin" hidden aria-hidden="true"></span>
+      <button type="button" id="q-clear" class="clear" hidden aria-label="Clear search">{{ icon('x') }}</button>
+      <div id="q-results" class="q-results" hidden></div>
+    </div>
+    <details class="filters">
+      <summary class="btn btn-quiet btn-sm">{{ icon('filter') }}Filters{% if nfilters %}<span class="count">{{ nfilters }}</span>{% endif %}</summary>
+      <form method="get" action="{{ url_for('report') }}#students" class="filter-pop">
+        <div class="field"><label for="f-sub">Subject</label><select id="f-sub" name="subject"><option value="">All subjects</option>{% for k in SUBJECTS %}<option value="{{ k }}" {% if k == subj %}selected{% endif %}>{{ LABELS[k] }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="f-rng">Date range</label><select id="f-rng" name="range">{% for k, v in ranges.items() %}<option value="{{ k }}" {% if k == rng %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}</select></div>
+        <div class="btn-row"><button class="btn btn-sm" type="submit">Apply</button><a class="btn btn-quiet btn-sm" href="{{ url_for('report') }}#students">Reset</a></div>
+      </form>
+    </details>
+    {% if nfilters %}<div class="chips">
+      {% if subj %}<a class="chip" href="{{ url_for('report', range=rng if rng != 'all' else None) }}#students" aria-label="Remove subject filter: {{ LABELS[subj] }}">{{ LABELS[subj] }}{{ icon('x') }}</a>{% endif %}
+      {% if rng != 'all' %}<a class="chip" href="{{ url_for('report', subject=subj or None) }}#students" aria-label="Remove date filter: {{ rlabel }}">{{ rlabel }}{{ icon('x') }}</a>{% endif %}
+    </div>{% endif %}
+  </div>
+
+  <table class="stu">
+    <thead><tr><th scope="col">Student</th><th scope="col">Tests</th>
+      {% for k in shown %}<th scope="col">{{ LABELS[k] }}<small>Best · Avg · Acc</small></th>{% endfor %}
+      {% if not subj or subj == 'mult' %}<th scope="col">Needs practice</th>{% endif %}<th scope="col">Last active</th></tr></thead>
+    <tbody>
+    {% for r in rows %}<tr>
+      <th scope="row"><button type="button" class="name" data-student="{{ r.user.id }}">{{ r.user.username }}</button></th>
+      <td data-label="Tests">{{ r.attempts }}</td>
+      {% for k in shown %}{% set d = r.subjects[k] %}<td data-label="{{ LABELS[k] }}">{% if d.count %}<b>{{ d.best }}</b> · {{ d.avg }} · {{ d.acc }}%{% else %}<span class="muted">No tests</span>{% endif %}</td>{% endfor %}
+      {% if not subj or subj == 'mult' %}<td data-label="Needs practice">{% for t in r.weak %}<span class="pill">×{{ t }}</span>{% else %}<span class="muted">–</span>{% endfor %}</td>{% endif %}
+      <td data-label="Last active">{% if r.last %}<time datetime="{{ r.last.strftime('%Y-%m-%dT%H:%M:%SZ') }}" data-local="day">{{ r.last.strftime('%d %b') }}</time>{% else %}<span class="muted">–</span>{% endif %}</td>
+    </tr>{% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  {{ empty('No students yet', 'Students who sign up for Grade ' ~ grade ~ ' will appear here once they register.') }}
+  {% endif %}
+</section>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" hidden tabindex="-1">
+  <header class="dr-head">
+    <div><p class="eyebrow">Student</p><h2 id="dr-title">Student</h2></div>
+    <button type="button" class="icon-btn" id="dr-close" aria-label="Close student panel">{{ icon('x') }}</button>
+  </header>
+  <div class="dr-body" id="dr-body"></div>
+  <footer class="dr-foot" id="dr-foot"></footer>
+</aside>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='report.js') }}" defer></script>{% endblock %}

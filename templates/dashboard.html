@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, empty, timeline with context %}
+{% block title %}Dashboard · 60 Seconds of Fame{% endblock %}
+{% block body %}
+{% set nm = user.full_name or user.username %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Grade {{ user.grade }}</p>
+    <h1 data-greeting data-name="{{ nm }}">Hello, {{ nm }}</h1>
+    <p class="muted lede">Sixty seconds per test. Answer as many as you can.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-quiet" href="{{ url_for('leaderboard') }}">{{ icon('bars') }}Leaderboard</a>
+    <a class="btn btn-quiet" href="{{ url_for('results') }}">{{ icon('list') }}My results</a>
+  </div>
+</section>
+
+{% macro subj(key, cls) %}{% set s = stats[key] %}
+<article class="subj subj-{{ key }}">
+  <p class="eyebrow">{{ icon(ICONS[key]) }}{{ LABELS[key] }}</p>
+  <div class="subj-fig"><span class="num">{{ s.best if s.count else '–' }}</span><span class="cap">best score</span></div>
+  <p class="subj-meta">{% if s.count %}Average {{ s.avg }} · {{ s.count }} test{{ 's' if s.count != 1 }}{% else %}No tests yet{% endif %}{% if key == 'mult' %} · Tables {{ tables|join(', ') }}{% endif %}</p>
+  <a class="btn {{ cls }}" href="{{ url_for('quiz', subject=key) }}">{{ icon('play') }}Start {{ LABELS[key] }}</a>
+</article>{% endmacro %}
+
+<section id="play" class="play reveal" aria-label="Start a test">
+  {{ subj('math', '') }}
+  {{ subj('english', '') }}
+  {{ subj('mult', 'btn-quiet') }}
+</section>
+
+<div class="dash-cols">
+  <section class="reveal" aria-labelledby="hist-h">
+    <div class="sec-head"><h2 id="hist-h">Recent tests</h2>{% if attempts %}<a class="link" href="{{ url_for('results') }}">View all</a>{% endif %}</div>
+    {% if attempts %}{{ timeline(attempts) }}
+    {% else %}{{ empty('No tests yet', 'Your first 60-second test will show up here with its score, accuracy and time.', '#play', 'Start a test') }}{% endif %}
+  </section>
+
+  <aside class="side">
+    <section class="reveal" aria-labelledby="act-h">
+      <div class="sec-head"><h2 id="act-h">Last 7 days</h2></div>
+      <div class="activity">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Tests taken on {{ week_days }} of the last 7 days, {{ week_total }} in total">
+            <g transform="rotate(-90 50 50)">{% for d in week %}<circle class="seg {{ 'on' if d.n }}" cx="50" cy="50" r="40" pathLength="7" stroke-dasharray="0.84 6.16" stroke-dashoffset="{{ -loop.index0 }}"><title>{{ d.date.strftime('%a %d %b') }}: {{ d.n }} test{{ 's' if d.n != 1 }}</title></circle>{% endfor %}</g>
+          </svg>
+          <div class="ring-c"><b>{{ week_total }}</b><small>test{{ 's' if week_total != 1 }}</small></div>
+        </div>
+        <dl class="facts">
+          <div><dt>Active days</dt><dd>{{ week_days }} of 7</dd></div>
+          <div><dt>All-time tests</dt><dd>{{ total }}</dd></div>
+          <div><dt>Accuracy</dt><dd>{{ accuracy ~ '%' if accuracy is not none else '–' }}</dd></div>
+        </dl>
+      </div>
+      <p class="fine">Each segment is one day (UTC), oldest first, ending today.</p>
+    </section>
+
+    <section class="reveal" aria-labelledby="st-h">
+      <div class="sec-head"><h2 id="st-h">Your standing</h2></div>
+      <ul class="standing">
+        {% for key in SUBJECTS %}{% set st = standing[key] %}
+        <li><a href="{{ url_for('leaderboard', subject=key) }}"><span>{{ LABELS[key] }}</span>{% if st %}<b>#{{ st.rank }}</b><small>of {{ st.of }}</small>{% else %}<small>Not ranked yet</small>{% endif %}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<section id="achievements" class="reveal" aria-labelledby="ach-h">
+  <div class="sec-head"><h2 id="ach-h">Achievements</h2><p class="muted">{{ achievements|selectattr('earned')|list|length }} of {{ achievements|length }} earned</p></div>
+  <ul class="ach-list">
+    {% for a in achievements %}<li class="ach {{ 'on' if a.earned else 'off' }}">
+      <span class="ach-badge" aria-hidden="true">{{ icon(a.icon) }}</span>
+      <div><h3>{{ a.title }}<span class="sr-only"> — {{ 'earned' if a.earned else 'locked' }}</span></h3>
+      <p>{{ a.desc }}</p>
+      <p class="ach-prog">{% if a.earned %}{{ icon('check') }}Earned{% else %}{{ icon('lock') }}{{ a.progress }}{% endif %}</p></div>
+    </li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

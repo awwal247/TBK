@@ -1,0 +1,7 @@
+{
+  "builds": [
+    { "src": "app.py", "use": "@vercel/python",
+      "config": { "includeFiles": ["templates/**", "static/**", "data/**"] } }
+  ],
+  "routes": [{ "src": "/(.*)", "dest": "app.py" }]
+}

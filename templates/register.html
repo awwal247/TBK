@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Create account · 60 Seconds of Fame{% endblock %}
+{% block flashes %}{% endblock %}
+{% block body %}
+<section class="auth">
+  <div class="auth-copy">
+    <p class="eyebrow">Create your account</p>
+    <h1>Pick your grade.<br>Start the clock.</h1>
+    <p class="muted">Your grade decides which multiplication tables you practise. It can't be changed after sign-up.</p>
+  </div>
+  <form method="post" class="auth-form form">
+    <h2>Create account</h2>
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<p class="form-error" role="alert">{{ m }}</p>{% endfor %}{% endwith %}
+    <div class="field"><label for="u">Username</label><input id="u" name="username" required minlength="3" maxlength="20" autocomplete="username"><span class="hint">3–20 letters, numbers or underscores.</span></div>
+    <div class="field"><label for="e">Email</label><input id="e" name="email" type="email" required autocomplete="email"></div>
+    <div class="field"><label for="g">Grade</label><select id="g" name="grade" required><option value="">Choose your grade</option>{% for g in range(1, 6) %}<option value="{{ g }}">Grade {{ g }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="p">Password</label><input id="p" name="password" type="password" required minlength="6" autocomplete="new-password"><span class="hint">At least 6 characters.</span></div>
+    <button class="btn btn-block" type="submit">Sign up</button>
+    <p class="muted small">Already registered? <a class="link" href="{{ url_for('login') }}">Log in</a></p>
+  </form>
+</section>
+{% endblock %}

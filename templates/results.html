@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, empty, timeline with context %}
+{% block title %}My results · 60 Seconds of Fame{% endblock %}
+{% block body %}
+<section class="page-head">
+  <div><p class="eyebrow">History</p><h1>My results</h1><p class="muted lede">{{ total }} test{{ 's' if total != 1 }} taken. Open any test to review every answer.</p></div>
+  {% if total %}<a class="btn btn-quiet" href="{{ url_for('export') }}">{{ icon('download') }}Download my data (CSV)</a>{% endif %}
+</section>
+{% if total %}
+<nav class="segmented controls" aria-label="Subject">
+  <a href="{{ url_for('results') }}" {% if not subject %}class="on" aria-current="page"{% endif %}>All {{ total }}</a>
+  {% for key in SUBJECTS %}<a href="{{ url_for('results', subject=key) }}" {% if key == subject %}class="on" aria-current="page"{% endif %}>{{ LABELS[key] }} {{ counts[key] }}</a>{% endfor %}
+</nav>
+{% if attempts %}{{ timeline(attempts) }}{% if more %}<p class="fine">Showing the latest 200. {{ more }} older tests are in your CSV download.</p>{% endif %}
+{% else %}{{ empty('No ' ~ LABELS[subject] ~ ' tests yet', 'Tests you take in this subject will be listed here.', url_for('quiz', subject=subject), 'Start ' ~ LABELS[subject]) }}{% endif %}
+{% else %}{{ empty('No tests yet', 'Take a 60-second test and your results will be saved here.', url_for('dashboard') ~ '#play', 'Start a test') }}{% endif %}
+{% endblock %}

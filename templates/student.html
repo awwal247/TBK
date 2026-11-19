@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, empty, timeline with context %}
+{% block title %}{{ st.user.username }} · 60 Seconds of Fame{% endblock %}
+{% block body %}
+<nav class="crumb" aria-label="Breadcrumb"><a href="{{ url_for('report') }}#students">{{ icon('left') }}Back to class</a></nav>
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Grade {{ grade }} · Student</p>
+    <h1>{{ st.user.username }}</h1>
+    <p class="muted lede">{{ st.user.email }} · joined {{ st.user.created_at.strftime('%d %b %Y') }} · {{ st.attempts }} test{{ 's' if st.attempts != 1 }}</p>
+  </div>
+  <a class="btn btn-quiet" href="{{ url_for('report_student_pdf', uid=st.user.id) }}">{{ icon('file') }}PDF for this student</a>
+</section>
+
+<section class="reveal" aria-labelledby="perf-h">
+  <div class="sec-head"><h2 id="perf-h">Performance by subject</h2></div>
+  <div class="analysis">
+    {% for k, n in LABELS.items() %}{% set d = st.subjects[k] %}{% set sc = series[k] %}
+    <article class="an-row">
+      <div>
+        <h3>{{ icon(ICONS[k]) }}{{ n }}</h3>
+        {% if d.count %}
+        <dl class="mini-facts">
+          <div><dt>Tests</dt><dd>{{ d.count }}</dd></div><div><dt>Best</dt><dd>{{ d.best }}</dd></div><div><dt>Average</dt><dd>{{ d.avg }}</dd></div>
+          <div><dt>Accuracy</dt><dd>{{ d.acc }}%</dd></div><div><dt>Per answer</dt><dd>{{ d.avg_sec }}s</dd></div><div><dt>Practised</dt><dd>{{ d.minutes }} min</dd></div>
+        </dl>
+        {% else %}<p class="muted">No {{ n|lower }} tests yet.</p>{% endif %}
+      </div>
+      <div class="an-chart">
+        {% if sc|length >= 2 %}{% set pts = spark_points(sc) %}
+        <svg class="spark" viewBox="0 0 300 72" role="img" aria-label="{{ n }} score per test, {{ sc|length }} tests, from {{ sc[0] }} to {{ sc[-1] }}">
+          <line x1="6" y1="66" x2="294" y2="66" class="base"/>
+          <polyline points="{% for x, y in pts %}{{ x }},{{ y }} {% endfor %}" class="line"/>
+          <circle cx="{{ pts[-1][0] }}" cy="{{ pts[-1][1] }}" r="3.5" class="dot"/>
+        </svg>
+        <p class="fine">Score per test, oldest to newest. Top of chart = {{ sc|max }}.</p>
+        {% elif sc %}<p class="fine">One test so far. A trend appears after two.</p>{% endif %}
+      </div>
+    </article>{% endfor %}
+  </div>
+</section>
+
+<section class="reveal" aria-labelledby="tab-h">
+  <div class="sec-head"><h2 id="tab-h">Multiplication accuracy by table</h2>{% if st.weak %}<p class="muted">Needs practice: {% for t in st.weak %}<span class="pill">×{{ t }}</span>{% endfor %}</p>{% endif %}</div>
+  {% if st.tables %}
+  <table class="heat one">
+    <thead><tr>{% for t in tables %}<th scope="col">×{{ t }}</th>{% endfor %}</tr></thead>
+    <tbody><tr>{% for t in tables %}{% set d = st.tables.get(t) %}<td class="hc {{ heat_band(d.acc, d.n) if d else 'none' }}" title="×{{ t }}: {{ d.acc ~ '% from ' ~ d.n ~ ' answers' if d else 'no answers' }}">{{ d.acc if d else '–' }}</td>{% endfor %}</tr></tbody>
+  </table>
+  <ul class="legend"><li><i class="sw h4"></i>85%+</li><li><i class="sw h3"></i>70–84%</li><li><i class="sw h2"></i>50–69%</li><li><i class="sw h1"></i>Below 50%</li><li><i class="sw none"></i>No data</li></ul>
+  {% else %}{{ empty('No multiplication tests yet', 'Accuracy for each times table appears after the first multiplication test.') }}{% endif %}
+</section>
+
+<section class="reveal" aria-labelledby="miss-h">
+  <div class="sec-head"><h2 id="miss-h">Most missed questions</h2></div>
+  {% if missed %}
+  <ol class="missed">{% for m in missed %}<li><span class="mq">{{ m.text }}</span><span class="ma">Answer <b>{{ m.answer }}</b></span><span class="mn">Missed {{ m.wrong }} of {{ m.seen }} · {{ LABELS[m.subject] }}</span></li>{% endfor %}</ol>
+  {% else %}{{ empty('No missed questions', 'Questions this student gets wrong will be listed here.') }}{% endif %}
+</section>
+
+<section class="reveal" aria-labelledby="all-h">
+  <div class="sec-head"><h2 id="all-h">All tests</h2></div>
+  {% if atts %}{{ timeline(atts) }}{% else %}{{ empty('No tests yet', 'This student has not taken a test.') }}{% endif %}
+</section>
+{% endblock %}

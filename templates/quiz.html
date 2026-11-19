@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ LABELS[subject] }} · 60 Seconds of Fame{% endblock %}
+{% block body_class %}quiz-page{% endblock %}
+{% block flashes %}{% endblock %}
+{% block body %}
+<div id="app" data-subject="{{ subject }}" data-seconds="{{ seconds }}" data-dashboard="{{ url_for('dashboard') }}">
+
+  <section id="intro" class="q-intro">
+    <p class="eyebrow">{{ icon(ICONS[subject]) }}{{ LABELS[subject] }}</p>
+    <h1>{{ seconds }} seconds.<br>As many as you can.</h1>
+    <ul class="rules">
+      <li>Tap an answer and the next question appears straight away.</li>
+      <li>The timer starts when the first question loads.</li>
+      {% if subject == 'mult' %}<li>Grade {{ user.grade }} tables: {{ tables|join(', ') }}.</li>{% endif %}
+      <li>Your score is the number of correct answers.</li>
+    </ul>
+    <div class="btn-row">
+      <button class="btn btn-lg" id="startBtn" type="button">{{ icon('play') }}Start</button>
+      <a class="btn btn-quiet btn-lg" href="{{ url_for('dashboard') }}">Back</a>
+    </div>
+  </section>
+
+  <section id="game" class="stage" hidden aria-label="Test in progress">
+    <div class="stage-top">
+      <button type="button" class="icon-btn" id="exitBtn" aria-label="Leave test">{{ icon('x') }}</button>
+      <span class="stage-sub">{{ LABELS[subject] }}</span>
+      <div class="timer-box">
+        <span id="tnote" class="tnote" hidden></span>
+        <div id="timer" class="timer" data-state="normal" role="timer" aria-label="Time remaining"><b id="time">{{ seconds }}</b><small>s</small></div>
+      </div>
+    </div>
+    <div class="timebar" aria-hidden="true"><div id="fill"></div></div>
+    <div class="progress">
+      <div id="track" class="track" aria-hidden="true"></div>
+      <span id="qno" class="qno">Question 1</span>
+      <span class="qdone"><b id="count">0</b> answered</span>
+    </div>
+    <div class="q-body">
+      <div class="q-text">
+        <h2 id="qtext" class="q" hidden></h2>
+        <div id="qskel" class="qskel" aria-hidden="true"><div class="sk"></div><div class="sk"></div></div>
+        <div id="qerr" class="qerr" hidden>
+          <h2>Couldn't load the questions</h2>
+          <p>Check your connection and try again.</p>
+          <button type="button" class="btn btn-quiet" id="retryBtn">{{ icon('refresh') }}Try again</button>
+        </div>
+      </div>
+      <div id="opts" class="opts" role="group" aria-labelledby="qtext"></div>
+      <p class="keyhint">Tip: press 1–4 to answer</p>
+    </div>
+  </section>
+
+  <section id="saving" class="saving" hidden>
+    <h2 id="saveTitle">Time.</h2>
+    <p id="saveText">Saving your results…</p>
+    <div class="indet" id="saveBar"></div>
+    <div class="btn-row" id="saveActions" hidden>
+      <button class="btn btn-quiet" type="button" id="saveRetry">{{ icon('refresh') }}Try again</button>
+      <a class="btn btn-quiet" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </div>
+  </section>
+
+  <p class="sr-only" id="sr" aria-live="assertive"></p>
+
+  <dialog id="exitDlg" aria-labelledby="exitTitle">
+    <h2 id="exitTitle">Leave this test?</h2>
+    <p>Your answers so far won't be saved, and the timer keeps running while this is open.</p>
+    <div class="btn-row">
+      <button type="button" class="btn" id="keepBtn">Keep playing</button>
+      <button type="button" class="btn btn-quiet" id="leaveBtn">Leave test</button>
+    </div>
+  </dialog>
+</div>
+<script src="{{ url_for('static', filename='quiz.js') }}"></script>
+{% endblock %}

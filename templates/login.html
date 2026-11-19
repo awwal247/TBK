@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Log in · 60 Seconds of Fame{% endblock %}
+{% block flashes %}{% endblock %}
+{% block body %}
+<section class="auth">
+  <div class="auth-copy">
+    <p class="eyebrow">English · Mathematics · Multiplication</p>
+    <h1>Sixty seconds.<br>As many right answers as you can.</h1>
+    <p class="muted">Take a timed test, review every answer, and see where you stand on the class leaderboard.</p>
+  </div>
+  <form method="post" class="auth-form form" novalidate>
+    <h2>Log in</h2>
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<p class="form-error" role="alert">{{ m }}</p>{% endfor %}{% endwith %}
+    <div class="field"><label for="u">Username or email</label><input id="u" name="username" autocomplete="username" required autofocus></div>
+    <div class="field"><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-block" type="submit">Log in</button>
+    <p class="muted small">New here? <a class="link" href="{{ url_for('register') }}">Create an account</a></p>
+  </form>
+</section>
+{% endblock %}

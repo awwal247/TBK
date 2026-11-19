@@ -1,0 +1,6349 @@
+[
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "50 + 47 = ?",
+  "answer": "97",
+  "options": [
+   "97",
+   "89",
+   "92",
+   "103"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "16 + 22 = ?",
+  "answer": "38",
+  "options": [
+   "38",
+   "35",
+   "37",
+   "39"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "63 + 32 = ?",
+  "answer": "95",
+  "options": [
+   "95",
+   "90",
+   "85",
+   "86"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "83 + 24 = ?",
+  "answer": "107",
+  "options": [
+   "107",
+   "97",
+   "102",
+   "110"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "41 + 80 = ?",
+  "answer": "121",
+  "options": [
+   "121",
+   "123",
+   "125",
+   "118"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "36 + 85 = ?",
+  "answer": "121",
+  "options": [
+   "121",
+   "112",
+   "129",
+   "128"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "22 + 78 = ?",
+  "answer": "100",
+  "options": [
+   "100",
+   "91",
+   "99",
+   "98"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "33 + 60 = ?",
+  "answer": "93",
+  "options": [
+   "93",
+   "100",
+   "102",
+   "87"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "53 + 69 = ?",
+  "answer": "122",
+  "options": [
+   "122",
+   "113",
+   "123",
+   "127"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "78 + 28 = ?",
+  "answer": "106",
+  "options": [
+   "106",
+   "97",
+   "115",
+   "102"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "66 + 16 = ?",
+  "answer": "82",
+  "options": [
+   "82",
+   "72",
+   "83",
+   "84"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "92 + 98 = ?",
+  "answer": "190",
+  "options": [
+   "190",
+   "184",
+   "188",
+   "198"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "28 + 97 = ?",
+  "answer": "125",
+  "options": [
+   "125",
+   "129",
+   "115",
+   "117"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "12 + 53 = ?",
+  "answer": "65",
+  "options": [
+   "65",
+   "73",
+   "67",
+   "60"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "54 + 40 = ?",
+  "answer": "94",
+  "options": [
+   "94",
+   "91",
+   "99",
+   "85"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "62 + 73 = ?",
+  "answer": "135",
+  "options": [
+   "135",
+   "139",
+   "133",
+   "126"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "98 + 29 = ?",
+  "answer": "127",
+  "options": [
+   "127",
+   "129",
+   "125",
+   "118"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "93 + 40 = ?",
+  "answer": "133",
+  "options": [
+   "133",
+   "142",
+   "123",
+   "126"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "62 + 82 = ?",
+  "answer": "144",
+  "options": [
+   "144",
+   "145",
+   "147",
+   "150"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "68 + 65 = ?",
+  "answer": "133",
+  "options": [
+   "133",
+   "136",
+   "141",
+   "126"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "76 + 25 = ?",
+  "answer": "101",
+  "options": [
+   "101",
+   "98",
+   "100",
+   "102"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "30 + 86 = ?",
+  "answer": "116",
+  "options": [
+   "116",
+   "112",
+   "113",
+   "118"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "34 + 68 = ?",
+  "answer": "102",
+  "options": [
+   "102",
+   "104",
+   "109",
+   "93"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "42 + 11 = ?",
+  "answer": "53",
+  "options": [
+   "53",
+   "50",
+   "43",
+   "63"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "63 + 27 = ?",
+  "answer": "90",
+  "options": [
+   "90",
+   "80",
+   "81",
+   "99"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "22 + 19 = ?",
+  "answer": "41",
+  "options": [
+   "41",
+   "50",
+   "36",
+   "38"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "64 + 71 = ?",
+  "answer": "135",
+  "options": [
+   "135",
+   "130",
+   "125",
+   "134"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "95 + 83 = ?",
+  "answer": "178",
+  "options": [
+   "178",
+   "170",
+   "171",
+   "174"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "31 + 44 = ?",
+  "answer": "75",
+  "options": [
+   "75",
+   "73",
+   "83",
+   "84"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "82 + 56 = ?",
+  "answer": "138",
+  "options": [
+   "138",
+   "145",
+   "142",
+   "135"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "11 + 94 = ?",
+  "answer": "105",
+  "options": [
+   "105",
+   "107",
+   "95",
+   "111"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "75 + 95 = ?",
+  "answer": "170",
+  "options": [
+   "170",
+   "161",
+   "163",
+   "180"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "37 + 82 = ?",
+  "answer": "119",
+  "options": [
+   "119",
+   "120",
+   "114",
+   "115"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "52 + 51 = ?",
+  "answer": "103",
+  "options": [
+   "103",
+   "105",
+   "99",
+   "93"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "14 + 69 = ?",
+  "answer": "83",
+  "options": [
+   "83",
+   "80",
+   "79",
+   "87"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "48 + 89 = ?",
+  "answer": "137",
+  "options": [
+   "137",
+   "136",
+   "138",
+   "130"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "44 + 84 = ?",
+  "answer": "128",
+  "options": [
+   "128",
+   "129",
+   "138",
+   "118"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "20 + 79 = ?",
+  "answer": "99",
+  "options": [
+   "99",
+   "105",
+   "107",
+   "94"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "16 + 24 = ?",
+  "answer": "40",
+  "options": [
+   "40",
+   "32",
+   "46",
+   "31"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "32 + 91 = ?",
+  "answer": "123",
+  "options": [
+   "123",
+   "121",
+   "129",
+   "132"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "94 + 72 = ?",
+  "answer": "166",
+  "options": [
+   "166",
+   "160",
+   "164",
+   "159"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "84 + 32 = ?",
+  "answer": "116",
+  "options": [
+   "116",
+   "107",
+   "106",
+   "115"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "90 + 46 = ?",
+  "answer": "136",
+  "options": [
+   "136",
+   "144",
+   "145",
+   "130"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "30 + 72 = ?",
+  "answer": "102",
+  "options": [
+   "102",
+   "105",
+   "98",
+   "108"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "11 + 59 = ?",
+  "answer": "70",
+  "options": [
+   "70",
+   "80",
+   "75",
+   "78"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "52 + 16 = ?",
+  "answer": "68",
+  "options": [
+   "68",
+   "66",
+   "59",
+   "69"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "14 + 35 = ?",
+  "answer": "49",
+  "options": [
+   "49",
+   "40",
+   "55",
+   "47"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "45 + 59 = ?",
+  "answer": "104",
+  "options": [
+   "104",
+   "96",
+   "98",
+   "99"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "32 + 56 = ?",
+  "answer": "88",
+  "options": [
+   "88",
+   "83",
+   "93",
+   "94"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "23 + 62 = ?",
+  "answer": "85",
+  "options": [
+   "85",
+   "90",
+   "91",
+   "94"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "55 + 81 = ?",
+  "answer": "136",
+  "options": [
+   "136",
+   "137",
+   "140",
+   "143"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "75 + 67 = ?",
+  "answer": "142",
+  "options": [
+   "142",
+   "152",
+   "138",
+   "134"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "60 + 29 = ?",
+  "answer": "89",
+  "options": [
+   "89",
+   "97",
+   "83",
+   "84"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "75 + 30 = ?",
+  "answer": "105",
+  "options": [
+   "105",
+   "115",
+   "100",
+   "111"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "45 + 54 = ?",
+  "answer": "99",
+  "options": [
+   "99",
+   "89",
+   "91",
+   "105"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "85 + 89 = ?",
+  "answer": "174",
+  "options": [
+   "174",
+   "180",
+   "172",
+   "167"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "48 + 79 = ?",
+  "answer": "127",
+  "options": [
+   "127",
+   "130",
+   "131",
+   "125"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "18 + 70 = ?",
+  "answer": "88",
+  "options": [
+   "88",
+   "85",
+   "86",
+   "79"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "98 + 67 = ?",
+  "answer": "165",
+  "options": [
+   "165",
+   "163",
+   "172",
+   "167"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "addition",
+  "text": "29 + 35 = ?",
+  "answer": "64",
+  "options": [
+   "64",
+   "57",
+   "68",
+   "70"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "81 - 10 = ?",
+  "answer": "71",
+  "options": [
+   "71",
+   "64",
+   "72",
+   "76"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "145 - 12 = ?",
+  "answer": "133",
+  "options": [
+   "133",
+   "136",
+   "123",
+   "141"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "77 - 21 = ?",
+  "answer": "56",
+  "options": [
+   "56",
+   "48",
+   "58",
+   "47"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "131 - 18 = ?",
+  "answer": "113",
+  "options": [
+   "113",
+   "106",
+   "123",
+   "116"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "76 - 20 = ?",
+  "answer": "56",
+  "options": [
+   "56",
+   "63",
+   "62",
+   "55"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "128 - 23 = ?",
+  "answer": "105",
+  "options": [
+   "105",
+   "108",
+   "109",
+   "95"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "64 - 27 = ?",
+  "answer": "37",
+  "options": [
+   "37",
+   "42",
+   "36",
+   "38"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "56 - 25 = ?",
+  "answer": "31",
+  "options": [
+   "31",
+   "32",
+   "25",
+   "37"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "91 - 26 = ?",
+  "answer": "65",
+  "options": [
+   "65",
+   "74",
+   "69",
+   "63"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "71 - 15 = ?",
+  "answer": "56",
+  "options": [
+   "56",
+   "49",
+   "63",
+   "55"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "143 - 29 = ?",
+  "answer": "114",
+  "options": [
+   "114",
+   "121",
+   "122",
+   "123"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "63 - 15 = ?",
+  "answer": "48",
+  "options": [
+   "48",
+   "42",
+   "43",
+   "38"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "81 - 28 = ?",
+  "answer": "53",
+  "options": [
+   "53",
+   "49",
+   "58",
+   "57"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "121 - 22 = ?",
+  "answer": "99",
+  "options": [
+   "99",
+   "104",
+   "101",
+   "94"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "52 - 9 = ?",
+  "answer": "43",
+  "options": [
+   "43",
+   "48",
+   "39",
+   "47"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "80 - 23 = ?",
+  "answer": "57",
+  "options": [
+   "57",
+   "56",
+   "65",
+   "50"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "106 - 8 = ?",
+  "answer": "98",
+  "options": [
+   "98",
+   "88",
+   "90",
+   "94"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "64 - 13 = ?",
+  "answer": "51",
+  "options": [
+   "51",
+   "58",
+   "42",
+   "44"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "100 - 7 = ?",
+  "answer": "93",
+  "options": [
+   "93",
+   "97",
+   "90",
+   "84"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "30 - 18 = ?",
+  "answer": "12",
+  "options": [
+   "12",
+   "11",
+   "19",
+   "14"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "129 - 11 = ?",
+  "answer": "118",
+  "options": [
+   "118",
+   "121",
+   "114",
+   "119"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "86 - 15 = ?",
+  "answer": "71",
+  "options": [
+   "71",
+   "64",
+   "65",
+   "61"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "127 - 6 = ?",
+  "answer": "121",
+  "options": [
+   "121",
+   "120",
+   "113",
+   "118"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "62 - 24 = ?",
+  "answer": "38",
+  "options": [
+   "38",
+   "33",
+   "28",
+   "39"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "109 - 15 = ?",
+  "answer": "94",
+  "options": [
+   "94",
+   "104",
+   "89",
+   "101"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "57 - 26 = ?",
+  "answer": "31",
+  "options": [
+   "31",
+   "40",
+   "35",
+   "39"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "134 - 18 = ?",
+  "answer": "116",
+  "options": [
+   "116",
+   "108",
+   "117",
+   "111"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "148 - 10 = ?",
+  "answer": "138",
+  "options": [
+   "138",
+   "128",
+   "131",
+   "135"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "142 - 16 = ?",
+  "answer": "126",
+  "options": [
+   "126",
+   "128",
+   "117",
+   "125"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "79 - 17 = ?",
+  "answer": "62",
+  "options": [
+   "62",
+   "54",
+   "56",
+   "70"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "140 - 24 = ?",
+  "answer": "116",
+  "options": [
+   "116",
+   "113",
+   "114",
+   "121"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "122 - 24 = ?",
+  "answer": "98",
+  "options": [
+   "98",
+   "107",
+   "92",
+   "103"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "72 - 23 = ?",
+  "answer": "49",
+  "options": [
+   "49",
+   "40",
+   "41",
+   "56"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "86 - 8 = ?",
+  "answer": "78",
+  "options": [
+   "78",
+   "69",
+   "70",
+   "79"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "63 - 21 = ?",
+  "answer": "42",
+  "options": [
+   "42",
+   "41",
+   "34",
+   "39"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "123 - 27 = ?",
+  "answer": "96",
+  "options": [
+   "96",
+   "91",
+   "99",
+   "98"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "146 - 19 = ?",
+  "answer": "127",
+  "options": [
+   "127",
+   "130",
+   "131",
+   "126"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "90 - 20 = ?",
+  "answer": "70",
+  "options": [
+   "70",
+   "80",
+   "66",
+   "76"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "109 - 23 = ?",
+  "answer": "86",
+  "options": [
+   "86",
+   "96",
+   "90",
+   "76"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "97 - 25 = ?",
+  "answer": "72",
+  "options": [
+   "72",
+   "80",
+   "62",
+   "71"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "113 - 28 = ?",
+  "answer": "85",
+  "options": [
+   "85",
+   "80",
+   "81",
+   "76"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "109 - 7 = ?",
+  "answer": "102",
+  "options": [
+   "102",
+   "96",
+   "97",
+   "92"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "95 - 7 = ?",
+  "answer": "88",
+  "options": [
+   "88",
+   "96",
+   "97",
+   "79"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "139 - 11 = ?",
+  "answer": "128",
+  "options": [
+   "128",
+   "120",
+   "138",
+   "131"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "116 - 28 = ?",
+  "answer": "88",
+  "options": [
+   "88",
+   "89",
+   "82",
+   "97"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "49 - 29 = ?",
+  "answer": "20",
+  "options": [
+   "20",
+   "16",
+   "27",
+   "21"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "107 - 29 = ?",
+  "answer": "78",
+  "options": [
+   "78",
+   "73",
+   "74",
+   "79"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "137 - 25 = ?",
+  "answer": "112",
+  "options": [
+   "112",
+   "116",
+   "103",
+   "111"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "127 - 5 = ?",
+  "answer": "122",
+  "options": [
+   "122",
+   "130",
+   "119",
+   "127"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "141 - 15 = ?",
+  "answer": "126",
+  "options": [
+   "126",
+   "129",
+   "132",
+   "118"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "49 - 9 = ?",
+  "answer": "40",
+  "options": [
+   "40",
+   "49",
+   "50",
+   "46"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "104 - 11 = ?",
+  "answer": "93",
+  "options": [
+   "93",
+   "88",
+   "90",
+   "98"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "94 - 27 = ?",
+  "answer": "67",
+  "options": [
+   "67",
+   "73",
+   "74",
+   "59"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "148 - 28 = ?",
+  "answer": "120",
+  "options": [
+   "120",
+   "113",
+   "122",
+   "129"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "105 - 20 = ?",
+  "answer": "85",
+  "options": [
+   "85",
+   "88",
+   "90",
+   "77"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "58 - 27 = ?",
+  "answer": "31",
+  "options": [
+   "31",
+   "24",
+   "32",
+   "37"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "71 - 24 = ?",
+  "answer": "47",
+  "options": [
+   "47",
+   "48",
+   "45",
+   "38"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "47 - 22 = ?",
+  "answer": "25",
+  "options": [
+   "25",
+   "33",
+   "19",
+   "29"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "109 - 9 = ?",
+  "answer": "100",
+  "options": [
+   "100",
+   "108",
+   "94",
+   "103"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "subtraction",
+  "text": "131 - 23 = ?",
+  "answer": "108",
+  "options": [
+   "108",
+   "98",
+   "115",
+   "117"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "13 × 12 = ?",
+  "answer": "156",
+  "options": [
+   "156",
+   "160",
+   "163",
+   "150"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "5 × 9 = ?",
+  "answer": "45",
+  "options": [
+   "45",
+   "51",
+   "37",
+   "46"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "14 × 7 = ?",
+  "answer": "98",
+  "options": [
+   "98",
+   "91",
+   "100",
+   "103"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "15 × 13 = ?",
+  "answer": "195",
+  "options": [
+   "195",
+   "192",
+   "202",
+   "191"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "5 × 5 = ?",
+  "answer": "25",
+  "options": [
+   "25",
+   "33",
+   "21",
+   "30"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "6 × 12 = ?",
+  "answer": "72",
+  "options": [
+   "72",
+   "76",
+   "69",
+   "71"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "6 × 3 = ?",
+  "answer": "18",
+  "options": [
+   "18",
+   "24",
+   "16",
+   "8"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "10 × 13 = ?",
+  "answer": "130",
+  "options": [
+   "130",
+   "128",
+   "121",
+   "126"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "10 × 6 = ?",
+  "answer": "60",
+  "options": [
+   "60",
+   "56",
+   "68",
+   "69"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "5 × 4 = ?",
+  "answer": "20",
+  "options": [
+   "20",
+   "12",
+   "21",
+   "23"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "4 × 11 = ?",
+  "answer": "44",
+  "options": [
+   "44",
+   "49",
+   "43",
+   "46"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "13 × 15 = ?",
+  "answer": "195",
+  "options": [
+   "195",
+   "202",
+   "190",
+   "191"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "4 × 6 = ?",
+  "answer": "24",
+  "options": [
+   "24",
+   "28",
+   "14",
+   "22"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "9 × 5 = ?",
+  "answer": "45",
+  "options": [
+   "45",
+   "52",
+   "54",
+   "47"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "12 × 11 = ?",
+  "answer": "132",
+  "options": [
+   "132",
+   "139",
+   "126",
+   "127"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "15 × 4 = ?",
+  "answer": "60",
+  "options": [
+   "60",
+   "58",
+   "62",
+   "55"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "4 × 12 = ?",
+  "answer": "48",
+  "options": [
+   "48",
+   "56",
+   "41",
+   "46"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "13 × 9 = ?",
+  "answer": "117",
+  "options": [
+   "117",
+   "114",
+   "107",
+   "108"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "4 × 10 = ?",
+  "answer": "40",
+  "options": [
+   "40",
+   "32",
+   "46",
+   "39"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "8 × 10 = ?",
+  "answer": "80",
+  "options": [
+   "80",
+   "81",
+   "70",
+   "87"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "14 × 12 = ?",
+  "answer": "168",
+  "options": [
+   "168",
+   "160",
+   "166",
+   "176"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "7 × 11 = ?",
+  "answer": "77",
+  "options": [
+   "77",
+   "74",
+   "76",
+   "71"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "11 × 5 = ?",
+  "answer": "55",
+  "options": [
+   "55",
+   "49",
+   "60",
+   "46"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "14 × 5 = ?",
+  "answer": "70",
+  "options": [
+   "70",
+   "80",
+   "65",
+   "67"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "13 × 11 = ?",
+  "answer": "143",
+  "options": [
+   "143",
+   "148",
+   "149",
+   "133"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "12 × 13 = ?",
+  "answer": "156",
+  "options": [
+   "156",
+   "163",
+   "157",
+   "150"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "12 × 12 = ?",
+  "answer": "144",
+  "options": [
+   "144",
+   "152",
+   "147",
+   "142"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "11 × 15 = ?",
+  "answer": "165",
+  "options": [
+   "165",
+   "163",
+   "171",
+   "174"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "12 × 3 = ?",
+  "answer": "36",
+  "options": [
+   "36",
+   "32",
+   "40",
+   "31"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "6 × 5 = ?",
+  "answer": "30",
+  "options": [
+   "30",
+   "27",
+   "29",
+   "39"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "7 × 14 = ?",
+  "answer": "98",
+  "options": [
+   "98",
+   "96",
+   "97",
+   "106"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "15 × 5 = ?",
+  "answer": "75",
+  "options": [
+   "75",
+   "84",
+   "77",
+   "70"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "14 × 14 = ?",
+  "answer": "196",
+  "options": [
+   "196",
+   "202",
+   "188",
+   "190"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "15 × 6 = ?",
+  "answer": "90",
+  "options": [
+   "90",
+   "80",
+   "98",
+   "86"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "11 × 12 = ?",
+  "answer": "132",
+  "options": [
+   "132",
+   "138",
+   "131",
+   "122"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "6 × 15 = ?",
+  "answer": "90",
+  "options": [
+   "90",
+   "81",
+   "83",
+   "94"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "10 × 11 = ?",
+  "answer": "110",
+  "options": [
+   "110",
+   "105",
+   "108",
+   "117"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "14 × 10 = ?",
+  "answer": "140",
+  "options": [
+   "140",
+   "136",
+   "148",
+   "133"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "15 × 7 = ?",
+  "answer": "105",
+  "options": [
+   "105",
+   "112",
+   "108",
+   "96"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "4 × 5 = ?",
+  "answer": "20",
+  "options": [
+   "20",
+   "27",
+   "29",
+   "23"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "6 × 9 = ?",
+  "answer": "54",
+  "options": [
+   "54",
+   "48",
+   "51",
+   "52"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "11 × 6 = ?",
+  "answer": "66",
+  "options": [
+   "66",
+   "72",
+   "67",
+   "62"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "10 × 10 = ?",
+  "answer": "100",
+  "options": [
+   "100",
+   "107",
+   "91",
+   "103"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "9 × 13 = ?",
+  "answer": "117",
+  "options": [
+   "117",
+   "121",
+   "127",
+   "119"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "15 × 10 = ?",
+  "answer": "150",
+  "options": [
+   "150",
+   "152",
+   "146",
+   "148"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "10 × 7 = ?",
+  "answer": "70",
+  "options": [
+   "70",
+   "66",
+   "68",
+   "62"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "3 × 7 = ?",
+  "answer": "21",
+  "options": [
+   "21",
+   "27",
+   "19",
+   "14"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "11 × 3 = ?",
+  "answer": "33",
+  "options": [
+   "33",
+   "40",
+   "27",
+   "37"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "4 × 14 = ?",
+  "answer": "56",
+  "options": [
+   "56",
+   "64",
+   "52",
+   "47"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "14 × 3 = ?",
+  "answer": "42",
+  "options": [
+   "42",
+   "32",
+   "50",
+   "47"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "10 × 4 = ?",
+  "answer": "40",
+  "options": [
+   "40",
+   "32",
+   "33",
+   "36"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "8 × 7 = ?",
+  "answer": "56",
+  "options": [
+   "56",
+   "65",
+   "61",
+   "63"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "14 × 11 = ?",
+  "answer": "154",
+  "options": [
+   "154",
+   "144",
+   "155",
+   "151"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "10 × 14 = ?",
+  "answer": "140",
+  "options": [
+   "140",
+   "143",
+   "131",
+   "135"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "14 × 15 = ?",
+  "answer": "210",
+  "options": [
+   "210",
+   "209",
+   "219",
+   "211"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "5 × 3 = ?",
+  "answer": "15",
+  "options": [
+   "15",
+   "9",
+   "19",
+   "14"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "8 × 3 = ?",
+  "answer": "24",
+  "options": [
+   "24",
+   "16",
+   "26",
+   "31"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "7 × 5 = ?",
+  "answer": "35",
+  "options": [
+   "35",
+   "28",
+   "29",
+   "31"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "11 × 11 = ?",
+  "answer": "121",
+  "options": [
+   "121",
+   "128",
+   "122",
+   "111"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "6 × 11 = ?",
+  "answer": "66",
+  "options": [
+   "66",
+   "72",
+   "73",
+   "69"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "7 × 15 = ?",
+  "answer": "105",
+  "options": [
+   "105",
+   "104",
+   "112",
+   "110"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "12 × 15 = ?",
+  "answer": "180",
+  "options": [
+   "180",
+   "185",
+   "171",
+   "183"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "7 × 9 = ?",
+  "answer": "63",
+  "options": [
+   "63",
+   "73",
+   "59",
+   "68"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "10 × 8 = ?",
+  "answer": "80",
+  "options": [
+   "80",
+   "81",
+   "73",
+   "71"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "10 × 9 = ?",
+  "answer": "90",
+  "options": [
+   "90",
+   "86",
+   "94",
+   "87"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "6 × 6 = ?",
+  "answer": "36",
+  "options": [
+   "36",
+   "42",
+   "38",
+   "31"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "9 × 8 = ?",
+  "answer": "72",
+  "options": [
+   "72",
+   "73",
+   "81",
+   "75"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "12 × 9 = ?",
+  "answer": "108",
+  "options": [
+   "108",
+   "98",
+   "100",
+   "111"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "10 × 15 = ?",
+  "answer": "150",
+  "options": [
+   "150",
+   "144",
+   "154",
+   "158"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "multiplication",
+  "text": "9 × 6 = ?",
+  "answer": "54",
+  "options": [
+   "54",
+   "61",
+   "62",
+   "47"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "64 ÷ 8 = ?",
+  "answer": "8",
+  "options": [
+   "8",
+   "10",
+   "3",
+   "4"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "6 ÷ 3 = ?",
+  "answer": "2",
+  "options": [
+   "2",
+   "3",
+   "5",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "20 ÷ 10 = ?",
+  "answer": "2",
+  "options": [
+   "2",
+   "0",
+   "1",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "135 ÷ 9 = ?",
+  "answer": "15",
+  "options": [
+   "15",
+   "19",
+   "12",
+   "14"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "10 ÷ 5 = ?",
+  "answer": "2",
+  "options": [
+   "2",
+   "0",
+   "3",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "21 ÷ 7 = ?",
+  "answer": "3",
+  "options": [
+   "3",
+   "0",
+   "8",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "36 ÷ 9 = ?",
+  "answer": "4",
+  "options": [
+   "4",
+   "0",
+   "9",
+   "5"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "8 ÷ 4 = ?",
+  "answer": "2",
+  "options": [
+   "2",
+   "1",
+   "6",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "60 ÷ 5 = ?",
+  "answer": "12",
+  "options": [
+   "12",
+   "9",
+   "10",
+   "13"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "35 ÷ 5 = ?",
+  "answer": "7",
+  "options": [
+   "7",
+   "8",
+   "10",
+   "4"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "24 ÷ 8 = ?",
+  "answer": "3",
+  "options": [
+   "3",
+   "0",
+   "8",
+   "5"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "28 ÷ 4 = ?",
+  "answer": "7",
+  "options": [
+   "7",
+   "3",
+   "12",
+   "5"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "20 ÷ 5 = ?",
+  "answer": "4",
+  "options": [
+   "4",
+   "2",
+   "3",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "168 ÷ 12 = ?",
+  "answer": "14",
+  "options": [
+   "14",
+   "19",
+   "12",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "4 ÷ 2 = ?",
+  "answer": "2",
+  "options": [
+   "2",
+   "0",
+   "4",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "26 ÷ 2 = ?",
+  "answer": "13",
+  "options": [
+   "13",
+   "8",
+   "10",
+   "14"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "18 ÷ 9 = ?",
+  "answer": "2",
+  "options": [
+   "2",
+   "0",
+   "1",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "50 ÷ 5 = ?",
+  "answer": "10",
+  "options": [
+   "10",
+   "7",
+   "13",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "80 ÷ 8 = ?",
+  "answer": "10",
+  "options": [
+   "10",
+   "9",
+   "15",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "9 ÷ 3 = ?",
+  "answer": "3",
+  "options": [
+   "3",
+   "0",
+   "1",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "121 ÷ 11 = ?",
+  "answer": "11",
+  "options": [
+   "11",
+   "9",
+   "12",
+   "14"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "75 ÷ 5 = ?",
+  "answer": "15",
+  "options": [
+   "15",
+   "19",
+   "20",
+   "13"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "33 ÷ 11 = ?",
+  "answer": "3",
+  "options": [
+   "3",
+   "1",
+   "2",
+   "5"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "52 ÷ 4 = ?",
+  "answer": "13",
+  "options": [
+   "13",
+   "16",
+   "18",
+   "11"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "70 ÷ 7 = ?",
+  "answer": "10",
+  "options": [
+   "10",
+   "12",
+   "14",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "84 ÷ 12 = ?",
+  "answer": "7",
+  "options": [
+   "7",
+   "9",
+   "3",
+   "4"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "48 ÷ 12 = ?",
+  "answer": "4",
+  "options": [
+   "4",
+   "0",
+   "9",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "63 ÷ 9 = ?",
+  "answer": "7",
+  "options": [
+   "7",
+   "8",
+   "11",
+   "12"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "120 ÷ 8 = ?",
+  "answer": "15",
+  "options": [
+   "15",
+   "10",
+   "18",
+   "14"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "110 ÷ 11 = ?",
+  "answer": "10",
+  "options": [
+   "10",
+   "13",
+   "14",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "65 ÷ 5 = ?",
+  "answer": "13",
+  "options": [
+   "13",
+   "16",
+   "17",
+   "10"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "30 ÷ 5 = ?",
+  "answer": "6",
+  "options": [
+   "6",
+   "8",
+   "9",
+   "11"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "16 ÷ 8 = ?",
+  "answer": "2",
+  "options": [
+   "2",
+   "1",
+   "5",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "72 ÷ 8 = ?",
+  "answer": "9",
+  "options": [
+   "9",
+   "10",
+   "11",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "84 ÷ 7 = ?",
+  "answer": "12",
+  "options": [
+   "12",
+   "16",
+   "9",
+   "10"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "60 ÷ 10 = ?",
+  "answer": "6",
+  "options": [
+   "6",
+   "8",
+   "2",
+   "10"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "77 ÷ 7 = ?",
+  "answer": "11",
+  "options": [
+   "11",
+   "16",
+   "9",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "39 ÷ 3 = ?",
+  "answer": "13",
+  "options": [
+   "13",
+   "18",
+   "12",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "40 ÷ 10 = ?",
+  "answer": "4",
+  "options": [
+   "4",
+   "8",
+   "0",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "16 ÷ 2 = ?",
+  "answer": "8",
+  "options": [
+   "8",
+   "3",
+   "12",
+   "5"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "36 ÷ 4 = ?",
+  "answer": "9",
+  "options": [
+   "9",
+   "4",
+   "5",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "12 ÷ 4 = ?",
+  "answer": "3",
+  "options": [
+   "3",
+   "2",
+   "4",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "10 ÷ 2 = ?",
+  "answer": "5",
+  "options": [
+   "5",
+   "0",
+   "9",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "28 ÷ 2 = ?",
+  "answer": "14",
+  "options": [
+   "14",
+   "10",
+   "18",
+   "19"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "150 ÷ 10 = ?",
+  "answer": "15",
+  "options": [
+   "15",
+   "18",
+   "19",
+   "20"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "90 ÷ 6 = ?",
+  "answer": "15",
+  "options": [
+   "15",
+   "16",
+   "17",
+   "18"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "99 ÷ 11 = ?",
+  "answer": "9",
+  "options": [
+   "9",
+   "11",
+   "12",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "36 ÷ 12 = ?",
+  "answer": "3",
+  "options": [
+   "3",
+   "8",
+   "0",
+   "4"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "42 ÷ 6 = ?",
+  "answer": "7",
+  "options": [
+   "7",
+   "9",
+   "10",
+   "11"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "division",
+  "text": "24 ÷ 2 = ?",
+  "answer": "12",
+  "options": [
+   "12",
+   "10",
+   "7",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 5% of 120?",
+  "answer": "6",
+  "options": [
+   "6",
+   "9",
+   "3",
+   "4"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 20% of 160?",
+  "answer": "32",
+  "options": [
+   "32",
+   "26",
+   "36",
+   "38"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 20% of 120?",
+  "answer": "24",
+  "options": [
+   "24",
+   "25",
+   "28",
+   "29"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 20% of 80?",
+  "answer": "16",
+  "options": [
+   "16",
+   "17",
+   "11",
+   "22"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 5% of 400?",
+  "answer": "20",
+  "options": [
+   "20",
+   "24",
+   "27",
+   "12"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 50% of 160?",
+  "answer": "80",
+  "options": [
+   "80",
+   "88",
+   "75",
+   "77"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 5% of 100?",
+  "answer": "5",
+  "options": [
+   "5",
+   "0",
+   "8",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 10% of 300?",
+  "answer": "30",
+  "options": [
+   "30",
+   "34",
+   "29",
+   "22"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 50% of 400?",
+  "answer": "200",
+  "options": [
+   "200",
+   "201",
+   "196",
+   "198"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 25% of 40?",
+  "answer": "10",
+  "options": [
+   "10",
+   "17",
+   "3",
+   "12"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 50% of 240?",
+  "answer": "120",
+  "options": [
+   "120",
+   "114",
+   "123",
+   "116"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 5% of 240?",
+  "answer": "12",
+  "options": [
+   "12",
+   "11",
+   "5",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 10% of 100?",
+  "answer": "10",
+  "options": [
+   "10",
+   "9",
+   "5",
+   "13"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 50% of 40?",
+  "answer": "20",
+  "options": [
+   "20",
+   "24",
+   "27",
+   "12"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 25% of 400?",
+  "answer": "100",
+  "options": [
+   "100",
+   "98",
+   "92",
+   "102"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 10% of 80?",
+  "answer": "8",
+  "options": [
+   "8",
+   "1",
+   "13",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 10% of 240?",
+  "answer": "24",
+  "options": [
+   "24",
+   "28",
+   "21",
+   "31"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 10% of 160?",
+  "answer": "16",
+  "options": [
+   "16",
+   "24",
+   "9",
+   "21"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 25% of 160?",
+  "answer": "40",
+  "options": [
+   "40",
+   "42",
+   "36",
+   "47"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 10% of 60?",
+  "answer": "6",
+  "options": [
+   "6",
+   "0",
+   "1",
+   "13"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 20% of 100?",
+  "answer": "20",
+  "options": [
+   "20",
+   "13",
+   "21",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 20% of 300?",
+  "answer": "60",
+  "options": [
+   "60",
+   "67",
+   "61",
+   "62"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 10% of 120?",
+  "answer": "12",
+  "options": [
+   "12",
+   "11",
+   "13",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 5% of 200?",
+  "answer": "10",
+  "options": [
+   "10",
+   "12",
+   "6",
+   "14"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 5% of 60?",
+  "answer": "3",
+  "options": [
+   "3",
+   "1",
+   "2",
+   "5"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 5% of 300?",
+  "answer": "15",
+  "options": [
+   "15",
+   "9",
+   "12",
+   "13"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 25% of 100?",
+  "answer": "25",
+  "options": [
+   "25",
+   "18",
+   "28",
+   "20"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 25% of 240?",
+  "answer": "60",
+  "options": [
+   "60",
+   "59",
+   "61",
+   "54"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 20% of 240?",
+  "answer": "48",
+  "options": [
+   "48",
+   "41",
+   "52",
+   "45"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 50% of 80?",
+  "answer": "40",
+  "options": [
+   "40",
+   "48",
+   "33",
+   "47"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 20% of 400?",
+  "answer": "80",
+  "options": [
+   "80",
+   "73",
+   "81",
+   "75"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 50% of 120?",
+  "answer": "60",
+  "options": [
+   "60",
+   "64",
+   "58",
+   "62"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 10% of 40?",
+  "answer": "4",
+  "options": [
+   "4",
+   "8",
+   "2",
+   "12"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 25% of 300?",
+  "answer": "75",
+  "options": [
+   "75",
+   "72",
+   "76",
+   "77"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "percent",
+  "text": "What is 5% of 160?",
+  "answer": "8",
+  "options": [
+   "8",
+   "16",
+   "1",
+   "5"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "39² = ?",
+  "answer": "1521",
+  "options": [
+   "1521",
+   "1528",
+   "1525",
+   "1527"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "26² = ?",
+  "answer": "676",
+  "options": [
+   "676",
+   "664",
+   "674",
+   "680"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "30² = ?",
+  "answer": "900",
+  "options": [
+   "900",
+   "890",
+   "908",
+   "909"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "21² = ?",
+  "answer": "441",
+  "options": [
+   "441",
+   "432",
+   "439",
+   "431"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "13² = ?",
+  "answer": "169",
+  "options": [
+   "169",
+   "165",
+   "174",
+   "167"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "24² = ?",
+  "answer": "576",
+  "options": [
+   "576",
+   "568",
+   "573",
+   "575"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "3² = ?",
+  "answer": "9",
+  "options": [
+   "9",
+   "16",
+   "2",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "35² = ?",
+  "answer": "1225",
+  "options": [
+   "1225",
+   "1224",
+   "1230",
+   "1231"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "9² = ?",
+  "answer": "81",
+  "options": [
+   "81",
+   "80",
+   "83",
+   "93"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "11² = ?",
+  "answer": "121",
+  "options": [
+   "121",
+   "113",
+   "123",
+   "109"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "31² = ?",
+  "answer": "961",
+  "options": [
+   "961",
+   "960",
+   "964",
+   "949"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "16² = ?",
+  "answer": "256",
+  "options": [
+   "256",
+   "266",
+   "261",
+   "253"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "5² = ?",
+  "answer": "25",
+  "options": [
+   "25",
+   "24",
+   "18",
+   "26"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "34² = ?",
+  "answer": "1156",
+  "options": [
+   "1156",
+   "1145",
+   "1154",
+   "1162"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "14² = ?",
+  "answer": "196",
+  "options": [
+   "196",
+   "197",
+   "206",
+   "199"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "6² = ?",
+  "answer": "36",
+  "options": [
+   "36",
+   "24",
+   "34",
+   "43"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "28² = ?",
+  "answer": "784",
+  "options": [
+   "784",
+   "794",
+   "788",
+   "796"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "29² = ?",
+  "answer": "841",
+  "options": [
+   "841",
+   "845",
+   "847",
+   "839"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "17² = ?",
+  "answer": "289",
+  "options": [
+   "289",
+   "291",
+   "300",
+   "293"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "12² = ?",
+  "answer": "144",
+  "options": [
+   "144",
+   "156",
+   "142",
+   "151"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "8² = ?",
+  "answer": "64",
+  "options": [
+   "64",
+   "75",
+   "52",
+   "63"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "37² = ?",
+  "answer": "1369",
+  "options": [
+   "1369",
+   "1368",
+   "1371",
+   "1365"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "25² = ?",
+  "answer": "625",
+  "options": [
+   "625",
+   "616",
+   "621",
+   "630"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "27² = ?",
+  "answer": "729",
+  "options": [
+   "729",
+   "722",
+   "726",
+   "727"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "squares",
+  "text": "7² = ?",
+  "answer": "49",
+  "options": [
+   "49",
+   "59",
+   "44",
+   "53"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 28 = 37. What is x?",
+  "answer": "9",
+  "options": [
+   "9",
+   "7",
+   "5",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 23 = 44. What is x?",
+  "answer": "21",
+  "options": [
+   "21",
+   "27",
+   "20",
+   "22"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 26 = 28. What is x?",
+  "answer": "2",
+  "options": [
+   "2",
+   "0",
+   "4",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 17 = 42. What is x?",
+  "answer": "25",
+  "options": [
+   "25",
+   "19",
+   "27",
+   "21"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 15 = 45. What is x?",
+  "answer": "30",
+  "options": [
+   "30",
+   "25",
+   "34",
+   "35"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 30 = 33. What is x?",
+  "answer": "3",
+  "options": [
+   "3",
+   "8",
+   "2",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 12 = 14. What is x?",
+  "answer": "2",
+  "options": [
+   "2",
+   "3",
+   "5",
+   "6"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 11 = 37. What is x?",
+  "answer": "26",
+  "options": [
+   "26",
+   "32",
+   "28",
+   "22"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 28 = 42. What is x?",
+  "answer": "14",
+  "options": [
+   "14",
+   "16",
+   "17",
+   "18"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 6 = 23. What is x?",
+  "answer": "17",
+  "options": [
+   "17",
+   "11",
+   "19",
+   "22"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 29 = 51. What is x?",
+  "answer": "22",
+  "options": [
+   "22",
+   "19",
+   "28",
+   "23"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 22 = 32. What is x?",
+  "answer": "10",
+  "options": [
+   "10",
+   "16",
+   "9",
+   "12"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 24 = 54. What is x?",
+  "answer": "30",
+  "options": [
+   "30",
+   "33",
+   "35",
+   "36"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 8 = 22. What is x?",
+  "answer": "14",
+  "options": [
+   "14",
+   "17",
+   "11",
+   "15"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 23 = 31. What is x?",
+  "answer": "8",
+  "options": [
+   "8",
+   "9",
+   "14",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 23 = 45. What is x?",
+  "answer": "22",
+  "options": [
+   "22",
+   "18",
+   "19",
+   "28"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 3 = 29. What is x?",
+  "answer": "26",
+  "options": [
+   "26",
+   "29",
+   "30",
+   "23"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 23 = 35. What is x?",
+  "answer": "12",
+  "options": [
+   "12",
+   "10",
+   "13",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 27 = 38. What is x?",
+  "answer": "11",
+  "options": [
+   "11",
+   "10",
+   "14",
+   "7"
+  ]
+ },
+ {
+  "subject": "math",
+  "category": "algebra",
+  "text": "x + 28 = 50. What is x?",
+  "answer": "22",
+  "options": [
+   "22",
+   "24",
+   "25",
+   "20"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “happy”.",
+  "answer": "joyful",
+  "options": [
+   "joyful",
+   "start",
+   "intelligent",
+   "companion"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “big”.",
+  "answer": "large",
+  "options": [
+   "large",
+   "present",
+   "furious",
+   "exhausted"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “small”.",
+  "answer": "tiny",
+  "options": [
+   "tiny",
+   "idle",
+   "pleased",
+   "neat"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “fast”.",
+  "answer": "quick",
+  "options": [
+   "quick",
+   "conceal",
+   "joyful",
+   "powerful"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “smart”.",
+  "answer": "intelligent",
+  "options": [
+   "intelligent",
+   "damp",
+   "starving",
+   "amusing"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “begin”.",
+  "answer": "start",
+  "options": [
+   "start",
+   "truthful",
+   "joyful",
+   "tiny"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “end”.",
+  "answer": "finish",
+  "options": [
+   "finish",
+   "reply",
+   "joyful",
+   "accurate"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “angry”.",
+  "answer": "furious",
+  "options": [
+   "furious",
+   "finish",
+   "mistake",
+   "frightened"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “sad”.",
+  "answer": "unhappy",
+  "options": [
+   "unhappy",
+   "present",
+   "neat",
+   "hard"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “brave”.",
+  "answer": "courageous",
+  "options": [
+   "courageous",
+   "amusing",
+   "renowned",
+   "yell"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “tired”.",
+  "answer": "exhausted",
+  "options": [
+   "exhausted",
+   "assist",
+   "short",
+   "mistake"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “beautiful”.",
+  "answer": "pretty",
+  "options": [
+   "pretty",
+   "stroll",
+   "conceal",
+   "hard"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “difficult”.",
+  "answer": "hard",
+  "options": [
+   "hard",
+   "enormous",
+   "courageous",
+   "accurate"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “easy”.",
+  "answer": "simple",
+  "options": [
+   "simple",
+   "short",
+   "courageous",
+   "enormous"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “rich”.",
+  "answer": "wealthy",
+  "options": [
+   "wealthy",
+   "large",
+   "exhausted",
+   "damp"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “strange”.",
+  "answer": "odd",
+  "options": [
+   "odd",
+   "purchase",
+   "yell",
+   "foe"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “quiet”.",
+  "answer": "silent",
+  "options": [
+   "silent",
+   "peaceful",
+   "powerful",
+   "furious"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “loud”.",
+  "answer": "noisy",
+  "options": [
+   "noisy",
+   "leap",
+   "start",
+   "gaze"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “clean”.",
+  "answer": "spotless",
+  "options": [
+   "spotless",
+   "peaceful",
+   "finish",
+   "intelligent"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “cold”.",
+  "answer": "chilly",
+  "options": [
+   "chilly",
+   "leap",
+   "spotless",
+   "impolite"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “old”.",
+  "answer": "ancient",
+  "options": [
+   "ancient",
+   "courageous",
+   "enormous",
+   "foe"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “funny”.",
+  "answer": "amusing",
+  "options": [
+   "amusing",
+   "toss",
+   "conceal",
+   "chilly"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “scared”.",
+  "answer": "frightened",
+  "options": [
+   "frightened",
+   "ancient",
+   "purchase",
+   "silent"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “calm”.",
+  "answer": "peaceful",
+  "options": [
+   "peaceful",
+   "yell",
+   "finish",
+   "conceal"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “kind”.",
+  "answer": "generous",
+  "options": [
+   "generous",
+   "furious",
+   "unhappy",
+   "gaze"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “lazy”.",
+  "answer": "idle",
+  "options": [
+   "idle",
+   "quick",
+   "short",
+   "exhausted"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “honest”.",
+  "answer": "truthful",
+  "options": [
+   "truthful",
+   "starving",
+   "damp",
+   "noisy"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “rude”.",
+  "answer": "impolite",
+  "options": [
+   "impolite",
+   "peril",
+   "foe",
+   "sufficient"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “strong”.",
+  "answer": "powerful",
+  "options": [
+   "powerful",
+   "mistake",
+   "starving",
+   "select"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “weak”.",
+  "answer": "feeble",
+  "options": [
+   "feeble",
+   "gaze",
+   "hard",
+   "neat"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “shout”.",
+  "answer": "yell",
+  "options": [
+   "yell",
+   "wealthy",
+   "simple",
+   "furious"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “walk”.",
+  "answer": "stroll",
+  "options": [
+   "stroll",
+   "hard",
+   "joyful",
+   "converse"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “look”.",
+  "answer": "gaze",
+  "options": [
+   "gaze",
+   "simple",
+   "intelligent",
+   "courageous"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “talk”.",
+  "answer": "converse",
+  "options": [
+   "converse",
+   "mistake",
+   "wealthy",
+   "gaze"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “help”.",
+  "answer": "assist",
+  "options": [
+   "assist",
+   "companion",
+   "idle",
+   "peril"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “buy”.",
+  "answer": "purchase",
+  "options": [
+   "purchase",
+   "halt",
+   "gaze",
+   "generous"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “choose”.",
+  "answer": "select",
+  "options": [
+   "select",
+   "present",
+   "quick",
+   "companion"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “show”.",
+  "answer": "display",
+  "options": [
+   "display",
+   "finish",
+   "joyful",
+   "chilly"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “hide”.",
+  "answer": "conceal",
+  "options": [
+   "conceal",
+   "mistake",
+   "neat",
+   "tiny"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “fix”.",
+  "answer": "repair",
+  "options": [
+   "repair",
+   "feeble",
+   "converse",
+   "impolite"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “stop”.",
+  "answer": "halt",
+  "options": [
+   "halt",
+   "furious",
+   "frightened",
+   "yell"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “jump”.",
+  "answer": "leap",
+  "options": [
+   "leap",
+   "large",
+   "start",
+   "toss"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “throw”.",
+  "answer": "toss",
+  "options": [
+   "toss",
+   "ancient",
+   "idle",
+   "leap"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “wet”.",
+  "answer": "damp",
+  "options": [
+   "damp",
+   "frightened",
+   "peaceful",
+   "stroll"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “huge”.",
+  "answer": "enormous",
+  "options": [
+   "enormous",
+   "wealthy",
+   "ancient",
+   "starving"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “tidy”.",
+  "answer": "neat",
+  "options": [
+   "neat",
+   "display",
+   "exhausted",
+   "reply"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “brief”.",
+  "answer": "short",
+  "options": [
+   "short",
+   "large",
+   "generous",
+   "gaze"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “enough”.",
+  "answer": "sufficient",
+  "options": [
+   "sufficient",
+   "conceal",
+   "unhappy",
+   "postpone"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “error”.",
+  "answer": "mistake",
+  "options": [
+   "mistake",
+   "tiny",
+   "noisy",
+   "frightened"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “danger”.",
+  "answer": "peril",
+  "options": [
+   "peril",
+   "renowned",
+   "idle",
+   "reply"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “journey”.",
+  "answer": "trip",
+  "options": [
+   "trip",
+   "noisy",
+   "reply",
+   "start"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “gift”.",
+  "answer": "present",
+  "options": [
+   "present",
+   "mistake",
+   "hard",
+   "postpone"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “ask”.",
+  "answer": "inquire",
+  "options": [
+   "inquire",
+   "stroll",
+   "odd",
+   "assist"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “answer”.",
+  "answer": "reply",
+  "options": [
+   "reply",
+   "unhappy",
+   "hard",
+   "tiny"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “delay”.",
+  "answer": "postpone",
+  "options": [
+   "postpone",
+   "ancient",
+   "converse",
+   "pretty"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “famous”.",
+  "answer": "renowned",
+  "options": [
+   "renowned",
+   "frightened",
+   "exhausted",
+   "amusing"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “hungry”.",
+  "answer": "starving",
+  "options": [
+   "starving",
+   "intelligent",
+   "impolite",
+   "hard"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “important”.",
+  "answer": "vital",
+  "options": [
+   "vital",
+   "present",
+   "ancient",
+   "pretty"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “enemy”.",
+  "answer": "foe",
+  "options": [
+   "foe",
+   "idle",
+   "starving",
+   "stroll"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “friend”.",
+  "answer": "companion",
+  "options": [
+   "companion",
+   "halt",
+   "reply",
+   "inquire"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “glad”.",
+  "answer": "pleased",
+  "options": [
+   "pleased",
+   "peaceful",
+   "furious",
+   "silent"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "synonym",
+  "text": "Choose the word closest in meaning to “correct”.",
+  "answer": "accurate",
+  "options": [
+   "accurate",
+   "silent",
+   "gaze",
+   "damp"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “hot”.",
+  "answer": "cold",
+  "options": [
+   "cold",
+   "rude",
+   "private",
+   "take"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “up”.",
+  "answer": "down",
+  "options": [
+   "down",
+   "weak",
+   "reject",
+   "contract"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “early”.",
+  "answer": "late",
+  "options": [
+   "late",
+   "guilty",
+   "lose",
+   "old"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “light”.",
+  "answer": "dark",
+  "options": [
+   "dark",
+   "cowardly",
+   "lend",
+   "modern"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “full”.",
+  "answer": "empty",
+  "options": [
+   "empty",
+   "reject",
+   "old",
+   "guilty"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “open”.",
+  "answer": "closed",
+  "options": [
+   "closed",
+   "far",
+   "modern",
+   "private"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “win”.",
+  "answer": "lose",
+  "options": [
+   "lose",
+   "down",
+   "deep",
+   "selfish"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “love”.",
+  "answer": "hate",
+  "options": [
+   "hate",
+   "narrow",
+   "blunt",
+   "pull"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “accept”.",
+  "answer": "reject",
+  "options": [
+   "reject",
+   "dangerous",
+   "cowardly",
+   "lend"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “increase”.",
+  "answer": "decrease",
+  "options": [
+   "decrease",
+   "smooth",
+   "down",
+   "end"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “ancient”.",
+  "answer": "modern",
+  "options": [
+   "modern",
+   "cold",
+   "closed",
+   "weak"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “expand”.",
+  "answer": "contract",
+  "options": [
+   "contract",
+   "light",
+   "dark",
+   "thin"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “victory”.",
+  "answer": "defeat",
+  "options": [
+   "defeat",
+   "blunt",
+   "late",
+   "rude"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “generous”.",
+  "answer": "selfish",
+  "options": [
+   "selfish",
+   "answer",
+   "contract",
+   "closed"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “brave”.",
+  "answer": "cowardly",
+  "options": [
+   "cowardly",
+   "old",
+   "dark",
+   "depart"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “arrive”.",
+  "answer": "depart",
+  "options": [
+   "depart",
+   "slow",
+   "smooth",
+   "pull"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “always”.",
+  "answer": "never",
+  "options": [
+   "never",
+   "modern",
+   "decrease",
+   "sad"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “success”.",
+  "answer": "failure",
+  "options": [
+   "failure",
+   "empty",
+   "sell",
+   "answer"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “strong”.",
+  "answer": "weak",
+  "options": [
+   "weak",
+   "blunt",
+   "smooth",
+   "destroy"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “thick”.",
+  "answer": "thin",
+  "options": [
+   "thin",
+   "reject",
+   "dry",
+   "weak"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “rough”.",
+  "answer": "smooth",
+  "options": [
+   "smooth",
+   "end",
+   "late",
+   "far"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “wide”.",
+  "answer": "narrow",
+  "options": [
+   "narrow",
+   "lose",
+   "rude",
+   "dark"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “shallow”.",
+  "answer": "deep",
+  "options": [
+   "deep",
+   "light",
+   "narrow",
+   "cold"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “buy”.",
+  "answer": "sell",
+  "options": [
+   "sell",
+   "lose",
+   "slow",
+   "guilty"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “remember”.",
+  "answer": "forget",
+  "options": [
+   "forget",
+   "outside",
+   "failure",
+   "cold"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “push”.",
+  "answer": "pull",
+  "options": [
+   "pull",
+   "weak",
+   "quiet",
+   "poor"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “borrow”.",
+  "answer": "lend",
+  "options": [
+   "lend",
+   "below",
+   "depart",
+   "light"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “public”.",
+  "answer": "private",
+  "options": [
+   "private",
+   "closed",
+   "outside",
+   "dangerous"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “safe”.",
+  "answer": "dangerous",
+  "options": [
+   "dangerous",
+   "blunt",
+   "reject",
+   "dirty"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “innocent”.",
+  "answer": "guilty",
+  "options": [
+   "guilty",
+   "dark",
+   "decrease",
+   "dangerous"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “give”.",
+  "answer": "take",
+  "options": [
+   "take",
+   "sad",
+   "contract",
+   "below"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “young”.",
+  "answer": "old",
+  "options": [
+   "old",
+   "rude",
+   "selfish",
+   "forget"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “fast”.",
+  "answer": "slow",
+  "options": [
+   "slow",
+   "cold",
+   "narrow",
+   "empty"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “wet”.",
+  "answer": "dry",
+  "options": [
+   "dry",
+   "light",
+   "lose",
+   "never"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “rich”.",
+  "answer": "poor",
+  "options": [
+   "poor",
+   "weak",
+   "pull",
+   "private"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “happy”.",
+  "answer": "sad",
+  "options": [
+   "sad",
+   "narrow",
+   "below",
+   "answer"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “begin”.",
+  "answer": "end",
+  "options": [
+   "end",
+   "closed",
+   "thin",
+   "old"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “near”.",
+  "answer": "far",
+  "options": [
+   "far",
+   "narrow",
+   "guilty",
+   "dangerous"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “heavy”.",
+  "answer": "light",
+  "options": [
+   "light",
+   "sad",
+   "narrow",
+   "contract"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “inside”.",
+  "answer": "outside",
+  "options": [
+   "outside",
+   "answer",
+   "destroy",
+   "narrow"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “above”.",
+  "answer": "below",
+  "options": [
+   "below",
+   "selfish",
+   "take",
+   "blunt"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “noisy”.",
+  "answer": "quiet",
+  "options": [
+   "quiet",
+   "slow",
+   "lend",
+   "narrow"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “clean”.",
+  "answer": "dirty",
+  "options": [
+   "dirty",
+   "answer",
+   "lose",
+   "pull"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “sharp”.",
+  "answer": "blunt",
+  "options": [
+   "blunt",
+   "contract",
+   "modern",
+   "cold"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “build”.",
+  "answer": "destroy",
+  "options": [
+   "destroy",
+   "selfish",
+   "decrease",
+   "defeat"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “question”.",
+  "answer": "answer",
+  "options": [
+   "answer",
+   "contract",
+   "guilty",
+   "take"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "antonym",
+  "text": "Choose the word opposite in meaning to “polite”.",
+  "answer": "rude",
+  "options": [
+   "rude",
+   "take",
+   "private",
+   "dark"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "necessary",
+  "options": [
+   "necessary",
+   "necessry",
+   "necesssary"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "receive",
+  "options": [
+   "receive",
+   "reeive",
+   "receie"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "separate",
+  "options": [
+   "separate",
+   "seaprate",
+   "spearate"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "definitely",
+  "options": [
+   "definitely",
+   "definitey",
+   "defintely"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "occasion",
+  "options": [
+   "occasion",
+   "occasiion",
+   "occsaion"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "embarrass",
+  "options": [
+   "embarrass",
+   "emmbarrass",
+   "embarras"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "accommodate",
+  "options": [
+   "accommodate",
+   "accommdoate",
+   "accommoddate"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "calendar",
+  "options": [
+   "calendar",
+   "calenndar",
+   "caelndar"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "conscience",
+  "options": [
+   "conscience",
+   "consscience",
+   "coonscience"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "environment",
+  "options": [
+   "environment",
+   "enviroment",
+   "evironment"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "government",
+  "options": [
+   "government",
+   "govermnent",
+   "governmennt"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "immediately",
+  "options": [
+   "immediately",
+   "immmediately",
+   "immediatelly"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "knowledge",
+  "options": [
+   "knowledge",
+   "kowledge",
+   "knowledeg"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "library",
+  "options": [
+   "library",
+   "lirbary",
+   "librrary"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "millennium",
+  "options": [
+   "millennium",
+   "millnnium",
+   "milennium"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "noticeable",
+  "options": [
+   "noticeable",
+   "notieable",
+   "noticeeable"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "parallel",
+  "options": [
+   "parallel",
+   "paarllel",
+   "praallel"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "privilege",
+  "options": [
+   "privilege",
+   "privielge",
+   "priilege"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "pronunciation",
+  "options": [
+   "pronunciation",
+   "pronucniation",
+   "ponunciation"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "recommend",
+  "options": [
+   "recommend",
+   "recommedn",
+   "recomemnd"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "rhythm",
+  "options": [
+   "rhythm",
+   "rhhythm",
+   "rhytm"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "schedule",
+  "options": [
+   "schedule",
+   "scheduel",
+   "schhedule"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "tomorrow",
+  "options": [
+   "tomorrow",
+   "tomororw",
+   "tomorroow"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "vacuum",
+  "options": [
+   "vacuum",
+   "vacumu",
+   "vauum"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "weird",
+  "options": [
+   "weird",
+   "wird",
+   "werd"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "achieve",
+  "options": [
+   "achieve",
+   "acchieve",
+   "achiieve"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "believe",
+  "options": [
+   "believe",
+   "beliieve",
+   "beieve"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "beginning",
+  "options": [
+   "beginning",
+   "beeginning",
+   "beinning"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "business",
+  "options": [
+   "business",
+   "busines",
+   "businesss"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "committee",
+  "options": [
+   "committee",
+   "committe",
+   "committeee"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "comfortable",
+  "options": [
+   "comfortable",
+   "comfoortable",
+   "cofmortable"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "congratulate",
+  "options": [
+   "congratulate",
+   "congratluate",
+   "congrtulate"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "curiosity",
+  "options": [
+   "curiosity",
+   "curoisity",
+   "curiostiy"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "desperate",
+  "options": [
+   "desperate",
+   "depserate",
+   "despperate"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "disappear",
+  "options": [
+   "disappear",
+   "disappaer",
+   "disappeear"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "exaggerate",
+  "options": [
+   "exaggerate",
+   "exaggeratte",
+   "exaggeraate"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "February",
+  "options": [
+   "February",
+   "Februay",
+   "Febrary"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "fascinate",
+  "options": [
+   "fascinate",
+   "fascinnate",
+   "fasscinate"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "foreign",
+  "options": [
+   "foreign",
+   "foregin",
+   "forein"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "guarantee",
+  "options": [
+   "guarantee",
+   "guaranntee",
+   "garantee"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "harass",
+  "options": [
+   "harass",
+   "haras",
+   "harsas"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "humorous",
+  "options": [
+   "humorous",
+   "humorrous",
+   "humorosu"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "independent",
+  "options": [
+   "independent",
+   "independeent",
+   "indepenndent"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "intelligence",
+  "options": [
+   "intelligence",
+   "intelligecne",
+   "inteligence"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "jewelry",
+  "options": [
+   "jewelry",
+   "jewery",
+   "jewlry"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "license",
+  "options": [
+   "license",
+   "licene",
+   "lcense"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "maintenance",
+  "options": [
+   "maintenance",
+   "miantenance",
+   "maitenance"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "neighbor",
+  "options": [
+   "neighbor",
+   "nieghbor",
+   "negihbor"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "official",
+  "options": [
+   "official",
+   "offical",
+   "offficial"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "particular",
+  "options": [
+   "particular",
+   "partticular",
+   "partcular"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "possession",
+  "options": [
+   "possession",
+   "poossession",
+   "posseession"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "probably",
+  "options": [
+   "probably",
+   "probbaly",
+   "proobably"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "restaurant",
+  "options": [
+   "restaurant",
+   "restauraant",
+   "rstaurant"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "sacrifice",
+  "options": [
+   "sacrifice",
+   "scrifice",
+   "sacrifcie"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "successful",
+  "options": [
+   "successful",
+   "successul",
+   "scucessful"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "surprise",
+  "options": [
+   "surprise",
+   "surpprise",
+   "sruprise"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "temperature",
+  "options": [
+   "temperature",
+   "temperatuure",
+   "temperaturre"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "unnecessary",
+  "options": [
+   "unnecessary",
+   "unneessary",
+   "unnecesssary"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "spelling",
+  "text": "Which word is spelled correctly?",
+  "answer": "Wednesday",
+  "options": [
+   "Wednesday",
+   "Wednesdy",
+   "Wednesdaay"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "She ___ to school every day.",
+  "answer": "goes",
+  "options": [
+   "goes",
+   "go",
+   "going"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "They ___ playing football now.",
+  "answer": "are",
+  "options": [
+   "are",
+   "is",
+   "am"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "I have ___ apple in my bag.",
+  "answer": "an",
+  "options": [
+   "an",
+   "a",
+   "the"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "He ___ his homework yesterday.",
+  "answer": "did",
+  "options": [
+   "did",
+   "do",
+   "does"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "We ___ to the park last Sunday.",
+  "answer": "went",
+  "options": [
+   "went",
+   "go",
+   "goes"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "___ going to the market. (they are)",
+  "answer": "They're",
+  "options": [
+   "They're",
+   "Their",
+   "There"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "The dog wagged ___ tail.",
+  "answer": "its",
+  "options": [
+   "its",
+   "it's",
+   "its'"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Is this ___ book? (belonging to you)",
+  "answer": "your",
+  "options": [
+   "your",
+   "you're",
+   "yours'"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "I want to go ___. (also)",
+  "answer": "too",
+  "options": [
+   "too",
+   "to",
+   "two"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Put the books over ___.",
+  "answer": "there",
+  "options": [
+   "there",
+   "their",
+   "they're"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "She is taller ___ her sister.",
+  "answer": "than",
+  "options": [
+   "than",
+   "then",
+   "that"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Neither of the boys ___ here.",
+  "answer": "is",
+  "options": [
+   "is",
+   "are",
+   "were"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Each student ___ a pen.",
+  "answer": "has",
+  "options": [
+   "has",
+   "have",
+   "having"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "The children ___ in the garden.",
+  "answer": "are playing",
+  "options": [
+   "are playing",
+   "is playing",
+   "plays"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "He runs ___ than me.",
+  "answer": "faster",
+  "options": [
+   "faster",
+   "more fast",
+   "fastest"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "She is the ___ girl in class.",
+  "answer": "smartest",
+  "options": [
+   "smartest",
+   "smarter",
+   "most smart"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "I ___ my keys. I can't find them.",
+  "answer": "have lost",
+  "options": [
+   "have lost",
+   "lose",
+   "losing"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "If it rains, we ___ at home.",
+  "answer": "will stay",
+  "options": [
+   "will stay",
+   "stayed",
+   "staying"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "He asked me ___ I was going.",
+  "answer": "where",
+  "options": [
+   "where",
+   "were",
+   "wear"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "She sings very ___.",
+  "answer": "well",
+  "options": [
+   "well",
+   "good",
+   "goodly"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "There ___ many people at the party.",
+  "answer": "were",
+  "options": [
+   "were",
+   "was",
+   "is"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Please sit ___ me.",
+  "answer": "beside",
+  "options": [
+   "beside",
+   "besides",
+   "beside of"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "I haven't ___ him today.",
+  "answer": "seen",
+  "options": [
+   "seen",
+   "saw",
+   "see"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "The book is ___ the table.",
+  "answer": "on",
+  "options": [
+   "on",
+   "in",
+   "at"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "We arrived ___ the airport early.",
+  "answer": "at",
+  "options": [
+   "at",
+   "in",
+   "to"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "He is afraid ___ spiders.",
+  "answer": "of",
+  "options": [
+   "of",
+   "from",
+   "with"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "She has lived here ___ 2015.",
+  "answer": "since",
+  "options": [
+   "since",
+   "for",
+   "from"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "I have lived here ___ ten years.",
+  "answer": "for",
+  "options": [
+   "for",
+   "since",
+   "during"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "A group of lions is called a ___.",
+  "answer": "pride",
+  "options": [
+   "pride",
+   "flock",
+   "herd"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Choose the correct plural of “child”.",
+  "answer": "children",
+  "options": [
+   "children",
+   "childs",
+   "childrens"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Choose the correct plural of “mouse”.",
+  "answer": "mice",
+  "options": [
+   "mice",
+   "mouses",
+   "mices"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Choose the past tense of “swim”.",
+  "answer": "swam",
+  "options": [
+   "swam",
+   "swimmed",
+   "swum"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Choose the past tense of “buy”.",
+  "answer": "bought",
+  "options": [
+   "bought",
+   "buyed",
+   "boughten"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Choose the past participle of “write”.",
+  "answer": "written",
+  "options": [
+   "written",
+   "wrote",
+   "writed"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Which sentence is correct?",
+  "answer": "I don't have any money.",
+  "options": [
+   "I don't have any money.",
+   "I don't have no money.",
+   "I doesn't have any money."
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Which is a complete sentence?",
+  "answer": "The cat sat on the mat.",
+  "options": [
+   "The cat sat on the mat.",
+   "Sat on the mat.",
+   "On the mat the."
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Which word is a noun?",
+  "answer": "happiness",
+  "options": [
+   "happiness",
+   "quickly",
+   "beautiful"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Which word is a verb?",
+  "answer": "dance",
+  "options": [
+   "dance",
+   "table",
+   "green"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Which word is an adjective?",
+  "answer": "colorful",
+  "options": [
+   "colorful",
+   "slowly",
+   "run"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Which word is an adverb?",
+  "answer": "carefully",
+  "options": [
+   "carefully",
+   "careful",
+   "care"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Which punctuation ends a question?",
+  "answer": "?",
+  "options": [
+   "?",
+   ".",
+   ","
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "You should ___ more water.",
+  "answer": "drink",
+  "options": [
+   "drink",
+   "drank",
+   "drinks"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "She didn't ___ the answer.",
+  "answer": "know",
+  "options": [
+   "know",
+   "knew",
+   "known"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "He is ___ honest man.",
+  "answer": "an",
+  "options": [
+   "an",
+   "a",
+   "the"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "I ___ breakfast at 7 every day.",
+  "answer": "eat",
+  "options": [
+   "eat",
+   "eats",
+   "eating"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "My brother and I ___ twins.",
+  "answer": "are",
+  "options": [
+   "are",
+   "is",
+   "am"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "The sun ___ in the east.",
+  "answer": "rises",
+  "options": [
+   "rises",
+   "rise",
+   "rising"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "The teacher gave ___ a gift. (me)",
+  "answer": "me",
+  "options": [
+   "me",
+   "I",
+   "my"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "___ is your name?",
+  "answer": "What",
+  "options": [
+   "What",
+   "Whose",
+   "Which"
+  ]
+ },
+ {
+  "subject": "english",
+  "category": "grammar",
+  "text": "Please ___ the door quietly.",
+  "answer": "close",
+  "options": [
+   "close",
+   "closing",
+   "closes"
+  ]
+ }
+]

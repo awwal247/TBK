@@ -1,0 +1,16 @@
+{% macro icon(name, cls='') %}<svg class="i {{ cls }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+
+{% macro brand() %}<a class="brand" href="{{ url_for('index') }}" aria-label="60 Seconds of Fame, home">
+<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#344352" stroke-width="3"/><path d="M16 4A12 12 0 1 1 4 16" fill="none" stroke="#F4B942" stroke-width="3" stroke-linecap="round"/><path d="M16 16V9.5" stroke="#F1F3F5" stroke-width="2.4" stroke-linecap="round"/></svg>
+<span class="wm"><b>60</b>Seconds of Fame</span></a>{% endmacro %}
+
+{% macro empty(title, text, href=None, label=None) %}<div class="empty"><h3>{{ title }}</h3><p>{{ text }}</p>{% if href %}<a class="btn btn-quiet btn-sm" href="{{ href }}">{{ label }}</a>{% endif %}</div>{% endmacro %}
+
+{% macro timeline(attempts) %}<ol class="timeline">
+{% for a in attempts %}<li class="tl-item"><a class="tl-link" href="{{ url_for('attempt', aid=a.id) }}">
+<span class="tl-node" aria-hidden="true">{{ icon(ICONS[a.subject]) }}</span>
+<span class="tl-main"><b>{{ LABELS[a.subject] }}</b><time datetime="{{ a.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}" data-local>{{ a.created_at.strftime('%d %b, %H:%M') }} UTC</time></span>
+<span class="tl-score"><b>{{ a.score }}</b><small>correct</small></span>
+<span class="tl-extra"><span>{{ a.accuracy }}% accuracy</span><span>{{ a.attempted }} answered</span><span>{{ (a.duration_s or 0)|round|int }}s</span>
+<span class="status {{ 'pb' if a.is_pb }}">{{ 'Personal best' if a.is_pb else 'Completed' }}</span></span>
+<span class="tl-go" aria-hidden="true">{{ icon('right') }}</span></a></li>{% endfor %}</ol>{% endmacro %}

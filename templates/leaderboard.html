@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, empty with context %}
+{% block title %}Leaderboard · 60 Seconds of Fame{% endblock %}
+{% block body %}
+{% set periods = [('all', 'All time'), ('week', 'Last 7 days'), ('month', 'Last 30 days')] %}
+<section class="page-head">
+  <div><p class="eyebrow">Scoreboard</p><h1>Leaderboard</h1>
+  <p class="muted lede">Best single-test score per student.{% if subject == 'mult' %} Grade {{ user.grade }} tables only.{% endif %}</p></div>
+</section>
+
+<div class="controls">
+  <nav class="segmented" aria-label="Subject">
+    {% for key in SUBJECTS %}<a href="{{ url_for('leaderboard', subject=key, period=period) }}" {% if key == subject %}class="on" aria-current="page"{% endif %}>{{ LABELS[key] }}</a>{% endfor %}
+  </nav>
+  <nav class="segmented" aria-label="Time period">
+    {% for key, label in periods %}<a href="{{ url_for('leaderboard', subject=subject, period=key) }}" {% if key == period %}class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+</div>
+
+{% macro row(r, me) %}<li class="brow {{ 'me' if me }} {{ 'r' ~ r.rank if r.rank <= 3 }}">
+  <span class="rank"><span class="sr-only">Rank </span>{{ r.rank }}</span>
+  <span class="who"><b>{{ r.name }}</b>{% if me %}<em class="tag">You</em>{% endif %}<small class="who-sub">{{ r.plays }} test{{ 's' if r.plays != 1 }}</small></span>
+  <span class="plays">{{ r.plays }} test{{ 's' if r.plays != 1 }}</span>
+  <span class="best"><b>{{ r.best }}</b></span>
+  {% if movement %}<span class="move {{ 'up' if r.move and r.move > 0 else 'down' if r.move and r.move < 0 }}">
+    {% if r.move is none %}<span>New</span>
+    {% elif r.move > 0 %}{{ icon('up') }}{{ r.move }}<span class="sr-only"> places up this week</span>
+    {% elif r.move < 0 %}{{ icon('down') }}{{ -r.move }}<span class="sr-only"> places down this week</span>
+    {% else %}{{ icon('minus') }}<span class="sr-only">No change this week</span>{% endif %}</span>{% endif %}
+</li>{% endmacro %}
+
+{% if rows %}
+<ol class="board {{ 'mv' if movement }}">
+  <li class="bhead" aria-hidden="true"><span>Rank</span><span>Student</span><span class="plays">Tests</span><span class="best">Best</span>{% if movement %}<span class="move">7 days</span>{% endif %}</li>
+  {% for r in rows %}{{ row(r, r.uid == user.id and not user.is_super) }}{% endfor %}
+  {% if mine %}<li class="gap" aria-hidden="true">···</li>{{ row(mine, true) }}{% endif %}
+</ol>
+<p class="fine">Showing the top {{ rows|length }} of {{ total }}.{% if movement %} Movement compares today's rank with the rank using only tests older than 7 days.{% endif %}</p>
+{% else %}
+{{ empty('No scores yet', 'Nobody has a ' ~ LABELS[subject] ~ ' score' ~ (' in this period' if period != 'all' else '') ~ '. Take a test to set the first one.', url_for('quiz', subject=subject) if not user.is_super else None, 'Start ' ~ LABELS[subject]) }}
+{% endif %}
+{% endblock %}
