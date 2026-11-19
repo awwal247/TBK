@@ -91,7 +91,7 @@
   <table class="stu">
     <thead><tr><th scope="col">Student</th><th scope="col">Tests</th>
       {% for k in shown %}<th scope="col">{{ LABELS[k] }}<small>Best · Avg · Acc</small></th>{% endfor %}
-      {% if not subj or subj == 'mult' %}<th scope="col">Needs practice</th>{% endif %}<th scope="col">Last active</th></tr></thead>
+      {% if not subj or subj == 'mult' %}<th scope="col">Needs practice</th>{% endif %}<th scope="col">Last active</th><th scope="col"><span class="sr-only">Full report</span></th></tr></thead>
     <tbody>
     {% for r in rows %}<tr>
       <th scope="row"><button type="button" class="name" data-student="{{ r.user.id }}">{{ r.user.username }}</button></th>
@@ -99,6 +99,7 @@
       {% for k in shown %}{% set d = r.subjects[k] %}<td data-label="{{ LABELS[k] }}">{% if d.count %}<b>{{ d.best }}</b> · {{ d.avg }} · {{ d.acc }}%{% else %}<span class="muted">No tests</span>{% endif %}</td>{% endfor %}
       {% if not subj or subj == 'mult' %}<td data-label="Needs practice">{% for t in r.weak %}<span class="pill">×{{ t }}</span>{% else %}<span class="muted">–</span>{% endfor %}</td>{% endif %}
       <td data-label="Last active">{% if r.last %}<time datetime="{{ r.last.strftime('%Y-%m-%dT%H:%M:%SZ') }}" data-local="day">{{ r.last.strftime('%d %b') }}</time>{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td class="row-go"><a class="link" href="{{ url_for('report_student', uid=r.user.id) }}">Full report<span class="sr-only"> for {{ r.user.username }}</span></a></td>
     </tr>{% endfor %}
     </tbody>
   </table>
@@ -107,6 +108,8 @@
   {% endif %}
 </section>
 
+{% endblock %}
+{% block overlays %}
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" hidden tabindex="-1">
   <header class="dr-head">

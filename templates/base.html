@@ -42,6 +42,7 @@
 {% block flashes %}{% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}<ul id="flashes" class="flashes">{% for c, m in msgs %}<li data-kind="{{ 'success' if c == 'success' else 'error' }}">{{ m }}</li>{% endfor %}</ul>{% endif %}{% endwith %}{% endblock %}
 {% block body %}{% endblock %}
 </div></main>
+{% block overlays %}{% endblock %}
 {% if user %}
 <nav class="tabs" aria-label="Quick navigation">
   {% if user.is_super %}

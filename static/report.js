@@ -26,11 +26,24 @@
 
   function openDrawer(id, trigger) {
     lastFocus = trigger || document.activeElement;
-    drawer.hidden = false; scrim.hidden = false;
-    document.body.classList.add("no-scroll");
-    requestAnimationFrame(() => { drawer.classList.add("open"); scrim.classList.add("open"); });
-    $("#dr-close").focus({ preventScroll: true });
-    load(id);
+    try {
+      drawer.hidden = false;
+      void drawer.offsetWidth;                 // apply the hidden state first so the slide-in always runs
+      drawer.classList.add("open");
+      scrim.hidden = false; void scrim.offsetWidth; scrim.classList.add("open");
+      document.body.classList.add("no-scroll");
+      $("#dr-close").focus({ preventScroll: true });
+      load(id);
+      // Safety net: if the panel is not actually on screen (old browser, odd layout), show the
+      // full student page instead, which has the same Remove button. The screen never just dims.
+      setTimeout(() => {
+        const r = drawer.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+        const visible = !drawer.hidden && r.width > 40 && r.height > 40 && r.left < vw - 40 && r.top < vh - 40;
+        if (drawer.classList.contains("open") && !visible) location.href = `/report/student/${id}`;
+      }, 900);
+    } catch (e) {
+      location.href = `/report/student/${id}`;
+    }
   }
   function closeDrawer() {
     drawer.classList.remove("open"); scrim.classList.remove("open");
