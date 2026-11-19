@@ -27,6 +27,7 @@ app.config.update(
     SQLALCHEMY_DATABASE_URI=DB_URI,
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
     SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),   # used when "Remember me" is ticked
     SESSION_COOKIE_SECURE=bool(os.environ.get("VERCEL")),   # Vercel is always HTTPS
 )
 if DB_URI.startswith("postgresql"):   # serverless + Neon pooler: reconnect cleanly, no server-side prepared statements
@@ -296,6 +297,7 @@ def register():
             usr = User(username=u, email=e, grade=int(g), is_super=False, password_hash=generate_password_hash(p), last_login=datetime.utcnow())
             db.session.add(usr); db.session.commit()
             session.clear(); session["uid"] = usr.id
+            session.permanent = request.form.get("remember") == "on"   # remember me: 30-day cookie, else ends with the browser
             return redirect(url_for("dashboard"))
     return render_template("register.html")
 
@@ -670,6 +672,40 @@ def api_report_student(uid):
                    recent=[dict(id=a.id, subject=LABELS[a.subject], score=a.score, attempted=a.attempted,
                                 accuracy=a.accuracy, at=iso(a.created_at), url=url_for("attempt", aid=a.id)) for a in recent],
                    urls=dict(full=url_for("report_student", uid=u.id), pdf=url_for("report_student_pdf", uid=u.id)))
+
+
+# ---------------------------------------------------------------- clear data (always behind a confirmation)
+def _clear_attempts(uid):
+    n = 0
+    for a in Attempt.query.filter_by(user_id=uid).all():   # answers are removed by the relationship cascade
+        db.session.delete(a); n += 1
+    db.session.commit()
+    return n
+
+
+@app.route("/profile/clear-data", methods=["POST"])
+@login_required
+def clear_my_data():
+    u = current_user()
+    if u.is_super: abort(403)
+    if request.form.get("confirm") != "yes":
+        flash("Nothing was deleted. Please confirm first.")
+        return redirect(url_for("profile"))
+    n = _clear_attempts(u.id)
+    flash(f"Deleted {n} test{'' if n == 1 else 's'}. You can start fresh.", "success")
+    return redirect(url_for("profile"))
+
+
+@app.route("/report/student/<int:uid>/clear", methods=["POST"])
+@super_required
+def clear_student_data(uid):
+    u = _student_for(current_user(), uid)
+    if request.form.get("confirm") != "yes":
+        flash("Nothing was deleted. Please confirm first.")
+        return redirect(url_for("report_student", uid=u.id))
+    n = _clear_attempts(u.id)
+    flash(f"Deleted {n} test{'' if n == 1 else 's'} for {u.username}.", "success")
+    return redirect(url_for("report_student", uid=u.id))
 
 
 def _error(code, title, text):

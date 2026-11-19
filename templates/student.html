@@ -9,7 +9,14 @@
     <h1>{{ st.user.username }}</h1>
     <p class="muted lede">{{ st.user.email }} · joined {{ st.user.created_at.strftime('%d %b %Y') }} · {{ st.attempts }} test{{ 's' if st.attempts != 1 }}</p>
   </div>
-  <a class="btn btn-quiet" href="{{ url_for('report_student_pdf', uid=st.user.id) }}">{{ icon('file') }}PDF for this student</a>
+  <div class="btn-row">
+    <a class="btn btn-quiet" href="{{ url_for('report_student_pdf', uid=st.user.id) }}">{{ icon('file') }}PDF for this student</a>
+    <form method="post" action="{{ url_for('clear_student_data', uid=st.user.id) }}" data-confirm data-title="Clear data for {{ st.user.username }}?"
+          data-text="This permanently deletes all {{ st.attempts }} test{{ 's' if st.attempts != 1 }} and answers for {{ st.user.username }}. The account stays. Download the PDF or CSV first if you need a copy. This can't be undone." data-label="Delete their data">
+      <input type="hidden" name="confirm" value="">
+      <button class="btn btn-danger-quiet" type="submit" {% if not st.attempts %}disabled{% endif %}>{{ icon('trash') }}Clear data</button>
+    </form>
+  </div>
 </section>
 
 <section class="reveal" aria-labelledby="perf-h">

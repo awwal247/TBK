@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#101419">
 <title>{% block title %}60 Seconds of Fame{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.theme=t})()</script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
 {% from "_ui.html" import icon, brand with context %}
@@ -30,12 +30,15 @@
       <a href="{{ url_for('results') }}" {% if ep == 'results' %}aria-current="page"{% endif %}>My Results</a>
     {% endif %}
   </nav>
+  {% endif %}
   <div class="who">
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch theme">{{ icon('sun', 'ic-sun') }}{{ icon('moon', 'ic-moon') }}</button>
+    {% if user %}
     <a class="chip-user" href="{{ url_for('profile') }}" aria-label="Profile: {{ user.username }}"><span class="av" aria-hidden="true">{{ user.username[:1]|upper }}</span><span class="nm">{{ user.username }}</span></a>
     <a class="btn btn-quiet btn-sm only-d" href="{{ url_for('logout') }}">{{ icon('logout') }}Log out</a>
     <a class="icon-btn only-m" href="{{ url_for('logout') }}" aria-label="Log out">{{ icon('logout') }}</a>
+    {% endif %}
   </div>
-  {% endif %}
 </div></header>
 <main id="main"><div class="wrap">
 {% block flashes %}{% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}<ul id="flashes" class="flashes">{% for c, m in msgs %}<li data-kind="{{ 'success' if c == 'success' else 'error' }}">{{ m }}</li>{% endfor %}</ul>{% endif %}{% endwith %}{% endblock %}
@@ -58,6 +61,10 @@
   {% endif %}
 </nav>
 {% endif %}
+<dialog id="confirmDlg" aria-labelledby="cfTitle">
+  <h2 id="cfTitle"></h2><p id="cfText"></p>
+  <div class="btn-row"><button type="button" class="btn btn-quiet" id="cfCancel">Cancel</button><button type="button" class="btn btn-danger" id="cfOk"></button></div>
+</dialog>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 {% block scripts %}{% endblock %}

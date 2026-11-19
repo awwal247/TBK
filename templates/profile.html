@@ -16,7 +16,17 @@
       <div><dt>Accuracy</dt><dd>{{ accuracy ~ '%' if accuracy is not none else '–' }}</dd></div>{% endif %}
     </dl>
     {% if not user.is_super %}<p class="fine">Your grade is set at sign-up and can't be changed here.</p>
-    <p><a class="btn btn-quiet btn-sm" href="{{ url_for('export') }}">{{ icon('download') }}Download my data (CSV)</a></p>{% endif %}
+    <p><a class="btn btn-quiet btn-sm" href="{{ url_for('export') }}">{{ icon('download') }}Download my data (CSV)</a></p>
+    <div class="danger-zone">
+      <h3>Clear my results</h3>
+      <p class="muted small">Deletes all your tests, scores and answer reviews, and removes you from the leaderboards. Your account stays. This can't be undone.</p>
+      <form method="post" action="{{ url_for('clear_my_data') }}" data-confirm data-title="Delete all your results?"
+            data-text="This permanently deletes your {{ total }} test{{ 's' if total != 1 }} and every answer you gave. Your account stays. This can't be undone." data-label="Delete my results">
+        <input type="hidden" name="confirm" value="">
+        <button class="btn btn-danger-quiet btn-sm" type="submit" {% if not total %}disabled{% endif %}>{{ icon('trash') }}Clear my results</button>
+        {% if not total %}<span class="hint">Nothing to clear yet.</span>{% endif %}
+      </form>
+    </div>{% endif %}
   </section>
   <section aria-labelledby="pw-h">
     <div class="sec-head"><h2 id="pw-h">Change password</h2></div>

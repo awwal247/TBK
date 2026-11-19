@@ -51,4 +51,49 @@
       root.classList.toggle("only-wrong", b.dataset.show === "wrong");
     }));
   });
+
+  // Light / dark theme (the initial value is set in <head> to avoid a flash)
+  const root = document.documentElement, tb = $("#themeBtn");
+  const syncTheme = () => {
+    const t = root.dataset.theme, next = t === "dark" ? "light" : "dark";
+    if (tb) { tb.setAttribute("aria-label", `Switch to ${next} theme`); tb.title = `Switch to ${next} theme`; }
+    const m = $("meta[name=theme-color]"); if (m) m.content = t === "dark" ? "#101419" : "#F3F1EC";
+  };
+  if (tb) tb.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    syncTheme();
+  });
+  syncTheme();
+
+  // Show / hide password buttons
+  $$("input[type=password]").forEach(inp => {
+    const wrap = document.createElement("div"); wrap.className = "pw";
+    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pw-toggle"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", "Show password");
+    b.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>';
+    b.addEventListener("click", () => {
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      b.setAttribute("aria-pressed", show); b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      b.firstChild.firstChild.setAttribute("href", show ? "#i-eye-off" : "#i-eye");
+    });
+    wrap.appendChild(b);
+  });
+
+  // Confirmation before destructive actions: forms marked data-confirm only submit after "yes".
+  // The server also requires confirm=yes, so without JavaScript nothing is deleted.
+  const dlg = $("#confirmDlg");
+  $$("form[data-confirm]").forEach(f => f.addEventListener("submit", e => {
+    if (!dlg || !dlg.showModal) return;   // server will refuse without confirm=yes
+    e.preventDefault();
+    $("#cfTitle").textContent = f.dataset.title || "Are you sure?";
+    $("#cfText").textContent = f.dataset.text || "";
+    $("#cfOk").textContent = f.dataset.label || "Delete";
+    dlg.returnValue = ""; dlg.showModal();
+    const done = ok => { $("#cfOk").onclick = $("#cfCancel").onclick = null; dlg.close(); if (ok) { f.elements.confirm.value = "yes"; f.submit(); } };
+    $("#cfOk").onclick = () => done(true);
+    $("#cfCancel").onclick = () => done(false);
+  }));
 })();
