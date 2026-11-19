@@ -69,4 +69,16 @@
   <div class="sec-head"><h2 id="all-h">All tests</h2></div>
   {% if atts %}{{ timeline(atts) }}{% else %}{{ empty('No tests yet', 'This student has not taken a test.') }}{% endif %}
 </section>
+
+<section class="reveal" aria-labelledby="rm-h">
+  <div class="danger-zone">
+    <h3 id="rm-h">Remove this account</h3>
+    <p class="muted small">For accounts you don't recognise. This deletes the account{% if st.attempts %}, its {{ st.attempts }} test{{ 's' if st.attempts != 1 }} and every answer{% endif %}. The person would need to register again. This can't be undone.</p>
+    <form method="post" action="{{ url_for('delete_student', uid=st.user.id) }}" data-confirm data-title="Remove {{ st.user.username }}?"
+          data-text="This permanently deletes the account {{ st.user.username }} ({{ st.user.email }}){% if st.attempts %} with {{ st.attempts }} test{{ 's' if st.attempts != 1 }} and all answers{% endif %}. This can't be undone." data-label="Remove account">
+      <input type="hidden" name="confirm" value="">
+      <button class="btn btn-danger-quiet btn-sm" type="submit">{{ icon('trash') }}Remove account</button>
+    </form>
+  </div>
+</section>
 {% endblock %}

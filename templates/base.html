@@ -35,8 +35,6 @@
     <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch theme">{{ icon('sun', 'ic-sun') }}{{ icon('moon', 'ic-moon') }}</button>
     {% if user %}
     <a class="chip-user" href="{{ url_for('profile') }}" aria-label="Profile: {{ user.username }}"><span class="av" aria-hidden="true">{{ user.username[:1]|upper }}</span><span class="nm">{{ user.username }}</span></a>
-    <a class="btn btn-quiet btn-sm only-d" href="{{ url_for('logout') }}">{{ icon('logout') }}Log out</a>
-    <a class="icon-btn only-m" href="{{ url_for('logout') }}" aria-label="Log out">{{ icon('logout') }}</a>
     {% endif %}
   </div>
 </div></header>

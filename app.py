@@ -708,6 +708,21 @@ def clear_student_data(uid):
     return redirect(url_for("report_student", uid=u.id))
 
 
+@app.route("/report/student/<int:uid>/delete", methods=["POST"])
+@super_required
+def delete_student(uid):
+    """Remove a student account (e.g. one the teacher doesn't recognise) together with its tests."""
+    u = _student_for(current_user(), uid)   # same-class students only; teacher accounts can't be removed
+    if request.form.get("confirm") != "yes":
+        flash("Nothing was deleted. Please confirm first.")
+        return redirect(url_for("report_student", uid=u.id))
+    name = u.username
+    _clear_attempts(u.id)
+    db.session.delete(u); db.session.commit()
+    flash(f"Account {name} was removed.", "success")
+    return redirect(url_for("report") + "#students")
+
+
 def _error(code, title, text):
     if request.path.startswith("/api/"): return jsonify(error=title), code
     return render_template("error.html", code=code, title=title, text=text), code
