@@ -671,7 +671,8 @@ def api_report_student(uid):
                              for k, d in st["subjects"].items()],
                    recent=[dict(id=a.id, subject=LABELS[a.subject], score=a.score, attempted=a.attempted,
                                 accuracy=a.accuracy, at=iso(a.created_at), url=url_for("attempt", aid=a.id)) for a in recent],
-                   urls=dict(full=url_for("report_student", uid=u.id), pdf=url_for("report_student_pdf", uid=u.id)))
+                   urls=dict(full=url_for("report_student", uid=u.id), pdf=url_for("report_student_pdf", uid=u.id),
+                             delete=url_for("delete_student", uid=u.id)))
 
 
 # ---------------------------------------------------------------- clear data (always behind a confirmation)

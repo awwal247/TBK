@@ -31,7 +31,7 @@
     {% endif %}
   </nav>
   {% endif %}
-  <div class="who">
+  <div class="hdr-tools">
     <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch theme">{{ icon('sun', 'ic-sun') }}{{ icon('moon', 'ic-moon') }}</button>
     {% if user %}
     <a class="chip-user" href="{{ url_for('profile') }}" aria-label="Profile: {{ user.username }}"><span class="av" aria-hidden="true">{{ user.username[:1]|upper }}</span><span class="nm">{{ user.username }}</span></a>

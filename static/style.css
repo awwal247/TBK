@@ -129,7 +129,7 @@ select{appearance:none;padding-right:38px;background-image:url("data:image/svg+x
 .nav a{position:relative;padding:22px 11px;color:var(--t2);text-decoration:none;font-weight:500;font-size:14.5px;white-space:nowrap;transition:color .25s}
 .nav a:hover,.nav a[aria-current=page]{color:var(--t1)}
 .nav a[aria-current=page]::after{content:"";position:absolute;left:11px;right:11px;bottom:-1px;height:2px;background:var(--amber)}
-.who{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+.hdr-tools{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:6px;flex:none;margin-left:auto}
 .chip-user{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;color:var(--t2);text-decoration:none;font-size:14px;transition:background .25s,color .25s}
 .chip-user:hover{background:var(--surface);color:var(--t1)}
 .av{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2);font:600 13px var(--f-disp);color:var(--t1)}
@@ -522,8 +522,7 @@ body.focus-mode{background-image:none}
 html[data-theme=light] :focus-visible{outline-color:var(--amber-text)}
 
 /* header: just two compact controls on the right; logout lives at the bottom of Profile */
-.who{gap:6px}
-.who .icon-btn{width:40px;height:40px}
+.hdr-tools .icon-btn{width:40px;height:40px}
 .chip-user{padding:4px}
 .chip-user .nm{padding:0 8px 0 2px}
 .logout-row{margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}

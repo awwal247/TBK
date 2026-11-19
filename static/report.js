@@ -69,7 +69,10 @@
       <h3>Summary</h3>
       <table class="plain"><thead><tr><th scope="col">Subject</th><th scope="col">Best</th><th scope="col">Avg</th><th scope="col">Acc.</th><th scope="col">Tests</th></tr></thead><tbody>${rows}</tbody></table>
       ${weak}<h3>Recent tests</h3>${recent}`;
-    foot.innerHTML = `<a class="btn btn-sm" href="${esc(d.urls.full)}">Open full report</a><a class="btn btn-quiet btn-sm" href="${esc(d.urls.pdf)}">PDF</a>`;
+    const text = `This permanently deletes the account ${d.username} (${d.email})${d.attempts ? ` with ${d.attempts} test${d.attempts === 1 ? "" : "s"} and all answers` : ""}. This can't be undone.`;
+    foot.innerHTML = `<a class="btn btn-sm" href="${esc(d.urls.full)}">Open full report</a><a class="btn btn-quiet btn-sm" href="${esc(d.urls.pdf)}">PDF</a>
+      <form method="post" action="${esc(d.urls.delete)}" data-confirm data-title="${esc("Remove " + d.username + "?")}" data-text="${esc(text)}" data-label="Remove account">
+        <input type="hidden" name="confirm" value=""><button class="btn btn-danger-quiet btn-sm" type="submit"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Remove</button></form>`;
   }
 
   scrim.addEventListener("click", closeDrawer);

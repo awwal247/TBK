@@ -85,15 +85,16 @@
   // Confirmation before destructive actions: forms marked data-confirm only submit after "yes".
   // The server also requires confirm=yes, so without JavaScript nothing is deleted.
   const dlg = $("#confirmDlg");
-  $$("form[data-confirm]").forEach(f => f.addEventListener("submit", e => {
-    if (!dlg || !dlg.showModal) return;   // server will refuse without confirm=yes
+  document.addEventListener("submit", e => {
+    const f = e.target.closest ? e.target.closest("form[data-confirm]") : null;
+    if (!f || !dlg || !dlg.showModal) return;   // server refuses without confirm=yes
     e.preventDefault();
     $("#cfTitle").textContent = f.dataset.title || "Are you sure?";
     $("#cfText").textContent = f.dataset.text || "";
     $("#cfOk").textContent = f.dataset.label || "Delete";
-    dlg.returnValue = ""; dlg.showModal();
+    dlg.showModal();
     const done = ok => { $("#cfOk").onclick = $("#cfCancel").onclick = null; dlg.close(); if (ok) { f.elements.confirm.value = "yes"; f.submit(); } };
     $("#cfOk").onclick = () => done(true);
     $("#cfCancel").onclick = () => done(false);
-  }));
+  });
 })();
