@@ -74,6 +74,7 @@ class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     subject = db.Column(db.String(10), index=True)
     category = db.Column(db.String(30))
+    grade = db.Column(db.Integer, default=0, index=True)   # 0 = all grades; 1-5 = specific grade
     text = db.Column(db.String(300), nullable=False)
     options = db.Column(db.Text, nullable=False)  # JSON list
     answer = db.Column(db.String(100), nullable=False)
@@ -110,7 +111,9 @@ def seed():
     if Question.query.count() == 0:
         with open(os.path.join(BASE, "data", "questions.json"), encoding="utf-8") as f:
             for q in json.load(f):
-                db.session.add(Question(subject=q["subject"], category=q["category"], text=q["text"],
+                db.session.add(Question(subject=q["subject"], category=q["category"],
+                                        grade=int(q.get("grade", 0)),
+                                        text=q["text"],
                                         options=json.dumps(q["options"], ensure_ascii=False), answer=q["answer"]))
         db.session.commit()
 
@@ -140,8 +143,18 @@ def seed_supers():
 with app.app_context():
     insp = inspect(db.engine)
     if insp.has_table("user") and "grade" not in [c["name"] for c in insp.get_columns("user")]:
-        db.drop_all()   # old schema (no grades): reset as agreed
+        db.drop_all()   # old schema (no user.grade): reset as agreed
     db.create_all()
+    # Add question.grade column to existing databases that pre-date this feature
+    if insp.has_table("question") and "grade" not in [c["name"] for c in insp.get_columns("question")]:
+        with db.engine.connect() as conn:
+            conn.execute(db.text("ALTER TABLE question ADD COLUMN grade INTEGER DEFAULT 0"))
+            conn.execute(db.text("UPDATE question SET grade = 0 WHERE grade IS NULL"))
+            conn.commit()
+    # If new grade-specific questions aren't loaded yet, reload all questions
+    if Question.query.filter(Question.grade > 0).count() == 0 and Question.query.count() > 0:
+        Question.query.delete()
+        db.session.commit()
     seed(); seed_mult(); seed_supers()
 
 
@@ -368,8 +381,17 @@ def api_questions(subject):
     if me.is_super: return jsonify(error="superusers cannot take tests"), 403
     seen = {r[0] for r in db.session.query(AttemptAnswer.question_id).join(Attempt).filter(Attempt.user_id == uid)}
     q = Question.query.filter_by(subject=subject)
-    if subject == "mult":   # only this grade's tables (first number); second number 1..12
+    if subject == "mult":
+        # Only this grade's times tables (first number); second number 1..12
         q = q.filter(Question.category.in_([str(t) for t in GRADE_TABLES[me.grade]]))
+    elif subject in ("english", "math"):
+        # Prefer grade-specific questions (grade == student's grade);
+        # fall back to grade-agnostic questions (grade == 0) if none exist for this grade
+        grade_specific = q.filter(Question.grade == me.grade).all()
+        if grade_specific:
+            q = q.filter(Question.grade == me.grade)
+        else:
+            q = q.filter(Question.grade == 0)
     qs = q.all()
     random.shuffle(qs)
     qs.sort(key=lambda q: q.id in seen)  # stable sort: unseen first, each group still shuffled
