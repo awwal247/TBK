@@ -108,12 +108,16 @@ class AttemptAnswer(db.Model):
 
 
 def seed():
-    if Question.query.count() == 0:
+    has_questions = Question.query.count() > 0
+    has_grade_questions = Question.query.filter(Question.grade > 0).count() > 0
+    if not has_questions or not has_grade_questions:
         with open(os.path.join(BASE, "data", "questions.json"), encoding="utf-8") as f:
             for q in json.load(f):
+                grade = int(q.get("grade", 0))
+                if has_questions and grade == 0:
+                    continue
                 db.session.add(Question(subject=q["subject"], category=q["category"],
-                                        grade=int(q.get("grade", 0)),
-                                        text=q["text"],
+                                        grade=grade, text=q["text"],
                                         options=json.dumps(q["options"], ensure_ascii=False), answer=q["answer"]))
         db.session.commit()
 
@@ -151,10 +155,6 @@ with app.app_context():
             conn.execute(db.text("ALTER TABLE question ADD COLUMN grade INTEGER DEFAULT 0"))
             conn.execute(db.text("UPDATE question SET grade = 0 WHERE grade IS NULL"))
             conn.commit()
-    # If new grade-specific questions aren't loaded yet, reload all questions
-    if Question.query.filter(Question.grade > 0).count() == 0 and Question.query.count() > 0:
-        Question.query.delete()
-        db.session.commit()
     seed(); seed_mult(); seed_supers()
 
 
