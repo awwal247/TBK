@@ -22,7 +22,7 @@ import random
 from fractions import Fraction
 
 GRADES = (1, 2, 3, 4, 5)
-SUBJECTS = ("english", "math")
+SUBJECTS = ("english", "math", "science")
 
 # Same tables the Multiplication test uses for each grade (app.py GRADE_TABLES, without the x1 table).
 TABLES = {1: [], 2: [2, 3, 4, 5, 10, 11], 3: [2, 3, 4, 5, 6, 10, 11],
@@ -1956,9 +1956,456 @@ IRREGULAR = [tuple(x.split()) for x in """go went gone|eat ate eaten|see saw see
 ADJECTIVES = [tuple(x.split()) for x in """tall taller tallest|short shorter shortest|big bigger biggest|small smaller smallest|fast faster fastest|slow slower slowest|long longer longest|old older oldest|young younger youngest|strong stronger strongest|hot hotter hottest|cold colder coldest|happy happier happiest|heavy heavier heaviest|easy easier easiest|funny funnier funniest|pretty prettier prettiest|thin thinner thinnest|fat fatter fattest|sad sadder saddest|large larger largest|nice nicer nicest|late later latest|good better best|bad worse worst""".split("|")]
 
 
+# ---------------------------------------------------------------- BASIC SCIENCE
+def get_grade1_science():
+    """Grade 1 Basic Science: living things, senses and body, animals, plants, weather, health and safety."""
+    b = _Bank(1, "science")
+    r = b.rnd
+    living = "dog goat tree bird fish ant boy hen flower cat cow girl".split()
+    nonliving = "stone chair book car table bucket pen shoe ball spoon door bag".split()
+
+    def pick_living():
+        right = r.choice(living)
+        wrong = _pick(r, nonliving, 3)
+        opts = [right] + wrong
+        r.shuffle(opts)
+        return b.add("living things", f"Which of these is a living thing: {', '.join(opts[:-1])} or {opts[-1]}?", right, wrong)
+    b.fill(12, pick_living)
+
+    def pick_nonliving():
+        right = r.choice(nonliving)
+        wrong = _pick(r, living, 3)
+        opts = [right] + wrong
+        r.shuffle(opts)
+        return b.add("living things", f"Which of these is NOT a living thing: {', '.join(opts[:-1])} or {opts[-1]}?", right, wrong)
+    b.fill(12, pick_nonliving)
+    b.rows("body and senses", """
+We see with our ___.|eyes|ears|nose|hands
+We hear with our ___.|ears|eyes|mouth|feet
+We smell with our ___.|nose|ears|eyes|hands
+We taste with our ___.|tongue|nose|ears|eyes
+We feel things with our ___.|skin|eyes|ears|hair
+How many senses do we have?|5|3|4|10
+Which part of the body do we use to walk?|legs|arms|ears|eyes
+We use our ___ to hold things.|hands|feet|ears|eyes
+Which part of the body helps us to think?|brain|hand|foot|nose
+We chew food with our ___.|teeth|eyes|ears|hands
+""")
+    b.rows("animals", """
+Which animal gives us milk?|cow|dog|snake|lion
+Which animal gives us eggs?|hen|goat|dog|cat
+A baby dog is called a ___.|puppy|kitten|chick|calf
+A baby cat is called a ___.|kitten|puppy|chick|calf
+A baby cow is called a ___.|calf|puppy|kitten|chick
+A baby hen is called a ___.|chick|calf|puppy|kitten
+Which animal can fly?|bird|cow|goat|fish
+Which animal lives in water?|fish|goat|hen|dog
+Which of these is a pet?|dog|lion|elephant|crocodile
+Which of these is a wild animal?|lion|goat|hen|cat
+Which of these is a farm animal?|goat|lion|elephant|crocodile
+Which animal has a long trunk?|elephant|lion|goat|dog
+Which animal has a very long neck?|giraffe|dog|cat|goat
+Which animal says “meow”?|cat|dog|cow|hen
+Which animal says “moo”?|cow|goat|dog|cat
+Which animal says “woof”?|dog|cat|cow|hen
+Which insect makes honey?|bee|ant|fly|mosquito
+Which animal carries its house on its back?|snail|cow|dog|bird
+Which insect can spread malaria?|mosquito|bee|ant|butterfly
+""")
+    b.rows("plants", """
+Which part of a plant is under the ground?|root|leaf|flower|fruit
+Which part of a plant is usually green and flat?|leaf|root|stem|seed
+Which part of a plant stands tall above the ground?|stem|root|seed|soil
+Which part of a plant can grow into a new plant?|seed|soil|water|stone
+Plants need water and ___ to grow.|sunlight|plastic|stones|toys
+Which of these is a fruit?|mango|yam|rice|garri
+""")
+    b.rows("weather and sky", """
+Which one gives us light and heat in the day?|sun|moon|stars|rain
+When is it dark outside?|night|day|noon|morning
+What falls from the clouds when it is raining?|water|sand|stones|leaves
+Which thing keeps us dry in the rain?|umbrella|fan|sunglasses|scarf
+Which season has a lot of rain in Nigeria?|rainy season|harmattan|summer|winter
+Which season is dry, dusty and hazy in Nigeria?|harmattan|rainy season|summer|autumn
+""")
+    b.rows("health and safety", """
+Which of these is safe to drink?|clean water|dirty water|muddy water|soapy water
+We wash our hands with water and ___.|soap|sand|salt|oil
+Which time is best to wash our hands?|before eating|while sleeping|while running|when it rains
+How often should we brush our teeth?|twice a day|once a year|never|once a month
+What do we use to brush our teeth?|toothbrush|comb|spoon|broom
+What do we use to comb our hair?|comb|spoon|knife|plate
+Which of these foods helps us to grow strong?|beans|sand|soap|salt
+Which of these is a healthy drink?|water|petrol|kerosene|bleach
+What should we do before crossing the road?|look both ways|close our eyes|run quickly|play
+The traffic light colour that means stop is ___.|red|green|yellow|blue
+The traffic light colour that means go is ___.|green|red|yellow|blue
+Which of these should we never touch?|fire|book|pencil|ball
+Who helps us when we are sick?|doctor|farmer|driver|baker
+Who teaches us at school?|teacher|doctor|driver|farmer
+Which of these is a good habit?|washing hands|telling lies|littering|fighting
+""")
+    b.rows("materials", """
+Which of these floats on water?|wood|stone|coin|iron nail
+Which of these sinks in water?|stone|leaf|cork|feather
+Which of these is soft?|pillow|stone|iron|glass
+Which of these is hard?|stone|cotton|sponge|pillow
+Which of these is hot?|fire|ice|snow|cold water
+Which of these is cold?|ice|fire|sun|boiling water
+""")
+    return b.done()
+
+
+def get_grade2_science():
+    """Grade 2 Basic Science: plant parts, animal homes and food, water, weather, health, materials, sun and Earth."""
+    b = _Bank(2, "science")
+    b.rows("plants", """
+Which part of a plant takes in water from the soil?|roots|leaves|flowers|fruits
+Which part of a plant makes food using sunlight?|leaves|roots|stem|seed
+Which part of a plant carries water up to the leaves?|stem|flower|seed|fruit
+A seed grows into a new ___.|plant|stone|animal|house
+Which part of a plant becomes a fruit?|flower|root|stem|leaf
+Which of these crops grows underground?|cassava|maize|banana|orange
+Which of these plants gives us cloth?|cotton|rice|maize|beans
+Which of these is a cereal?|maize|yam|mango|orange
+Plants need sunlight, water, air and ___ to grow.|soil|oil|plastic|salt
+""")
+    b.rows("animals", """
+Which animal eats grass?|cow|lion|crocodile|snake
+Which animal eats meat?|lion|goat|cow|rabbit
+Where does a fish live?|water|tree|nest|burrow
+A bird's home is called a ___.|nest|burrow|den|hive
+A bee's home is called a ___.|hive|nest|den|web
+A lion's home is called a ___.|den|nest|hive|pond
+A spider makes a ___.|web|nest|hive|burrow
+Which animal is an insect?|ant|spider|snake|fish
+How many legs does an insect have?|6|4|8|2
+How many legs does a spider have?|8|6|4|10
+Which animal has feathers?|bird|dog|fish|goat
+Which animal has scales?|fish|cow|dog|bird
+Which of these is a mammal?|cow|hen|snake|fish
+Which of these animals hops?|frog|snail|snake|fish
+Which animal gives us wool?|sheep|hen|dog|cat
+Which insect spreads malaria?|mosquito|ant|bee|butterfly
+""")
+    b.rows("water and weather", """
+Water that falls from the sky is called ___.|rain|sand|wind|dust
+Which of these is a source of water?|river|rock|sand|tyre
+Which of these is NOT safe to drink?|dirty pond water|boiled water|clean tap water|bottled water
+Water can be made safer to drink by ___ it.|boiling|painting|shaking|cooling
+Which of these is a use of water?|washing clothes|flying kites|making shadows|playing drums
+What do we call water that is frozen?|ice|steam|rain|cloud
+What do we call the hot gas that rises from boiling water?|steam|ice|rain|snow
+The wind helps a ___ to fly.|kite|fish|stone|book
+Which tool tells us how hot or cold it is?|thermometer|clock|ruler|scale
+Which tool do we use to measure length?|ruler|clock|thermometer|scale
+Which tool tells us the time?|clock|ruler|thermometer|compass
+""")
+    b.rows("health", """
+Which food helps us to grow strong bones?|milk|sweets|soda|chewing gum
+Which of these fruits gives us vitamin C?|orange|bread|rice|beans
+Which of these foods gives us energy?|rice|salt|pepper|ice
+Which of these builds our body?|fish|sugar|oil|salt
+What do we need to rest our body and brain?|sleep|noise|sweets|sunshine
+Too many sweets can damage our ___.|teeth|ears|eyes|hair
+We should sleep under a ___ to avoid mosquito bites.|net|table|tree|rug
+Which of these keeps our home clean?|sweeping|littering|burning plastic|spilling water
+What should we do with rubbish?|put it in a bin|throw it on the road|throw it in the river|burn it near the house
+Which of these can make us sick?|dirty water|clean water|fruit|rest
+""")
+    b.rows("materials", """
+A spoon is usually made of ___.|metal|paper|cloth|sand
+Which of these is made from wood?|table|window glass|plastic cup|metal pot
+Which material can be bent easily?|rubber|stone|iron|glass
+Which of these can you see through?|glass|wood|cardboard|brick
+A magnet attracts ___.|iron|wood|paper|plastic
+""")
+    b.rows("earth and sky", """
+The sun rises in the ___.|east|west|north|south
+The sun sets in the ___.|west|east|north|south
+The Earth goes round the ___.|sun|moon|stars|clouds
+Which one is a star?|the sun|the moon|a cloud|a kite
+""")
+    return b.done()
+
+
+def get_grade3_science():
+    """Grade 3 Basic Science: living things, body organs, food classes, matter, magnets, light, soil, Earth, pollution."""
+    b = _Bank(3, "science")
+    b.rows("living things", """
+All living things need ___ to stay alive.|food|toys|money|books
+Living things grow, move, breathe and ___.|reproduce|melt|rust|break
+Getting rid of waste from the body is called ___.|excretion|digestion|growth|sleeping
+""")
+    b.rows("human body", """
+Which organ pumps blood around the body?|heart|lungs|stomach|brain
+Which organs help us to breathe?|lungs|kidneys|stomach|heart
+Where is food digested?|stomach|lungs|heart|brain
+Which part of the body controls everything we do?|brain|heart|lungs|stomach
+What do bones do for the body?|support it|digest food|pump blood|breathe air
+Which organ do we use to taste?|tongue|nose|skin|eye
+""")
+    b.rows("food", """
+Which food class gives us energy?|carbohydrates|proteins|vitamins|water
+Which food class helps us grow and repair the body?|proteins|carbohydrates|fats|water
+Which food class protects the body from disease?|vitamins|carbohydrates|fats|sugar
+Which of these is rich in protein?|beans|garri|sugar|oil
+Which of these is rich in carbohydrates?|yam|egg|fish|orange
+Which of these is rich in vitamin C?|orange|bread|rice|yam
+Which of these is a fat or oil?|palm oil|rice|beans|orange
+Which meal is a balanced diet?|food from all the food classes|only sweets|only rice|only meat
+""")
+    b.rows("matter", """
+Which of these is a solid?|stone|water|air|smoke
+Which of these is a liquid?|water|stone|air|wood
+Which of these is a gas?|air|water|rock|ice
+Ice changing into water is called ___.|melting|freezing|boiling|condensation
+Water changing into ice is called ___.|freezing|melting|boiling|condensation
+Water changing into steam is called ___.|boiling|freezing|melting|condensation
+A ___ takes the shape of its container and can flow.|liquid|solid|rock|wood
+""")
+    b.rows("magnets and light", """
+The two ends of a magnet are called ___.|poles|sides|tips|corners
+Like poles of magnets ___ each other.|repel|attract|join|melt
+Unlike poles of magnets ___ each other.|attract|repel|break|burn
+Which of these will a magnet pick up?|steel nail|plastic comb|wooden ruler|rubber band
+Which of these is a source of light?|the sun|the moon|a mirror|a book
+A shadow is formed when light is ___.|blocked|bent|made|turned off
+Which material does NOT let light through?|wood|clear glass|clear plastic|air
+Light travels in a ___ line.|straight|curved|zigzag|circular
+""")
+    b.rows("soil", """
+Which type of soil is best for growing crops?|loamy soil|sandy soil|clay soil|gravel
+Which soil has the biggest grains?|sandy soil|clay soil|loamy soil|silt
+Which soil is sticky and holds water for a long time?|clay soil|sandy soil|gravel|rocky soil
+""")
+    b.rows("earth and space", """
+The Earth moves around the ___.|sun|moon|stars|clouds
+The Earth spins once on its axis every ___.|24 hours|1 hour|1 week|1 year
+The moon moves around the ___.|Earth|sun|stars|Mars
+Which planet do we live on?|Earth|Mars|Venus|Jupiter
+The Earth takes about ___ to go round the sun.|a year|a day|a week|a month
+Which one of these is a star?|the sun|the moon|Earth|Mars
+""")
+    b.rows("environment", """
+Smoke from burning plastic causes ___ pollution.|air|water|noise|light
+Throwing waste into rivers causes ___ pollution.|water|air|noise|light
+Very loud music can cause ___ pollution.|noise|water|soil|air
+Which of these helps to reduce pollution?|recycling|burning tyres|littering|dumping in rivers
+""")
+    b.rows("health", """
+Which disease is spread by the female anopheles mosquito?|malaria|cough|measles|typhoid
+Which of these helps to prevent diseases?|vaccination|littering|drinking dirty water|staying awake
+Cholera is spread through ___.|dirty water|clean water|sunlight|exercise
+What is the first thing to do for a small cut?|wash it with clean water|rub dirt on it|leave it|cover it with leaves
+What should you do first for a small burn?|run it under cool water|rub pepper on it|put dirt on it|ignore it
+""")
+    b.rows("forces and machines", """
+A push or a pull is called a ___.|force|light|heat|sound
+The force that pulls things down to the ground is ___.|gravity|magnetism|friction|wind
+Rubbing surfaces make ___, which slows things down.|friction|gravity|light|sound
+Which of these is a simple machine?|lever|computer|radio|television
+A seesaw is an example of a ___.|lever|pulley|wheel|screw
+Sound is made by things that ___.|vibrate|shine|melt|freeze
+""")
+    return b.done()
+
+
+def get_grade4_science():
+    """Grade 4 Basic Science: classifying animals, life cycles, photosynthesis, food chains, digestion, sound, heat, electricity."""
+    b = _Bank(4, "science")
+    b.rows("classifying animals", """
+Animals with a backbone are called ___.|vertebrates|invertebrates|insects|plants
+Animals without a backbone are called ___.|invertebrates|vertebrates|mammals|birds
+Which of these is a vertebrate?|fish|ant|snail|earthworm
+Which of these is an invertebrate?|butterfly|dog|frog|hen
+Animals that feed their young with milk are ___.|mammals|reptiles|birds|insects
+Which of these is a reptile?|lizard|frog|dog|hen
+Which of these is an amphibian?|frog|lizard|fish|bird
+Which class of animals has feathers?|birds|reptiles|mammals|fish
+Which of these is a mammal that lives in water?|whale|shark|crocodile|tilapia
+An animal that eats both plants and animals is an ___.|omnivore|herbivore|carnivore|insectivore
+A cow is a ___.|herbivore|carnivore|omnivore|insect
+A lion is a ___.|carnivore|herbivore|omnivore|insect
+A human is an ___.|omnivore|herbivore|carnivore|insectivore
+""")
+    b.rows("life cycles", """
+A frog starts life as an egg, then a ___.|tadpole|caterpillar|chick|puppy
+A butterfly starts life as an egg, then a ___.|caterpillar|tadpole|chick|puppy
+The stage between a caterpillar and a butterfly is the ___.|pupa|egg|tadpole|seed
+""")
+    b.rows("plants", """
+Plants make food using sunlight in a process called ___.|photosynthesis|digestion|respiration|germination
+Plants take in ___ from the air to make food.|carbon dioxide|oxygen|smoke|dust
+Plants give out ___ during photosynthesis.|oxygen|carbon dioxide|smoke|steam
+The green substance in leaves is called ___.|chlorophyll|protein|starch|iron
+The process by which a seed starts to grow is ___.|germination|photosynthesis|pollination|digestion
+A seed needs water, air and ___ to germinate.|warmth|noise|salt|sand
+Pollen can be carried from flower to flower by insects or ___.|wind|stones|moonlight|mud
+""")
+    b.rows("food chains", """
+In a food chain, plants are called ___.|producers|consumers|decomposers|predators
+Animals that eat plants or other animals are ___.|consumers|producers|decomposers|plants
+Which of these break down dead plants and animals?|decomposers|producers|herbivores|carnivores
+In “grass → grasshopper → frog → snake”, which is the producer?|grass|grasshopper|frog|snake
+In “grass → rabbit → fox”, the fox is a ___.|carnivore|herbivore|producer|decomposer
+The main source of energy in most food chains is the ___.|sun|moon|soil|wind
+""")
+    b.rows("digestion", """
+Which teeth are used for cutting food?|incisors|molars|premolars|wisdom teeth
+Which teeth are used for grinding food?|molars|incisors|canines|none of them
+Food passes from the mouth through the ___ to the stomach.|oesophagus|windpipe|intestine|lungs
+Where is most digested food absorbed into the blood?|small intestine|stomach|mouth|lungs
+Which organ holds undigested waste before it leaves the body?|large intestine|heart|lungs|brain
+""")
+    b.rows("sound and heat", """
+Sound is produced by ___.|vibrations|light|magnets|shadows
+Sound travels fastest through a ___.|solid|liquid|gas|vacuum
+Sound cannot travel through ___.|a vacuum|water|wood|air
+Heat moves from a hotter object to a ___ one.|cooler|hotter|bigger|heavier
+Which of these is a good conductor of heat?|metal spoon|wooden spoon|plastic cup|rubber glove
+A thermometer measures ___.|temperature|time|length|weight
+Temperature is measured in ___.|degrees Celsius|kilograms|metres|litres
+""")
+    b.rows("electricity", """
+A path along which electricity flows is called a ___.|circuit|magnet|shadow|battery
+Which of these is a source of electricity?|battery|stone|rubber band|paper
+Which of these conducts electricity?|copper wire|plastic|wood|rubber
+Which of these is an insulator?|rubber|iron|copper|aluminium
+A switch is used to ___ a circuit.|open or close|paint|stretch|wash
+Which of these should we never touch with wet hands?|electric socket|book|spoon|pillow
+Which of these is a renewable energy source?|solar|coal|petrol|diesel
+""")
+    b.rows("water and air", """
+Water turning into vapour when heated is called ___.|evaporation|condensation|precipitation|freezing
+Water vapour turning into tiny drops to form clouds is ___.|condensation|evaporation|melting|freezing
+Rain, snow and hail are forms of ___.|precipitation|evaporation|condensation|pollution
+Which gas do we breathe in to stay alive?|oxygen|carbon dioxide|nitrogen|hydrogen
+Most of the air around us is ___.|nitrogen|oxygen|carbon dioxide|hydrogen
+Which type of rock forms from cooled lava?|igneous|sedimentary|metamorphic|clay
+""")
+    b.rows("mixtures", """
+Separating sand from water using filter paper is called ___.|filtration|evaporation|magnetism|freezing
+Getting salt from salty water by heating is called ___.|evaporation|filtration|sieving|magnetism
+Which method separates iron nails from sand?|using a magnet|filtration|evaporation|boiling
+Which of these is a mixture?|salt and sand|pure water|a copper coin|gold
+When sugar dissolves in water, the water is the ___.|solvent|solute|solid|crystal
+""")
+    b.rows("space", """
+The planet closest to the Sun is ___.|Mercury|Venus|Earth|Mars
+Which planet is called the Red Planet?|Mars|Venus|Jupiter|Saturn
+The biggest planet in our solar system is ___.|Jupiter|Saturn|Earth|Mars
+How many planets are in our solar system?|8|7|9|10
+Which planet has big rings around it?|Saturn|Mars|Earth|Mercury
+The Moon shines because it reflects light from the ___.|Sun|stars|Earth|clouds
+""")
+    b.rows("health", """
+Typhoid is caught by eating or drinking ___.|contaminated food or water|too much sugar|cold air|sunlight
+""")
+    return b.done()
+
+
+def get_grade5_science():
+    """Grade 5 Basic Science and Technology: cells, body systems, flowers, ecosystems, matter, energy, space, computers, nutrition."""
+    b = _Bank(5, "science")
+    b.rows("cells and body", """
+The basic unit of life is the ___.|cell|tissue|organ|atom
+Which part of the cell controls its activities?|nucleus|cell wall|chloroplast|cytoplasm
+Which part is found in plant cells but not animal cells?|cell wall|nucleus|cell membrane|cytoplasm
+Where does photosynthesis take place in a plant cell?|chloroplast|nucleus|cell wall|cytoplasm
+Which blood cells carry oxygen?|red blood cells|white blood cells|platelets|plasma
+Which blood cells fight germs?|white blood cells|red blood cells|platelets|plasma
+Blood vessels that carry blood away from the heart are ___.|arteries|veins|nerves|bones
+The organs that clean the blood and make urine are the ___.|kidneys|lungs|liver|heart
+The organ that produces bile is the ___.|liver|kidney|stomach|heart
+The gas our body gives out as waste when we breathe is ___.|carbon dioxide|oxygen|nitrogen|hydrogen
+The nervous system is controlled by the ___.|brain|heart|stomach|lungs
+""")
+    b.rows("plants and flowers", """
+The male part of a flower is the ___.|stamen|pistil|petal|sepal
+The female part of a flower is the ___.|pistil|stamen|petal|sepal
+Pollen is made in the ___.|anther|ovary|petal|root
+The movement of pollen to the stigma is called ___.|pollination|germination|photosynthesis|evaporation
+Seeds can be spread by wind, water and ___.|animals|magnets|mirrors|shadows
+Which plant part takes in water and minerals from the soil?|root|leaf|flower|fruit
+""")
+    b.rows("ecosystems", """
+A community of living things and their surroundings is an ___.|ecosystem|organ|atom|engine
+A camel's hump stores ___.|fat|water|sand|air
+Fish breathe using ___.|gills|lungs|wings|hands
+Animals sleeping through the cold season is called ___.|hibernation|migration|adaptation|germination
+Birds flying to warmer places for the season is called ___.|migration|hibernation|adaptation|evaporation
+A feature that helps an animal survive in its habitat is an ___.|adaptation|accident|illness|enemy
+Cutting down trees without replacing them is ___.|deforestation|afforestation|irrigation|erosion
+Planting trees where there were none is ___.|afforestation|deforestation|erosion|pollution
+Washing away of topsoil by water or wind is ___.|erosion|pollution|evaporation|germination
+Burning fossil fuels increases ___ in the air, which warms the Earth.|carbon dioxide|oxygen|nitrogen|helium
+Using resources wisely to protect the environment is called ___.|conservation|pollution|erosion|deforestation
+""")
+    b.rows("matter and change", """
+A change that can be reversed, like melting ice, is a ___ change.|physical|chemical|permanent|nuclear
+Burning wood is a ___ change.|chemical|physical|reversible|temporary
+Rusting of iron is a ___ change.|chemical|physical|reversible|temporary
+Which of these is a chemical change?|cooking an egg|melting ice|cutting paper|dissolving sugar
+Which of these is a physical change?|melting ice|burning paper|rusting iron|cooking an egg
+Lemon juice is an example of an ___.|acid|alkali|salt|metal
+Soap solution is an ___.|alkali|acid|metal|gas
+Which of these is an acid?|vinegar|soap|baking soda|toothpaste
+Litmus paper is used to test for ___.|acids and bases|heat|sound|light
+Which of these is a pure substance?|distilled water|sea water|air|soil
+Water is made of hydrogen and ___.|oxygen|nitrogen|carbon|iron
+The chemical formula of water is ___.|H2O|CO2|O2|NaCl
+Common salt is called ___.|sodium chloride|calcium|iron oxide|carbon dioxide
+""")
+    b.rows("forces and energy", """
+The unit of force is the ___.|newton|metre|kilogram|second
+Which force slows down a car's tyres on the road?|friction|gravity|magnetism|light
+A lever has a fulcrum, a load and an ___.|effort|battery|mirror|switch
+A wheelbarrow is an example of a ___.|lever|pulley|screw|wedge
+Which energy change happens in an electric bulb?|electrical to light and heat|light to sound|heat to sound|sound to electrical
+Energy stored in food is ___ energy.|chemical|sound|nuclear|magnetic
+A moving car has ___ energy.|kinetic|potential|chemical|sound
+Energy cannot be created or ___.|destroyed|stored|measured|heated
+Which of these is a renewable energy source?|wind|coal|petrol|natural gas
+A device used to measure electric current is an ___.|ammeter|thermometer|barometer|speedometer
+Which instrument measures air pressure?|barometer|thermometer|ammeter|ruler
+Which instrument is used to see very small things?|microscope|telescope|periscope|stethoscope
+Which instrument is used to see faraway stars?|telescope|microscope|stethoscope|thermometer
+""")
+    b.rows("earth and space", """
+The layers of the Earth are the crust, the mantle and the ___.|core|water|cloud|sand
+The Earth's seasons are caused by the tilt of its ___.|axis|moon|shadow|clouds
+An eclipse of the sun happens when the ___ comes between the Sun and Earth.|Moon|Mars|Venus|cloud
+The force that keeps planets going round the Sun is ___.|gravity|friction|magnetism|sound
+The Sun is a ___.|star|planet|moon|comet
+The Earth's natural satellite is the ___.|Moon|Sun|Mars|star
+The study of stars and planets is called ___.|astronomy|biology|geology|botany
+Rocks formed from layers of sand and mud are ___ rocks.|sedimentary|igneous|metamorphic|volcanic
+""")
+    b.rows("computers", """
+Which part of the computer is like its brain?|CPU|monitor|mouse|speaker
+Which device is used to type?|keyboard|monitor|printer|speaker
+Which device prints on paper?|printer|monitor|mouse|speaker
+Which device shows pictures and words on a computer?|monitor|keyboard|mouse|printer
+The parts of a computer that you can touch are called ___.|hardware|software|apps|files
+Programs that run on a computer are called ___.|software|hardware|cables|screens
+Which of these is an input device?|keyboard|printer|monitor|speaker
+Which of these is an output device?|monitor|keyboard|mouse|scanner
+""")
+    b.rows("nutrition and health", """
+A balanced diet needs proteins, carbohydrates, fats, vitamins, minerals, water and ___.|roughage|sugar|soda|salt only
+Lack of vitamin C causes ___.|scurvy|rickets|malaria|cholera
+Lack of protein in children causes ___.|kwashiorkor|scurvy|rickets|malaria
+Lack of vitamin D or calcium can cause ___.|rickets|scurvy|anaemia|goitre
+Lack of iron in the blood causes ___.|anaemia|rickets|scurvy|goitre
+Which of these diseases can spread from person to person?|malaria|rickets|kwashiorkor|scurvy
+""")
+    return b.done()
+
+
 # ---------------------------------------------------------------- entry points
 def get_questions(grade, subject):
-    """All questions for one grade and subject ('english' or 'math')."""
+    """All questions for one grade and subject ('english', 'math' or 'science')."""
     if grade not in GRADES or subject not in SUBJECTS:
         raise ValueError(f"No question bank for grade {grade!r}, subject {subject!r}")
     return globals()[f"get_grade{grade}_{subject}"]()

@@ -63,6 +63,12 @@
   {% else %}{{ empty('No multiplication tests yet', 'Accuracy for each times table appears after the first multiplication test.') }}{% endif %}
 </section>
 
+<section class="reveal" aria-labelledby="wt-h">
+  <div class="sec-head"><h2 id="wt-h">Weak topics</h2><p class="muted">Under {{ 70 }}% after 4+ answers, tests and practice combined</p></div>
+  {% if st.weak_topics %}<ul class="weak-list">{% for w in st.weak_topics %}<li><span><b>{{ w.category|capitalize }}</b><small>{{ LABELS[w.subject] }} · {{ w.acc }}% from {{ w.n }} answers</small></span></li>{% endfor %}</ul>
+  {% else %}{{ empty('No weak topics', 'Topics with low accuracy will be listed here once the pupil has answered enough questions.') }}{% endif %}
+</section>
+
 <section class="reveal" aria-labelledby="miss-h">
   <div class="sec-head"><h2 id="miss-h">Most missed questions</h2></div>
   {% if missed %}

@@ -17,6 +17,14 @@
     </dl>
     {% if not user.is_super %}<p class="fine">Your grade is set at sign-up and can't be changed here.</p>
     <p><a class="btn btn-quiet btn-sm" href="{{ url_for('export') }}">{{ icon('download') }}Download my data (CSV)</a></p>
+    <div class="class-box">
+      <h3>My class</h3>
+      {% if my_class %}<p>You are in <b>{{ my_class.name }}</b>. Use the class tab on the leaderboard to compare with classmates.</p>
+      <form method="post" action="{{ url_for('leave_class') }}"><button class="btn btn-quiet btn-sm" type="submit">Leave class</button></form>
+      {% else %}<p class="muted small">Your teacher can give you a class code.</p>
+      <form method="post" action="{{ url_for('join_class') }}" class="inline-form"><label class="sr-only" for="cc">Class code</label>
+        <input id="cc" name="code" maxlength="8" placeholder="Class code" autocapitalize="characters" required><button class="btn btn-sm" type="submit">Join</button></form>{% endif %}
+    </div>
     <div class="danger-zone">
       <h3>Clear my results</h3>
       <p class="muted small">Deletes all your tests, scores and answer reviews, and removes you from the leaderboards. Your account stays. This can't be undone.</p>
@@ -27,6 +35,10 @@
         {% if not total %}<span class="hint">Nothing to clear yet.</span>{% endif %}
       </form>
     </div>{% endif %}
+    {% if user.is_super %}<div class="class-box"><h3>Teacher tools</h3>
+      <p><a class="btn btn-quiet btn-sm" href="{{ url_for('classes') }}">{{ icon('users') }}Classes</a>
+      <a class="btn btn-quiet btn-sm" href="{{ url_for('admin_questions') }}">{{ icon('edit') }}Questions</a>
+      <a class="btn btn-quiet btn-sm" href="{{ url_for('backup_json') }}">{{ icon('download') }}Backup (JSON)</a></p></div>{% endif %}
   </section>
   <section aria-labelledby="pw-h">
     <div class="sec-head"><h2 id="pw-h">Change password</h2></div>

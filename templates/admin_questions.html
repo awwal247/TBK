@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, empty with context %}
+{% block title %}Questions · 60 Seconds of Fame{% endblock %}
+{% block body %}
+<section class="page-head"><div><p class="eyebrow">Grade {{ grade }}</p><h1>Questions</h1>
+  <p class="muted lede">Add, fix or hide questions for your grade. Changes reach pupils straight away, no redeploy needed. Hidden questions keep their history.</p></div>
+  <div class="btn-row"><a class="btn" href="{{ url_for('admin_question_new') }}">{{ icon('plus') }}Add question</a>
+  <a class="btn btn-quiet" href="{{ url_for('backup_json') }}">{{ icon('download') }}Backup</a></div></section>
+<form method="get" class="inline-form filters" aria-label="Filter questions">
+  <select name="subject" aria-label="Subject"><option value="">All subjects</option>{% for k in ('english','math','science') %}<option value="{{ k }}" {% if k == subject %}selected{% endif %}>{{ LABELS[k] }}</option>{% endfor %}</select>
+  <select name="status" aria-label="Status"><option value="">Visible and hidden</option><option value="hidden" {% if status == 'hidden' %}selected{% endif %}>Hidden only</option></select>
+  <input name="q" value="{{ term }}" placeholder="Search text" aria-label="Search text">
+  <button class="btn btn-quiet" type="submit">{{ icon('filter') }}Filter</button>
+</form>
+<p class="fine">{{ total }} question{{ 's' if total != 1 }}</p>
+{% if rows %}
+<ul class="qlist">{% for q in rows %}<li class="{{ 'hidden-q' if q.active is false }}">
+  <span class="qmain"><b>{{ q.text }}</b><small>{{ LABELS[q.subject] }} · {{ q.category }} · answer: {{ q.answer }}{% if q.active is false %} · <em class="tag">Hidden</em>{% endif %}</small></span>
+  <span class="qact"><a class="btn btn-quiet btn-sm" href="{{ url_for('admin_question_edit', qid=q.id) }}">{{ icon('edit') }}Edit</a>
+  <form method="post" action="{{ url_for('admin_question_toggle', qid=q.id) }}"><button class="btn btn-quiet btn-sm" type="submit">{{ 'Show' if q.active is false else 'Hide' }}</button></form></span>
+</li>{% endfor %}</ul>
+{% if pages > 1 %}<nav class="pager" aria-label="Pages">
+  {% if page > 1 %}<a class="btn btn-quiet btn-sm" href="{{ url_for('admin_questions', subject=subject, status=status, q=term, page=page-1) }}">{{ icon('left') }}Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-quiet btn-sm" href="{{ url_for('admin_questions', subject=subject, status=status, q=term, page=page+1) }}">Next{{ icon('right') }}</a>{% endif %}
+</nav>{% endif %}
+{% else %}{{ empty('No questions found', 'Try a different filter, or add a question.') }}{% endif %}
+{% endblock %}

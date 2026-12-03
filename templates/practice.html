@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}Practice {{ LABELS[subject] }} · 60 Seconds of Fame{% endblock %}
+{% block body %}
+<nav class="crumb" aria-label="Breadcrumb"><a href="{{ url_for('dashboard') }}">{{ icon('left') }}Dashboard</a></nav>
+<section class="page-head"><div><p class="eyebrow">{{ icon(ICONS[subject]) }}{{ LABELS[subject] }} · Practice</p>
+  <h1>Practice round</h1>
+  <p class="muted lede">{{ round }} questions, no timer. You see the right answer straight away. Practice is not ranked, but it counts towards your streak and shows which topics need work.</p></div></section>
+<section id="practice" class="practice" data-subject="{{ subject }}" data-round="{{ round }}" aria-live="polite">
+  <p class="muted" id="pLoading">Loading questions…</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='extra.js') }}"></script>{% endblock %}

@@ -29,6 +29,18 @@ python app.py                # open http://localhost:5000
   miss.islamiyyah/grade1, mrs.yusuf.so/grade2, mrs.yusuf.a/grade3, miss.mercy/grade4, master.nuraen/grade5.
 - They log in to `/report`: their own grade's students only, with PDF + CSV downloads and per-student details.
 
+## Phase 2 features
+- **Basic Science** (Grades 1-5): `get_grade<N>_science()` in `question_bank.py`, its own card, leaderboard, badge and report column.
+- **Adaptive tests**: unseen questions first, then topics the pupil is weak in, with difficulty following recent accuracy and how often others get each question right.
+- **Weak topics**: accuracy per topic from tests and practice; shown on the dashboard, result page and each student's report.
+- **Practice mode** (`/practice/<subject>`): 10 questions, no timer, instant feedback, never ranked.
+- **Daily streak + question of the day**: one shared question per grade each (UTC) day.
+- **Class groups** (`/classes`, teachers): create a group inside the grade; pupils join with a code on their Profile and get a class tab on the leaderboard.
+- **Question admin** (`/admin/questions`, teachers): add, edit, hide questions for your grade with no redeploy. Seeding only fills an empty grade/subject, so edits are never overwritten.
+- **Backup** (`/admin/backup.json`, teachers): pupils (no passwords), classes, questions, attempts, answers and practice.
+- **Tests**: `pip install pytest` then `python -m pytest -q` (uses a temporary database).
+- Existing databases upgrade in place on start-up (new columns and tables are added, nothing is deleted).
+
 ## Redesign notes
 
 - **Design system**: `static/style.css` (tokens at the top: colours, `--silk` easing, type, spacing). Icons are one SVG sprite in `templates/_sprite.html`; shared macros (icon, timeline, empty state) live in `templates/_ui.html`.

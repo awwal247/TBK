@@ -1,13 +1,13 @@
-import os, json, random, csv, io, time
+import os, json, random, csv, io, time, string
 from datetime import datetime, timedelta
 from functools import wraps
 from flask import (Flask, render_template, request, redirect, url_for, session,
                    jsonify, flash, Response, abort)
 from flask_sqlalchemy import SQLAlchemy
 from collections import defaultdict
-from sqlalchemy import func, inspect, insert, text
+from sqlalchemy import func, inspect, insert, text, case, or_
 from werkzeug.security import generate_password_hash, check_password_hash
-from question_bank import get_questions, GRADES   # per-grade English and Math: get_grade<N>_english / get_grade<N>_math
+from question_bank import get_questions, GRADES   # per-grade English, Math and Science: get_grade<N>_<subject>
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -35,11 +35,12 @@ if DB_URI.startswith("postgresql"):   # serverless + Neon pooler: reconnect clea
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 300,
                                                "connect_args": {"prepare_threshold": None}}
 db = SQLAlchemy(app)
-SUBJECTS = {"english": "English", "math": "Math", "mult": "Multiplication"}
-LABELS = {"english": "English", "math": "Mathematics", "mult": "Multiplication"}   # UI labels (SUBJECTS stays as-is for exports)
-ICONS = {"english": "book", "math": "calc", "mult": "times"}                       # names in the SVG icon sprite
+SUBJECTS = {"english": "English", "math": "Math", "science": "Basic Science", "mult": "Multiplication"}
+LABELS = {"english": "English", "math": "Mathematics", "science": "Basic Science", "mult": "Multiplication"}   # UI labels (SUBJECTS stays as-is for exports)
+ICONS = {"english": "book", "math": "calc", "science": "flask", "mult": "times"}
+BANK_SUBJECTS = ("english", "math", "science")   # subjects whose questions come from question_bank.py, one set per grade                       # names in the SVG icon sprite
 # Achievement thresholds (all achievements are computed from saved attempts, nothing is stored separately)
-STAR_TARGET = {"math": 15, "english": 12, "mult": 15}   # best score needed for each subject badge
+STAR_TARGET = {"math": 15, "english": 12, "science": 10, "mult": 15}   # best score needed for each subject badge
 SPEED_TARGET = 20                                        # answers in a single 60-second test
 PERFECT_MIN = 10                                         # a "perfect score" needs at least this many answers
 RANGES = {"all": ("All time", None), "7": ("Last 7 days", 7), "30": ("Last 30 days", 30)}
@@ -56,6 +57,9 @@ SUPERUSERS = [("Miss Islamiyyah", "miss.islamiyyah", 1), ("Mrs Yusuf.SO", "mrs.y
               ("Mrs Yusuf.A", "mrs.yusuf.a", 3), ("Miss Mercy", "miss.mercy", 4),
               ("Master Nuraen", "master.nuraen", 5)]
 QUIZ_SECONDS = 60
+PRACTICE_ROUND = 10      # questions in one practice round
+WEAK_BELOW, WEAK_MIN = 70, 4   # a topic is "weak" under 70% accuracy after at least 4 answers
+STREAK_TARGET = 3
 
 
 class User(db.Model):
@@ -68,7 +72,18 @@ class User(db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     last_login = db.Column(db.DateTime)
+    class_id = db.Column(db.Integer, db.ForeignKey("classroom.id"), index=True)   # optional class group (pupils)
     attempts = db.relationship("Attempt", backref="user", lazy=True)
+
+
+class Classroom(db.Model):
+    """A teacher's group of pupils inside one grade (e.g. 'Grade 3 Gold'). Pupils join with the code."""
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(40), nullable=False)
+    code = db.Column(db.String(8), unique=True, nullable=False)
+    grade = db.Column(db.Integer, index=True)
+    teacher_id = db.Column(db.Integer, db.ForeignKey("user.id"))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
 class Question(db.Model):
@@ -79,6 +94,7 @@ class Question(db.Model):
     text = db.Column(db.String(300), nullable=False)
     options = db.Column(db.Text, nullable=False)  # JSON list
     answer = db.Column(db.String(100), nullable=False)
+    active = db.Column(db.Boolean, default=True)   # teachers can hide a question without deleting it
 
 
 class Attempt(db.Model):
@@ -108,18 +124,40 @@ class AttemptAnswer(db.Model):
     question = db.relationship("Question")
 
 
-def migrate_question_grade():
-    """Older databases have no question.grade column: add it in place (keeps every saved attempt)."""
-    if inspect(db.engine).has_table("question") and "grade" not in [c["name"] for c in inspect(db.engine).get_columns("question")]:
-        db.session.execute(text("ALTER TABLE question ADD COLUMN grade INTEGER"))
+class PracticeAnswer(db.Model):
+    """Answers from practice mode and the question of the day. Never ranked; they feed weak topics and streaks."""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), index=True)
+    question_id = db.Column(db.Integer, db.ForeignKey("question.id"))
+    kind = db.Column(db.String(10), default="practice")   # "practice" or "qotd"
+    chosen = db.Column(db.String(100))
+    is_correct = db.Column(db.Boolean)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    question = db.relationship("Question")
+
+
+def live():
+    """SQL filter: questions that are not hidden (older rows have no value, which counts as visible)."""
+    return or_(Question.active.is_(None), Question.active == True)  # noqa: E712
+
+
+def migrate_columns():
+    """Older databases miss columns added later: add them in place (keeps every saved attempt and answer)."""
+    insp = inspect(db.engine)
+    todo = [("question", "grade", "INTEGER"), ("question", "active", "BOOLEAN DEFAULT TRUE"),
+            ("user", "class_id", "INTEGER")]
+    for table, col, ddl in todo:
+        if insp.has_table(table) and col not in [c["name"] for c in insp.get_columns(table)]:
+            db.session.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {col} {ddl}'))
+    if insp.has_table("question"):
         db.session.execute(text("CREATE INDEX IF NOT EXISTS ix_question_grade ON question (grade)"))
-        db.session.commit()
+    db.session.commit()
 
 
 def seed():
-    """English and Math come from question_bank.py, one set per grade, loaded once per subject and grade.
-    Older ungraded English/Math questions stay in the table so past attempts still show, but they are never served."""
-    for subject in ("english", "math"):
+    """English, Math and Science come from question_bank.py, one set per grade, loaded once per subject and grade
+    (so a teacher's edits are never overwritten). Older ungraded questions stay so past attempts still show, but are never served."""
+    for subject in BANK_SUBJECTS:
         for g in GRADES:
             if Question.query.filter_by(subject=subject, grade=g).count() == 0:
                 rows = [dict(subject=subject, grade=g, category=q["category"], text=q["text"],
@@ -156,7 +194,7 @@ with app.app_context():
     if insp.has_table("user") and "grade" not in [c["name"] for c in insp.get_columns("user")]:
         db.drop_all()   # old schema (no grades): reset as agreed
     db.create_all()
-    migrate_question_grade()
+    migrate_columns()
     seed(); seed_mult(); seed_supers()
 
 
@@ -214,7 +252,7 @@ def week_activity(attempts):
     return [dict(date=d, n=count[d]) for d in (today - timedelta(days=i) for i in range(6, -1, -1))]
 
 
-def achievements(attempts, week):
+def achievements(attempts, week, streak=0):
     atts = list(attempts)
     total = len(atts)
     answered, correct = sum(a.attempted for a in atts), sum(a.score for a in atts)
@@ -234,11 +272,13 @@ def achievements(attempts, week):
         best_pct == 100, f"Best accuracy so far: {best_pct}%" if best_pct else f"No test with {PERFECT_MIN}+ answers yet")
     add("speed", "Speed Master", "bolt", f"Answer {SPEED_TARGET} or more questions in one test.",
         most >= SPEED_TARGET, f"Most answers in one test: {most} of {SPEED_TARGET}")
-    for subj, title in (("math", "Mathematics Star"), ("english", "English Champion"), ("mult", "Tables Star")):
+    for subj, title in (("math", "Mathematics Star"), ("english", "English Champion"), ("science", "Science Explorer"), ("mult", "Tables Star")):
         add(subj + "_star", title, ICONS[subj], f"Score {STAR_TARGET[subj]} or more correct in a {LABELS[subj]} test.",
             best(subj) >= STAR_TARGET[subj], f"Best {LABELS[subj]} score: {best(subj)} of {STAR_TARGET[subj]}")
     add("consistency", "Consistency Award", "calendar", "Take a test on 3 different days within 7 days.",
         days >= 3, f"Active on {days} of the last 7 days (3 needed)")
+    add("streak", "Streak Keeper", "bolt", f"Practise or play on {STREAK_TARGET} days in a row.",
+        streak >= STREAK_TARGET, f"Current streak: {streak} day{'s' if streak != 1 else ''} ({STREAK_TARGET} needed)")
     add("pb", "Personal Best", "trend", "Beat your own best score in a subject.",
         any(getattr(a, "is_pb", False) for a in atts), "Beat a previous best score to unlock")
     add("accuracy", "Accuracy Milestone", "check", "Reach 80% accuracy across at least 50 answers.",
@@ -246,11 +286,12 @@ def achievements(attempts, week):
     return out
 
 
-def board_rows(subject, me, start=None, end=None):
+def board_rows(subject, me, start=None, end=None, class_id=None):
     """Best score per student for one subject (same rules as before; optional date window)."""
     qy = (db.session.query(User.id, User.username, func.max(Attempt.score), func.count(Attempt.id))
           .join(Attempt).filter(Attempt.subject == subject, User.is_super == False))
     qy = qy.filter(User.grade == me.grade)   # same grade only: every grade now answers its own level of question
+    if class_id: qy = qy.filter(User.class_id == class_id)
     if start: qy = qy.filter(Attempt.created_at >= start)
     if end: qy = qy.filter(Attempt.created_at < end)
     return qy.group_by(User.id).order_by(func.max(Attempt.score).desc(), User.username).all()
@@ -263,6 +304,87 @@ def rank_rows(rows):
         if r[2] != prev: rank, prev = i, r[2]
         out.append(dict(rank=rank, uid=r[0], name=r[1], best=r[2], plays=r[3]))
     return out
+
+
+# ---------------------------------------------------------------- learning helpers (weak topics, streaks, encouragement)
+def topic_stats(uid):
+    """Accuracy per topic (subject + category) from timed tests AND practice answers. Multiplication is shown by table elsewhere."""
+    t = defaultdict(lambda: [0, 0])
+    for model, join_on in ((AttemptAnswer, None), (PracticeAnswer, None)):
+        qy = db.session.query(Question.subject, Question.category, model.is_correct).select_from(model)
+        if model is AttemptAnswer:
+            qy = qy.join(Attempt, AttemptAnswer.attempt_id == Attempt.id).filter(Attempt.user_id == uid)
+        else:
+            qy = qy.filter(PracticeAnswer.user_id == uid)
+        for subj, cat, ok in qy.join(Question, model.question_id == Question.id).filter(Question.subject != "mult").all():
+            t[(subj, cat)][0] += 1; t[(subj, cat)][1] += int(bool(ok))
+    return [dict(subject=k[0], category=k[1], n=v[0], acc=round(100 * v[1] / v[0])) for k, v in t.items()]
+
+
+def weak_topics(uid, subject=None, limit=5):
+    rows = [r for r in topic_stats(uid) if r["n"] >= WEAK_MIN and r["acc"] < WEAK_BELOW and (not subject or r["subject"] == subject)]
+    return sorted(rows, key=lambda r: (r["acc"], -r["n"]))[:limit]
+
+
+def streak_info(uid):
+    """Consecutive UTC days with at least one test, practice answer or question of the day. Today not yet played keeps yesterday's streak alive."""
+    days = {d[0].date() for d in db.session.query(Attempt.created_at).filter(Attempt.user_id == uid)}
+    days |= {d[0].date() for d in db.session.query(PracticeAnswer.created_at).filter(PracticeAnswer.user_id == uid)}
+    today = datetime.utcnow().date()
+    day = today if today in days else today - timedelta(days=1)
+    cur = 0
+    while day in days:
+        cur += 1; day -= timedelta(days=1)
+    best = run = 0
+    prev = None
+    for d in sorted(days):
+        run = run + 1 if prev and d - prev == timedelta(days=1) else 1
+        best, prev = max(best, run), d
+    return dict(current=cur, best=best, today=today in days)
+
+
+def encourage(accuracy, attempted, is_pb=False, first=False):
+    """Short encouraging line for the result screen. Text only, no sounds."""
+    if not attempted: return "No worries. Take a breath and try again, you can do this."
+    if is_pb: return "A new personal best! Your practice is paying off."
+    if first: return "Great start! Every test makes the next one easier."
+    if accuracy >= 90: return "Outstanding work! You really know this."
+    if accuracy >= 75: return "Well done! You are doing really well."
+    if accuracy >= 50: return "Good effort! A little more practice and you will climb higher."
+    return "Keep going! Mistakes are how we learn. Try Practice mode to build confidence."
+
+
+def question_of_the_day(me):
+    """Same question for every pupil of a grade on a given UTC day (picked from the grade's visible questions)."""
+    qs = (Question.query.filter(Question.grade == me.grade, Question.subject.in_(BANK_SUBJECTS), live())
+          .order_by(Question.id).all())
+    if not qs: return None
+    return random.Random(f"qotd-{datetime.utcnow().date()}-{me.grade}").choice(qs)
+
+
+def pick_questions(me, subject, limit=150, mode="timed"):
+    """Questions for one test, adaptive: unseen first, weak topics first, and a difficulty that follows the pupil.
+    Difficulty of a question = how often pupils got it right (needs 5+ answers; unknown counts as medium)."""
+    q = Question.query.filter(Question.subject == subject, live())
+    if subject in BANK_SUBJECTS: q = q.filter(Question.grade == me.grade)   # each grade gets its own level of question
+    if subject == "mult": q = q.filter(Question.category.in_([str(t) for t in GRADE_TABLES[me.grade]]))
+    qs = q.all()
+    if not qs: return []
+    ids = [x.id for x in qs]
+    seen = {r[0] for r in db.session.query(AttemptAnswer.question_id).join(Attempt).filter(Attempt.user_id == me.id)}
+    seen |= {r[0] for r in db.session.query(PracticeAnswer.question_id).filter(PracticeAnswer.user_id == me.id)}
+    rate = {}
+    for qid, n, ok in (db.session.query(AttemptAnswer.question_id, func.count(), func.sum(case((AttemptAnswer.is_correct, 1), else_=0)))
+                       .filter(AttemptAnswer.question_id.in_(ids)).group_by(AttemptAnswer.question_id)):
+        if n >= 5: rate[qid] = (ok or 0) / n
+    recent = (Attempt.query.filter_by(user_id=me.id, subject=subject).order_by(Attempt.id.desc()).limit(3).all())
+    answered = sum(a.attempted for a in recent)
+    acc = sum(a.score for a in recent) / answered if answered else None
+    target = 0.7 if acc is None else 0.9 if acc < 0.5 else 0.7 if acc < 0.8 else 0.5   # struggling: easier, flying: harder
+    weak = {r["category"] for r in weak_topics(me.id, subject, limit=10)}
+    key = {x.id: (x.id in seen, x.category not in weak, abs(rate.get(x.id, 0.7) - target) + random.random() * 0.3) for x in qs}
+    qs.sort(key=lambda x: key[x.id])
+    return qs[:limit]
 
 
 def spark_points(values, w=300, h=72, pad=6):
@@ -283,6 +405,11 @@ app.jinja_env.globals.update(spark_points=spark_points, heat_band=heat_band)
 @app.context_processor
 def inject():
     return dict(user=current_user(), SUBJECTS=SUBJECTS, ICONS=ICONS, LABELS=LABELS)
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return redirect(url_for("static", filename="favicon.svg"), code=301)
 
 
 @app.route("/")
@@ -358,10 +485,15 @@ def dashboard():
         rows = rank_rows(board_rows(s, u))
         mine = next((r for r in rows if r["uid"] == u.id), None)
         standing[s] = dict(rank=mine["rank"], of=len(rows)) if mine else None
-    return render_template("dashboard.html", attempts=attempts[:8], stats=stats, tables=GRADE_TABLES[u.grade],
+    streak = streak_info(u.id)
+    qotd = question_of_the_day(u)
+    qotd_done = bool(qotd and PracticeAnswer.query.filter_by(user_id=u.id, kind="qotd", question_id=qotd.id)
+                     .filter(PracticeAnswer.created_at >= datetime.combine(datetime.utcnow().date(), datetime.min.time())).first())
+    return render_template("dashboard.html", streak=streak, weak=weak_topics(u.id), qotd=qotd, qotd_done=qotd_done,
+                           attempts=attempts[:8], stats=stats, tables=GRADE_TABLES[u.grade],
                            week=week, week_total=sum(d["n"] for d in week), week_days=sum(1 for d in week if d["n"]),
                            total=len(attempts), accuracy=round(100 * correct / answered) if answered else None,
-                           standing=standing, achievements=achievements(attempts, week))
+                           standing=standing, achievements=achievements(attempts, week, streak['current']))
 
 
 @app.route("/quiz/<subject>")
@@ -376,25 +508,18 @@ def quiz(subject):
 @app.route("/api/questions/<subject>")
 @login_required
 def api_questions(subject):
-    """Shuffled questions (unseen-by-this-user first). Correct answers are NOT sent."""
+    """Adaptive question list (see pick_questions). Correct answers are NOT sent."""
     if subject not in SUBJECTS: abort(404)
-    uid = session["uid"]
     me = current_user()
     if me.is_super: return jsonify(error="superusers cannot take tests"), 403
-    seen = {r[0] for r in db.session.query(AttemptAnswer.question_id).join(Attempt).filter(Attempt.user_id == uid)}
-    q = Question.query.filter_by(subject=subject)
-    if subject in ("english", "math"):   # each grade gets its own level of question
-        q = q.filter(Question.grade == me.grade)
-    if subject == "mult":   # only this grade's tables (first number); second number 1..12
-        q = q.filter(Question.category.in_([str(t) for t in GRADE_TABLES[me.grade]]))
-    qs = q.all()
-    random.shuffle(qs)
-    qs.sort(key=lambda q: q.id in seen)  # stable sort: unseen first, each group still shuffled
+    practice = request.args.get("mode") == "practice"
+    qs = pick_questions(me, subject, limit=PRACTICE_ROUND if practice else 150)
     out = []
-    for q in qs[:150]:
+    for q in qs:
         o = json.loads(q.options); random.shuffle(o)
-        out.append(dict(id=q.id, text=q.text, options=o))
-    session["quiz"] = dict(subject=subject, start=time.time(), ids=[q["id"] for q in out])
+        out.append(dict(id=q.id, text=q.text, options=o, category=q.category))
+    if not practice:
+        session["quiz"] = dict(subject=subject, start=time.time(), ids=[q["id"] for q in out])
     return jsonify(questions=out, seconds=QUIZ_SECONDS)
 
 
@@ -433,11 +558,14 @@ def attempt(aid):
     same = Attempt.query.filter_by(user_id=att.user_id, subject=att.subject).all()
     prev = [a for a in same if a.id < att.id]
     prev_best = max((a.score for a in prev), default=None)
+    mine_ = att.user_id == me.id
     ms = [r.time_ms for r in att.answers if r.time_ms]
     return render_template("result.html", att=att, mine=att.user_id == me.id, first=not prev, prev_best=prev_best,
                            is_pb=prev_best is not None and att.score > prev_best,
                            avg_sec=round(sum(ms) / len(ms) / 1000, 1) if ms else None,
-                           subj_avg=round(sum(a.score for a in same) / len(same), 1), n_wrong=att.attempted - att.score)
+                           subj_avg=round(sum(a.score for a in same) / len(same), 1), n_wrong=att.attempted - att.score,
+                           cheer=encourage(att.accuracy, att.attempted, prev_best is not None and att.score > prev_best, not prev),
+                           weak=weak_topics(att.user_id, att.subject, 3) if mine_ else [])
 
 
 @app.route("/leaderboard")
@@ -450,17 +578,21 @@ def leaderboard():
     if period not in ("all", "week", "month"): period = "all"
     now = datetime.utcnow()
     start = {"week": now - timedelta(days=7), "month": now - timedelta(days=30)}.get(period)
-    rows = rank_rows(board_rows(subject, me, start=start))
+    scope = request.args.get("scope", "grade")
+    class_id = me.class_id if scope == "class" and me.class_id and not me.is_super else None
+    if scope == "class" and not class_id: scope = "grade"
+    rows = rank_rows(board_rows(subject, me, start=start, class_id=class_id))
     movement = False
     if period == "all":   # rank movement = rank now vs. rank using only attempts older than 7 days
-        before = rank_rows(board_rows(subject, me, end=now - timedelta(days=7)))
+        before = rank_rows(board_rows(subject, me, end=now - timedelta(days=7), class_id=class_id))
         if before:
             movement, old = True, {r["uid"]: r["rank"] for r in before}
             for r in rows: r["move"] = (old[r["uid"]] - r["rank"]) if r["uid"] in old else None
     mine = next((r for r in rows if r["uid"] == me.id and not me.is_super), None)
     top = rows[:10]
     return render_template("leaderboard.html", subject=subject, period=period, rows=top, total=len(rows),
-                           mine=mine if mine and mine not in top else None, movement=movement)
+                           mine=mine if mine and mine not in top else None, movement=movement, scope=scope,
+                           my_class=db.session.get(Classroom, me.class_id) if me.class_id else None)
 
 
 @app.route("/export.csv")
@@ -503,6 +635,7 @@ def student_stats(u, since=None):
     out["tables"] = {k: dict(n=v[0], acc=round(100 * v[1] / v[0])) for k, v in sorted(t.items())}
     weak = sorted((v["acc"], k) for k, v in out["tables"].items() if v["n"] >= 3 and v["acc"] < 80)[:3]
     out["weak"] = [k for _, k in weak]
+    out["weak_topics"] = weak_topics(u.id, limit=4)
     return out
 
 
@@ -662,7 +795,7 @@ def profile():
             return redirect(url_for("profile"))
     atts = Attempt.query.filter_by(user_id=u.id).all()
     answered, correct = sum(a.attempted for a in atts), sum(a.score for a in atts)
-    return render_template("profile.html", total=len(atts), accuracy=round(100 * correct / answered) if answered else None)
+    return render_template("profile.html", my_class=db.session.get(Classroom, u.class_id) if u.class_id else None, total=len(atts), accuracy=round(100 * correct / answered) if answered else None)
 
 
 @app.route("/api/report/students")
@@ -739,6 +872,242 @@ def delete_student(uid):
     db.session.delete(u); db.session.commit()
     flash(f"Account {name} was removed.", "success")
     return redirect(url_for("report") + "#students")
+
+
+# ---------------------------------------------------------------- practice mode and question of the day
+@app.route("/practice/<subject>")
+@login_required
+def practice(subject):
+    if subject not in SUBJECTS: abort(404)
+    if current_user().is_super: return redirect(url_for("report"))
+    return render_template("practice.html", subject=subject, round=PRACTICE_ROUND)
+
+
+def _check_answer(me, qid, choice, kind):
+    """Shared by practice and question of the day: only questions this pupil could be served, answer saved unranked."""
+    q = db.session.get(Question, qid) if isinstance(qid, int) else None
+    if not q or (q.subject in BANK_SUBJECTS and q.grade != me.grade): abort(404)
+    if q.subject == "mult" and q.category not in [str(t) for t in GRADE_TABLES[me.grade]]: abort(404)
+    choice = str(choice or "")[:100]
+    ok = choice == q.answer
+    db.session.add(PracticeAnswer(user_id=me.id, question_id=q.id, kind=kind, chosen=choice, is_correct=ok))
+    db.session.commit()
+    return dict(correct=ok, answer=q.answer, category=q.category)
+
+
+@app.route("/api/practice/check", methods=["POST"])
+@login_required
+def api_practice_check():
+    me = current_user()
+    if me.is_super: return jsonify(error="superusers cannot practise"), 403
+    d = request.get_json(silent=True) or {}
+    return jsonify(_check_answer(me, d.get("id"), d.get("choice"), "practice"))
+
+
+@app.route("/api/qotd", methods=["GET", "POST"])
+@login_required
+def api_qotd():
+    me = current_user()
+    if me.is_super: return jsonify(error="superusers cannot answer"), 403
+    q = question_of_the_day(me)
+    if not q: return jsonify(error="no question today"), 404
+    start = datetime.combine(datetime.utcnow().date(), datetime.min.time())
+    done = PracticeAnswer.query.filter_by(user_id=me.id, kind="qotd", question_id=q.id).filter(PracticeAnswer.created_at >= start).first()
+    if request.method == "POST":
+        if done: return jsonify(correct=done.is_correct, answer=q.answer, already=True)
+        d = request.get_json(silent=True) or {}
+        if d.get("id") != q.id: return jsonify(error="wrong question"), 400
+        return jsonify(_check_answer(me, q.id, d.get("choice"), "qotd"))
+    o = json.loads(q.options); random.shuffle(o)
+    return jsonify(id=q.id, text=q.text, options=o, subject=LABELS[q.subject],
+                   done=bool(done), correct=done.is_correct if done else None, answer=q.answer if done else None)
+
+
+# ---------------------------------------------------------------- class groups
+def _new_code():
+    while True:
+        code = "".join(random.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
+        if not Classroom.query.filter_by(code=code).first(): return code
+
+
+@app.route("/classes", methods=["GET", "POST"])
+@super_required
+def classes():
+    me = current_user()
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()[:40]
+        if not name: flash("Give the class a name.")
+        else:
+            db.session.add(Classroom(name=name, code=_new_code(), grade=me.grade, teacher_id=me.id)); db.session.commit()
+            flash(f"Class “{name}” created. Share its code with your pupils.", "success")
+        return redirect(url_for("classes"))
+    cls = Classroom.query.filter_by(grade=me.grade).order_by(Classroom.name).all()
+    members = {c.id: User.query.filter_by(class_id=c.id).order_by(User.username).all() for c in cls}
+    unassigned = User.query.filter_by(grade=me.grade, is_super=False, class_id=None).count()
+    return render_template("classes.html", classes=cls, members=members, unassigned=unassigned, grade=me.grade)
+
+
+def _class_for(me, cid):
+    c = db.session.get(Classroom, cid)
+    if not c or c.grade != me.grade: abort(404)
+    return c
+
+
+@app.route("/classes/<int:cid>/delete", methods=["POST"])
+@super_required
+def class_delete(cid):
+    c = _class_for(current_user(), cid)
+    User.query.filter_by(class_id=c.id).update({"class_id": None})
+    db.session.delete(c); db.session.commit()
+    flash(f"Class “{c.name}” deleted. Its pupils stay in the grade.", "success")
+    return redirect(url_for("classes"))
+
+
+@app.route("/classes/<int:cid>/remove/<int:uid>", methods=["POST"])
+@super_required
+def class_remove(cid, uid):
+    c = _class_for(current_user(), cid)
+    u = db.session.get(User, uid)
+    if u and u.class_id == c.id: u.class_id = None; db.session.commit()
+    return redirect(url_for("classes"))
+
+
+@app.route("/profile/join-class", methods=["POST"])
+@login_required
+def join_class():
+    me = current_user()
+    if me.is_super: abort(403)
+    c = Classroom.query.filter_by(code=request.form.get("code", "").strip().upper()).first()
+    if not c or c.grade != me.grade: flash("That class code wasn't found for your grade.")
+    else:
+        me.class_id = c.id; db.session.commit(); flash(f"You joined {c.name}.", "success")
+    return redirect(url_for("profile"))
+
+
+@app.route("/profile/leave-class", methods=["POST"])
+@login_required
+def leave_class():
+    me = current_user()
+    me.class_id = None; db.session.commit()
+    flash("You left your class.", "success")
+    return redirect(url_for("profile"))
+
+
+# ---------------------------------------------------------------- question admin (teachers, no redeploy needed)
+ADMIN_PAGE = 40
+
+
+def _question_form(q=None):
+    """Read and validate the question form. Returns (data, error)."""
+    f = request.form
+    d = dict(subject=f.get("subject", ""), category=f.get("category", "").strip()[:30], text=f.get("text", "").strip(),
+             answer=f.get("answer", "").strip(), wrong=[w.strip() for w in (f.get("wrong1", ""), f.get("wrong2", ""), f.get("wrong3", "")) if w.strip()])
+    if d["subject"] not in BANK_SUBJECTS: return d, "Choose a subject."
+    if not d["category"]: return d, "Add a topic, for example “plants”."
+    if not d["text"] or len(d["text"]) > 300: return d, "The question must be 1 to 300 characters."
+    if not d["answer"] or len(d["answer"]) > 100 or any(len(w) > 100 for w in d["wrong"]): return d, "Answers must be 1 to 100 characters."
+    if len(d["wrong"]) < 2: return d, "Add at least two wrong options."
+    if len({d["answer"], *d["wrong"]}) != len(d["wrong"]) + 1: return d, "Every option must be different."
+    return d, None
+
+
+@app.route("/admin/questions")
+@super_required
+def admin_questions():
+    me = current_user()
+    subject = request.args.get("subject", "")
+    status = request.args.get("status", "")
+    term = request.args.get("q", "").strip()
+    page = max(1, request.args.get("page", 1, type=int))
+    qy = Question.query.filter(Question.grade == me.grade, Question.subject.in_(BANK_SUBJECTS))
+    if subject in BANK_SUBJECTS: qy = qy.filter(Question.subject == subject)
+    if status == "hidden": qy = qy.filter(Question.active == False)  # noqa: E712
+    if term: qy = qy.filter(Question.text.ilike(f"%{term}%"))
+    total = qy.count()
+    rows = qy.order_by(Question.subject, Question.category, Question.id).offset((page - 1) * ADMIN_PAGE).limit(ADMIN_PAGE).all()
+    return render_template("admin_questions.html", rows=rows, total=total, page=page, pages=max(1, -(-total // ADMIN_PAGE)),
+                           subject=subject, status=status, term=term, grade=me.grade)
+
+
+@app.route("/admin/questions/new", methods=["GET", "POST"])
+@super_required
+def admin_question_new():
+    me = current_user()
+    d, err = {}, None
+    if request.method == "POST":
+        d, err = _question_form()
+        if not err:
+            db.session.add(Question(subject=d["subject"], grade=me.grade, category=d["category"], text=d["text"], answer=d["answer"],
+                                    options=json.dumps([d["answer"]] + d["wrong"], ensure_ascii=False), active=True))
+            db.session.commit()
+            flash("Question added. Pupils in your grade can get it right away.", "success")
+            return redirect(url_for("admin_questions", subject=d["subject"]))
+        flash(err)
+    return render_template("admin_question_form.html", q=None, d=d, grade=me.grade, cats=_categories(me.grade))
+
+
+def _categories(grade):
+    return sorted({r[0] for r in db.session.query(Question.category).filter(Question.grade == grade) if r[0]})
+
+
+@app.route("/admin/questions/<int:qid>/edit", methods=["GET", "POST"])
+@super_required
+def admin_question_edit(qid):
+    me = current_user()
+    q = db.session.get(Question, qid)
+    if not q or q.grade != me.grade or q.subject not in BANK_SUBJECTS: abort(404)
+    old = json.loads(q.options)
+    d = dict(subject=q.subject, category=q.category, text=q.text, answer=q.answer, wrong=[o for o in old if o != q.answer])
+    if request.method == "POST":
+        d, err = _question_form(q)
+        if not err:
+            q.subject, q.category, q.text, q.answer = d["subject"], d["category"], d["text"], d["answer"]
+            q.options = json.dumps([d["answer"]] + d["wrong"], ensure_ascii=False)
+            db.session.commit(); flash("Question updated.", "success")
+            return redirect(url_for("admin_questions", subject=q.subject))
+        flash(err)
+    return render_template("admin_question_form.html", q=q, d=d, grade=me.grade, cats=_categories(me.grade))
+
+
+@app.route("/admin/questions/<int:qid>/toggle", methods=["POST"])
+@super_required
+def admin_question_toggle(qid):
+    me = current_user()
+    q = db.session.get(Question, qid)
+    if not q or q.grade != me.grade: abort(404)
+    q.active = not (q.active is None or q.active)
+    db.session.commit()
+    flash("Question hidden from pupils." if not q.active else "Question is visible again.", "success")
+    return redirect(request.referrer or url_for("admin_questions"))
+
+
+# ---------------------------------------------------------------- backup export
+@app.route("/admin/backup.json")
+@super_required
+def backup_json():
+    """Everything for the teacher's grade in one JSON file (no password hashes)."""
+    me = current_user()
+    pupils = User.query.filter_by(grade=me.grade, is_super=False).order_by(User.id).all()
+    uids = [u.id for u in pupils]
+    atts = Attempt.query.filter(Attempt.user_id.in_(uids)).order_by(Attempt.id).all() if uids else []
+    pr = PracticeAnswer.query.filter(PracticeAnswer.user_id.in_(uids)).order_by(PracticeAnswer.id).all() if uids else []
+    iso = lambda d: d.isoformat() if d else None
+    data = dict(
+        exported_at=iso(datetime.utcnow()), grade=me.grade,
+        classes=[dict(id=c.id, name=c.name, code=c.code) for c in Classroom.query.filter_by(grade=me.grade)],
+        pupils=[dict(id=u.id, username=u.username, email=u.email, full_name=u.full_name, class_id=u.class_id,
+                     created_at=iso(u.created_at), last_login=iso(u.last_login)) for u in pupils],
+        questions=[dict(id=q.id, subject=q.subject, category=q.category, text=q.text, options=json.loads(q.options),
+                        answer=q.answer, active=q.active is not False)
+                   for q in Question.query.filter(Question.grade == me.grade).order_by(Question.id)],
+        attempts=[dict(id=a.id, user_id=a.user_id, subject=a.subject, score=a.score, attempted=a.attempted,
+                       duration_s=a.duration_s, created_at=iso(a.created_at),
+                       answers=[dict(question_id=r.question_id, chosen=r.chosen, correct=bool(r.is_correct), time_ms=r.time_ms) for r in a.answers])
+                  for a in atts],
+        practice=[dict(user_id=p.user_id, question_id=p.question_id, kind=p.kind, chosen=p.chosen,
+                       correct=bool(p.is_correct), created_at=iso(p.created_at)) for p in pr])
+    return Response(json.dumps(data, ensure_ascii=False, indent=1), mimetype="application/json",
+                    headers={"Content-Disposition": f"attachment; filename=grade{me.grade}_backup_{datetime.utcnow():%Y%m%d}.json"})
 
 
 def _error(code, title, text):

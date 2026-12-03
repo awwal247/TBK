@@ -20,14 +20,31 @@
   <p class="eyebrow">{{ icon(ICONS[key]) }}{{ LABELS[key] }}</p>
   <div class="subj-fig"><span class="num">{{ s.best if s.count else '–' }}</span><span class="cap">best score</span></div>
   <p class="subj-meta">{% if s.count %}Average {{ s.avg }} · {{ s.count }} test{{ 's' if s.count != 1 }}{% else %}No tests yet{% endif %}{% if key == 'mult' %} · Tables {{ tables|join(', ') }}{% endif %}</p>
-  <a class="btn {{ cls }}" href="{{ url_for('quiz', subject=key) }}">{{ icon('play') }}Start {{ LABELS[key] }}</a>
+  <div class="btn-row"><a class="btn {{ cls }}" href="{{ url_for('quiz', subject=key) }}">{{ icon('play') }}Start {{ LABELS[key] }}</a>
+  <a class="btn btn-quiet" href="{{ url_for('practice', subject=key) }}" title="No timer, instant feedback, not ranked">Practice</a></div>
 </article>{% endmacro %}
 
 <section id="play" class="play reveal" aria-label="Start a test">
   {{ subj('math', '') }}
   {{ subj('english', '') }}
+  {{ subj('science', '') }}
   {{ subj('mult', 'btn-quiet') }}
 </section>
+
+<section class="reveal daily" aria-labelledby="qd-h">
+  <div class="sec-head"><h2 id="qd-h">Question of the day</h2>
+    <p class="streak {{ 'on' if streak.current }}">{{ icon('bolt') }}<b>{{ streak.current }}</b> day streak{% if streak.best > streak.current %}<small> · best {{ streak.best }}</small>{% endif %}</p></div>
+  {% if qotd %}<div id="qotd" data-done="{{ 1 if qotd_done else 0 }}"><p class="muted">Loading today's question…</p></div>
+  {% else %}<p class="muted">No question available today.</p>{% endif %}
+  {% if not streak.today %}<p class="fine">Answer today's question or a practice round to keep your streak going.</p>{% endif %}
+</section>
+
+{% if weak %}<section class="reveal" aria-labelledby="wk-h">
+  <div class="sec-head"><h2 id="wk-h">Topics to practise</h2></div>
+  <ul class="weak-list">{% for w in weak %}<li><span><b>{{ w.category|capitalize }}</b><small>{{ LABELS[w.subject] }} · {{ w.acc }}% from {{ w.n }} answers</small></span>
+    <a class="btn btn-quiet btn-sm" href="{{ url_for('practice', subject=w.subject) }}">Practise</a></li>{% endfor %}</ul>
+  <p class="fine">Practice and tests show these topics first.</p>
+</section>{% endif %}
 
 <div class="dash-cols">
   <section class="reveal" aria-labelledby="hist-h">
@@ -50,6 +67,7 @@
           <div><dt>Active days</dt><dd>{{ week_days }} of 7</dd></div>
           <div><dt>All-time tests</dt><dd>{{ total }}</dd></div>
           <div><dt>Accuracy</dt><dd>{{ accuracy ~ '%' if accuracy is not none else '–' }}</dd></div>
+          <div><dt>Day streak</dt><dd>{{ streak.current }}</dd></div>
         </dl>
       </div>
       <p class="fine">Each segment is one day (UTC), oldest first, ending today.</p>
@@ -78,3 +96,4 @@
   </ul>
 </section>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='extra.js') }}"></script>{% endblock %}

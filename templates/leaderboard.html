@@ -5,15 +5,19 @@
 {% set periods = [('all', 'All time'), ('week', 'Last 7 days'), ('month', 'Last 30 days')] %}
 <section class="page-head">
   <div><p class="eyebrow">Scoreboard</p><h1>Leaderboard</h1>
-  <p class="muted lede">Best single-test score per student.{% if subject == 'mult' %} Grade {{ user.grade }} tables only.{% endif %}</p></div>
+  <p class="muted lede">Best single-test score per student, Grade {{ user.grade }} only{% if scope == 'class' %}, {{ my_class.name }}{% endif %}.{% if subject == 'mult' %} Grade {{ user.grade }} tables only.{% endif %}</p></div>
 </section>
 
 <div class="controls">
   <nav class="segmented" aria-label="Subject">
-    {% for key in SUBJECTS %}<a href="{{ url_for('leaderboard', subject=key, period=period) }}" {% if key == subject %}class="on" aria-current="page"{% endif %}>{{ LABELS[key] }}</a>{% endfor %}
+    {% for key in SUBJECTS %}<a href="{{ url_for('leaderboard', subject=key, period=period, scope=scope) }}" {% if key == subject %}class="on" aria-current="page"{% endif %}>{{ LABELS[key] }}</a>{% endfor %}
   </nav>
+  {% if my_class %}<nav class="segmented" aria-label="Who to compare with">
+    <a href="{{ url_for('leaderboard', subject=subject, period=period, scope='grade') }}" {% if scope == 'grade' %}class="on" aria-current="page"{% endif %}>Grade {{ user.grade }}</a>
+    <a href="{{ url_for('leaderboard', subject=subject, period=period, scope='class') }}" {% if scope == 'class' %}class="on" aria-current="page"{% endif %}>{{ my_class.name }}</a>
+  </nav>{% endif %}
   <nav class="segmented" aria-label="Time period">
-    {% for key, label in periods %}<a href="{{ url_for('leaderboard', subject=subject, period=key) }}" {% if key == period %}class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    {% for key, label in periods %}<a href="{{ url_for('leaderboard', subject=subject, period=key, scope=scope) }}" {% if key == period %}class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
 </div>
 

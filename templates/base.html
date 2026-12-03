@@ -3,6 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101419">
 <title>{% block title %}60 Seconds of Fame{% endblock %}</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.svg') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 <script>document.documentElement.classList.add('js');(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.theme=t})()</script>
 </head>
@@ -21,10 +23,13 @@
       <a href="{{ url_for('report') }}#students">Students</a>
       <a href="{{ url_for('report') }}#analytics">Analytics</a>
       <a href="{{ url_for('report') }}#export">Export</a>
+      <a href="{{ url_for('classes') }}" {% if ep == 'classes' %}aria-current="page"{% endif %}>Classes</a>
+      <a href="{{ url_for('admin_questions') }}" {% if ep and ep.startswith('admin_question') %}aria-current="page"{% endif %}>Questions</a>
     {% else %}
       <a href="{{ url_for('dashboard') }}" {% if ep == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
       <a href="{{ url_for('quiz', subject='math') }}" {% if sub == 'math' %}aria-current="page"{% endif %}>Mathematics</a>
       <a href="{{ url_for('quiz', subject='english') }}" {% if sub == 'english' %}aria-current="page"{% endif %}>English</a>
+      <a href="{{ url_for('quiz', subject='science') }}" {% if sub == 'science' %}aria-current="page"{% endif %}>Science</a>
       <a href="{{ url_for('quiz', subject='mult') }}" {% if sub == 'mult' %}aria-current="page"{% endif %}>Multiplication</a>
       <a href="{{ url_for('leaderboard') }}" {% if ep == 'leaderboard' %}aria-current="page"{% endif %}>Leaderboard</a>
       <a href="{{ url_for('results') }}" {% if ep == 'results' %}aria-current="page"{% endif %}>My Results</a>
