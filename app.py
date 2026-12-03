@@ -5,8 +5,9 @@ from flask import (Flask, render_template, request, redirect, url_for, session,
                    jsonify, flash, Response, abort)
 from flask_sqlalchemy import SQLAlchemy
 from collections import defaultdict
-from sqlalchemy import func, inspect
+from sqlalchemy import func, inspect, insert, text
 from werkzeug.security import generate_password_hash, check_password_hash
+from question_bank import get_questions, GRADES   # per-grade English and Math: get_grade<N>_english / get_grade<N>_math
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -73,8 +74,8 @@ class User(db.Model):
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     subject = db.Column(db.String(10), index=True)
+    grade = db.Column(db.Integer, index=True)   # English/Math: the grade the question is for. Empty on older questions and on multiplication.
     category = db.Column(db.String(30))
-    grade = db.Column(db.Integer, default=0, index=True)   # 0 = all grades; 1-5 = specific grade
     text = db.Column(db.String(300), nullable=False)
     options = db.Column(db.Text, nullable=False)  # JSON list
     answer = db.Column(db.String(100), nullable=False)
@@ -107,15 +108,25 @@ class AttemptAnswer(db.Model):
     question = db.relationship("Question")
 
 
-def seed():
-    if Question.query.count() == 0:
-        with open(os.path.join(BASE, "data", "questions.json"), encoding="utf-8") as f:
-            for q in json.load(f):
-                db.session.add(Question(subject=q["subject"], category=q["category"],
-                                        grade=int(q.get("grade", 0)),
-                                        text=q["text"],
-                                        options=json.dumps(q["options"], ensure_ascii=False), answer=q["answer"]))
+def migrate_question_grade():
+    """Older databases have no question.grade column: add it in place (keeps every saved attempt)."""
+    if inspect(db.engine).has_table("question") and "grade" not in [c["name"] for c in inspect(db.engine).get_columns("question")]:
+        db.session.execute(text("ALTER TABLE question ADD COLUMN grade INTEGER"))
+        db.session.execute(text("CREATE INDEX IF NOT EXISTS ix_question_grade ON question (grade)"))
         db.session.commit()
+
+
+def seed():
+    """English and Math come from question_bank.py, one set per grade, loaded once per subject and grade.
+    Older ungraded English/Math questions stay in the table so past attempts still show, but they are never served."""
+    for subject in ("english", "math"):
+        for g in GRADES:
+            if Question.query.filter_by(subject=subject, grade=g).count() == 0:
+                rows = [dict(subject=subject, grade=g, category=q["category"], text=q["text"],
+                             options=json.dumps(q["options"], ensure_ascii=False), answer=q["answer"])
+                        for q in get_questions(g, subject)]
+                db.session.execute(insert(Question), rows)   # one bulk insert: fast enough for a serverless cold start
+    db.session.commit()
 
 
 def seed_mult():
@@ -143,18 +154,9 @@ def seed_supers():
 with app.app_context():
     insp = inspect(db.engine)
     if insp.has_table("user") and "grade" not in [c["name"] for c in insp.get_columns("user")]:
-        db.drop_all()   # old schema (no user.grade): reset as agreed
+        db.drop_all()   # old schema (no grades): reset as agreed
     db.create_all()
-    # Add question.grade column to existing databases that pre-date this feature
-    if insp.has_table("question") and "grade" not in [c["name"] for c in insp.get_columns("question")]:
-        with db.engine.connect() as conn:
-            conn.execute(db.text("ALTER TABLE question ADD COLUMN grade INTEGER DEFAULT 0"))
-            conn.execute(db.text("UPDATE question SET grade = 0 WHERE grade IS NULL"))
-            conn.commit()
-    # If new grade-specific questions aren't loaded yet, reload all questions
-    if Question.query.filter(Question.grade > 0).count() == 0 and Question.query.count() > 0:
-        Question.query.delete()
-        db.session.commit()
+    migrate_question_grade()
     seed(); seed_mult(); seed_supers()
 
 
@@ -248,7 +250,7 @@ def board_rows(subject, me, start=None, end=None):
     """Best score per student for one subject (same rules as before; optional date window)."""
     qy = (db.session.query(User.id, User.username, func.max(Attempt.score), func.count(Attempt.id))
           .join(Attempt).filter(Attempt.subject == subject, User.is_super == False))
-    if subject == "mult": qy = qy.filter(User.grade == me.grade)   # same tables only
+    qy = qy.filter(User.grade == me.grade)   # same grade only: every grade now answers its own level of question
     if start: qy = qy.filter(Attempt.created_at >= start)
     if end: qy = qy.filter(Attempt.created_at < end)
     return qy.group_by(User.id).order_by(func.max(Attempt.score).desc(), User.username).all()
@@ -381,17 +383,10 @@ def api_questions(subject):
     if me.is_super: return jsonify(error="superusers cannot take tests"), 403
     seen = {r[0] for r in db.session.query(AttemptAnswer.question_id).join(Attempt).filter(Attempt.user_id == uid)}
     q = Question.query.filter_by(subject=subject)
-    if subject == "mult":
-        # Only this grade's times tables (first number); second number 1..12
+    if subject in ("english", "math"):   # each grade gets its own level of question
+        q = q.filter(Question.grade == me.grade)
+    if subject == "mult":   # only this grade's tables (first number); second number 1..12
         q = q.filter(Question.category.in_([str(t) for t in GRADE_TABLES[me.grade]]))
-    elif subject in ("english", "math"):
-        # Prefer grade-specific questions (grade == student's grade);
-        # fall back to grade-agnostic questions (grade == 0) if none exist for this grade
-        grade_specific = q.filter(Question.grade == me.grade).all()
-        if grade_specific:
-            q = q.filter(Question.grade == me.grade)
-        else:
-            q = q.filter(Question.grade == 0)
     qs = q.all()
     random.shuffle(qs)
     qs.sort(key=lambda q: q.id in seen)  # stable sort: unseen first, each group still shuffled

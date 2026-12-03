@@ -6,16 +6,21 @@ and every attempt (score, per-question answers, timing) is saved.
 ```
 python -m venv venv && source venv/bin/activate     # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-python gen_questions.py      # (optional) regenerate the 500+ question bank
+python gen_questions.py      # (optional) export the question bank to data/questions.json to read it
 export SECRET_KEY="something-long-and-random"       # Windows: set SECRET_KEY=...
 python app.py                # open http://localhost:5000
 ```
 ## How it works
-- `data/questions.json`: 500+ multiple-choice questions, each with a stored correct answer. Loaded into the DB on first run.
-- Each quiz: questions are shuffled, options are shuffled, and ones the user hasn't seen yet come first.
+- `question_bank.py`: the English and Math questions, one function per grade and subject (`get_grade1_math()` ... `get_grade5_english()`;
+  `get_questions(grade, subject)` picks one with `f"get_grade{grade}_{subject}"`). Loaded into the DB on first run, once per subject and grade.
+  Levels follow the Nigerian primary curriculum: Grade 1 counts and adds within 20, Grade 5 does decimals, percentages, HCF/LCM and tenses.
+- Each quiz: a student only gets questions for their own grade; questions are shuffled, options are shuffled, and ones the user hasn't seen yet come first.
 - Correct answers never go to the browser during the test; scoring happens on the server, then the review page shows every correct answer.
 - Saved data: users, attempts (score, answered, duration, IP, user agent), per-question answers with response time. Users can export their data at `/export.csv`.
-- Add questions by editing `gen_questions.py` (or the JSON) and deleting `sixty.db` to reseed.
+- Change a grade's questions by editing its function in `question_bank.py`, then delete that grade's rows from the `question` table
+  (`DELETE FROM question WHERE subject='math' AND grade=3;`) and restart: the grade is re-seeded. Saved attempts keep pointing at their old questions.
+- Questions from before the per-grade bank have no grade: they stay in the table so old results still display, but are never served.
+- English/Math leaderboards and ranks compare students of the same grade only (like Multiplication already did).
 
 ## Grades, super users & reports
 - Students choose Grade 1-5 at sign-up (cannot be changed). Multiplication test: first number = a table for that grade, second number 1-12
