@@ -4,7 +4,7 @@
   const CHEER = ["Great job!", "Well done!", "That's right, nice work!", "Excellent thinking!", "You got it!"];
   const TRY = ["Not quite. Now you know for next time.", "Good try! Mistakes help us learn.", "Close! Keep going, you're improving."];
   const pick = a => a[Math.floor(Math.random() * a.length)];
-  const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json());
+  const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": document.querySelector('meta[name=csrf-token]')?.content || "" }, body: JSON.stringify(body) }).then(r => r.json());
 
   function options(box, q, onPick) {
     box.className = "opts"; box.innerHTML = "";

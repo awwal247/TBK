@@ -8,7 +8,7 @@
     <h1>Sixty seconds.<br>As many right answers as you can.</h1>
     <p class="muted">Take a timed test, review every answer, and see where you stand on the class leaderboard.</p>
   </div>
-  <form method="post" class="auth-form form" novalidate>
+  <form method="post" class="auth-form form" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2>Log in</h2>
     {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<p class="form-error" role="alert">{{ m }}</p>{% endfor %}{% endwith %}
     <div class="field"><label for="u">Username or email</label><input id="u" name="username" autocomplete="username" required autofocus></div>

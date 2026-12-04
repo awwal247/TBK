@@ -1,5 +1,6 @@
 """Run with:  pip install pytest  &&  python -m pytest -q   (from the project folder)"""
 import json
+import os
 from datetime import datetime, timedelta
 from conftest import register, login
 import question_bank as qb
@@ -342,3 +343,82 @@ def test_teacher_tools_hub_is_teacher_only(client):
     client.get("/logout")
     teacher(client)
     assert client.get("/tools").status_code == 200
+
+
+# ---------------------------------------------------------------- security: lockout, CSRF, secret key
+def test_three_failed_signins_lock_that_ip_and_username(client, mod):
+    register(client, "lockme", 3)
+    client.get("/logout")
+    for i in range(2):
+        r = login(client, "lockme", "wrong")
+        assert b"Invalid" in r.data
+    r = client.post("/login", data=dict(username="lockme", password="wrong"))
+    assert r.status_code == 429 and b"Too many failed" in r.data
+    r = client.post("/login", data=dict(username="lockme", password="secret1"))   # right password, still locked
+    assert r.status_code == 429
+    r = client.post("/login", data=dict(username="lockme", password="secret1"), headers={"X-Forwarded-For": "9.9.9.9"})
+    assert r.status_code == 302   # another address is not locked by the pair rule
+    with mod.app.app_context():
+        mod.LoginFailure.query.filter_by(username="lockme").delete(); mod.db.session.commit()
+
+
+def test_success_clears_earlier_failures(client, mod):
+    register(client, "forgiving", 3)
+    client.get("/logout")
+    login(client, "forgiving", "bad"); login(client, "forgiving", "bad")
+    assert login(client, "forgiving").status_code == 200
+    client.get("/logout")
+    for _ in range(2): login(client, "forgiving", "bad")
+    assert client.post("/login", data=dict(username="forgiving", password="secret1")).status_code == 302   # counter restarted
+
+
+def test_lockout_expires_after_fifteen_minutes(client, mod):
+    for _ in range(3): login(client, "ghost.user", "x")
+    assert client.post("/login", data=dict(username="ghost.user", password="x")).status_code == 429
+    with mod.app.app_context():
+        for r in mod.LoginFailure.query.filter_by(username="ghost.user"): r.created_at = datetime.utcnow() - timedelta(minutes=16)
+        mod.db.session.commit()
+    assert client.post("/login", data=dict(username="ghost.user", password="x")).status_code == 200
+
+
+def test_ten_failures_from_many_addresses_lock_the_username(client, mod):
+    for i in range(10):
+        client.post("/login", data=dict(username="spread.attack", password="x"), headers={"X-Forwarded-For": f"1.1.1.{i}"})
+    r = client.post("/login", data=dict(username="spread.attack", password="x"), headers={"X-Forwarded-For": "1.1.1.200"})
+    assert r.status_code == 429
+
+
+def test_csrf_blocks_posts_without_a_token(client, mod):
+    mod.app.config["CSRF_ENABLED"] = True
+    try:
+        assert client.post("/register", data=dict(username="csrfkid", email="c@x.com", password="secret1", grade="3")).status_code == 400
+        page = client.get("/register").data.decode()
+        token = page.split('name="csrf_token" value="')[1].split('"')[0]
+        r = client.post("/register", data=dict(username="csrfkid", email="c@x.com", password="secret1", grade="3", csrf_token=token))
+        assert r.status_code == 302
+        assert client.post("/api/submit", json=dict(answers=[])).status_code == 400   # API needs the header
+        meta = client.get("/dashboard").data.decode().split('name="csrf-token" content="')[1].split('"')[0]
+        r = client.post("/api/submit", json=dict(answers=[]), headers={"X-CSRF-Token": meta})
+        assert r.status_code == 400 and b"No active quiz" in r.data   # got past CSRF, failed for the normal reason
+        assert client.post("/profile/leave-class", data=dict(csrf_token="wrong")).status_code == 400
+    finally:
+        mod.app.config["CSRF_ENABLED"] = False
+
+
+def test_every_post_form_has_a_token():
+    import glob, re
+    for f in glob.glob(os.path.join(os.path.dirname(__file__), "..", "templates", "*.html")):
+        for tag in re.findall(r'<form[^>]*method="post"[^>]*>[^\n]{0,80}', open(f).read()):
+            assert "csrf_token" in tag, (f, tag)
+
+
+def test_refuses_to_start_on_vercel_without_a_strong_secret():
+    import subprocess, sys, tempfile
+    root = os.path.join(os.path.dirname(__file__), "..")
+    env = dict(os.environ, VERCEL="1", DATABASE_URL="sqlite:///" + os.path.join(tempfile.mkdtemp(), "x.db"))
+    env.pop("SECRET_KEY", None)
+    r = subprocess.run([sys.executable, "-c", "import app"], cwd=root, env=env, capture_output=True, text=True)
+    assert r.returncode != 0 and "SECRET_KEY" in r.stderr
+    env["SECRET_KEY"] = "x" * 40
+    ok = subprocess.run([sys.executable, "-c", "import app"], cwd=root, env=env, capture_output=True, text=True)
+    assert ok.returncode == 0, ok.stderr[-400:]

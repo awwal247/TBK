@@ -4,16 +4,16 @@
 {% block body %}
 <nav class="crumb" aria-label="Breadcrumb"><a href="{{ url_for('tools') }}">{{ icon('left') }}Teacher tools</a></nav>
 <section class="page-head"><div><p class="eyebrow">Grade {{ grade }}</p><h1>Messages and weekly goal</h1></div></section>
-<form method="post" class="form narrow" aria-label="Post a message"><input type="hidden" name="kind" value="message">
+<form method="post" class="form narrow" aria-label="Post a message"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="message">
   <div class="field"><label for="am">Message to all Grade {{ grade }} pupils</label><input id="am" name="text" maxlength="200" placeholder="e.g. Science test on Friday. Practise plants!" required><span class="hint">Shown on their dashboard for 14 days.</span></div>
   <button class="btn" type="submit">Post message</button></form>
 <div class="sec-head"><h2>Posted</h2></div>
 {% if items %}<ul class="qlist">{% for n in items %}<li><span class="qmain"><b>{{ n.text }}</b><small>{{ n.created_at.strftime('%d %b %Y') }}</small></span>
-  <form method="post" action="{{ url_for('announcement_delete', nid=n.id) }}"><button class="btn btn-quiet btn-sm" type="submit">Remove</button></form></li>{% endfor %}</ul>
+  <form method="post" action="{{ url_for('announcement_delete', nid=n.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-quiet btn-sm" type="submit">Remove</button></form></li>{% endfor %}</ul>
 {% else %}{{ empty('No messages yet', 'Post one above.') }}{% endif %}
 <div class="sec-head" style="margin-top:32px"><h2>Weekly class goal</h2></div>
 <p class="muted">A shared target of correct answers (tests and practice) by the whole grade, Monday to Sunday UTC.{% if goal %} This week: <b>{{ goal.done }}</b> of {{ goal.target }}.{% endif %}</p>
-<form method="post" class="inline-form"><input type="hidden" name="kind" value="goal">
+<form method="post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="goal">
   <label class="sr-only" for="gt">Weekly target</label><input id="gt" name="target" type="number" min="0" max="100000" value="{{ target }}" placeholder="e.g. 500">
   <button class="btn btn-quiet" type="submit">Save goal</button><span class="hint">Empty or 0 turns it off.</span></form>
 {% endblock %}

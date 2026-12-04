@@ -6,7 +6,7 @@
 <section class="page-head"><div><p class="eyebrow">Grade {{ grade }}</p><h1>Year-end rollover</h1>
   <p class="muted lede">{% if top %}Grade {{ grade }} is the top grade, so leavers are archived: they disappear from reports and leaderboards. They can still sign in to see their own results but can no longer take tests or practise.{% else %}Moves all {{ pupils }} pupil{{ 's' if pupils != 1 }} up to Grade {{ grade + 1 }}, where they get that grade's questions and that teacher.{% endif %}</p></div></section>
 <p><a class="btn btn-quiet" href="{{ url_for('backup_json') }}">{{ icon('download') }}Download a backup first</a></p>
-<form method="post" class="form narrow" data-confirm data-title="Run the year-end rollover?" data-text="This {{ 'archives' if top else 'moves up' }} all {{ pupils }} pupils, removes this grade's classes, homework and messages. It can't be undone." data-label="Run rollover">
+<form method="post" class="form narrow" data-confirm data-title="Run the year-end rollover?" data-text="This {{ 'archives' if top else 'moves up' }} all {{ pupils }} pupils, removes this grade's classes, homework and messages. It can't be undone." data-label="Run rollover"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="confirm" value="">
   <label class="check"><input type="checkbox" name="fresh" value="1" checked> Start fresh: delete the pupils' test and practice results (recommended, scores from the old grade would be unfair in the new one)</label>
   <p class="fine">Also removes this grade's classes, homework and messages. The weekly goal and question bank stay.</p>

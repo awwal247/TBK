@@ -52,6 +52,11 @@ python app.py                # open http://localhost:5000
 - **Installable app**: manifest, icons and a small service worker (static files cached, offline page).
 - **Reading comprehension** questions for English Grades 3-5. Start-up now adds any topic missing from an existing database without touching teacher edits.
 
+## Security
+- `SECRET_KEY` is required on Vercel (24+ characters). The app refuses to start without it. Generate one: `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+- Sign-in lockout: 3 failed tries per IP + username in 15 minutes, or 10 per username from anywhere (table `login_failure`, so it works across serverless instances).
+- CSRF: every POST form carries `csrf_token`; page scripts send it as the `X-CSRF-Token` header (from `<meta name="csrf-token">`). New forms must include `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">`.
+
 ## Redesign notes
 
 - **Design system**: `static/style.css` (tokens at the top: colours, `--silk` easing, type, spacing). Icons are one SVG sprite in `templates/_sprite.html`; shared macros (icon, timeline, empty state) live in `templates/_ui.html`.

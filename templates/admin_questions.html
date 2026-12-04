@@ -17,7 +17,7 @@
 <ul class="qlist">{% for q in rows %}<li class="{{ 'hidden-q' if q.active is false }}">
   <span class="qmain"><b>{{ q.text }}</b><small>{{ LABELS[q.subject] }} · {{ q.category }} · answer: {{ q.answer }}{% if q.active is false %} · <em class="tag">Hidden</em>{% endif %}</small></span>
   <span class="qact"><a class="btn btn-quiet btn-sm" href="{{ url_for('admin_question_edit', qid=q.id) }}">{{ icon('edit') }}Edit</a>
-  <form method="post" action="{{ url_for('admin_question_toggle', qid=q.id) }}"><button class="btn btn-quiet btn-sm" type="submit">{{ 'Show' if q.active is false else 'Hide' }}</button></form></span>
+  <form method="post" action="{{ url_for('admin_question_toggle', qid=q.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-quiet btn-sm" type="submit">{{ 'Show' if q.active is false else 'Hide' }}</button></form></span>
 </li>{% endfor %}</ul>
 {% if pages > 1 %}<nav class="pager" aria-label="Pages">
   {% if page > 1 %}<a class="btn btn-quiet btn-sm" href="{{ url_for('admin_questions', subject=subject, status=status, q=term, page=page-1) }}">{{ icon('left') }}Previous</a>{% endif %}

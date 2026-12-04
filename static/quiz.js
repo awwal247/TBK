@@ -98,7 +98,7 @@
     $("saveTitle").textContent = "Time."; $("saveText").textContent = "Saving your results…";
     try {
       const r = await fetch("/api/submit", { method: "POST",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers }) });
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": document.querySelector('meta[name=csrf-token]')?.content || "" }, body: JSON.stringify({ answers }) });
       const d = await r.json();
       if (!d.attempt_id) throw new Error(d.error || "not saved");
       location.href = `/attempt/${d.attempt_id}`;

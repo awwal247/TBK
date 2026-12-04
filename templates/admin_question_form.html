@@ -4,7 +4,7 @@
 {% block body %}
 <nav class="crumb" aria-label="Breadcrumb"><a href="{{ url_for('admin_questions') }}">{{ icon('left') }}Questions</a></nav>
 <section class="page-head"><div><p class="eyebrow">Grade {{ grade }}</p><h1>{{ 'Edit question' if q else 'Add a question' }}</h1></div></section>
-<form method="post" class="form narrow">
+<form method="post" class="form narrow"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="field"><label for="qs">Subject</label><select id="qs" name="subject" required>{% for k in ('english','math','science') %}<option value="{{ k }}" {% if d.get('subject') == k %}selected{% endif %}>{{ LABELS[k] }}</option>{% endfor %}</select></div>
   <div class="field"><label for="qc">Topic</label><input id="qc" name="category" list="cats" maxlength="30" value="{{ d.get('category','') }}" required>
     <datalist id="cats">{% for c in cats %}<option value="{{ c }}">{% endfor %}</datalist><span class="hint">Used for weak-topic tracking, e.g. “plants” or “fractions”.</span></div>

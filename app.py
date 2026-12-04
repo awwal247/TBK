@@ -1,4 +1,4 @@
-import os, json, random, csv, io, time, string, secrets
+import os, json, random, csv, io, time, string, secrets, hmac
 from xml.sax.saxutils import escape as xml_escape
 from datetime import datetime, timedelta, date
 from functools import wraps
@@ -24,8 +24,16 @@ def _db_uri():
 
 DB_URI = _db_uri()
 app = Flask(__name__)
+# The secret key signs every login cookie. On Vercel it MUST come from the SECRET_KEY environment variable:
+# refusing to start is safer than running with a key that anyone who reads the code could use to forge a login.
+_SECRET = os.environ.get("SECRET_KEY", "")
+if os.environ.get("VERCEL") and (len(_SECRET) < 24 or _SECRET in ("change-me-in-production", "dev-only-secret-change-me")):
+    raise RuntimeError("SECRET_KEY is missing or too weak. In Vercel go to Settings > Environment Variables and add SECRET_KEY "
+                       "with a long random value (24+ characters, e.g. from `python -c \"import secrets; print(secrets.token_urlsafe(48))\"`).")
+_SECRET = _SECRET or "dev-only-secret-change-me"   # local development only
 app.config.update(
-    SECRET_KEY=os.environ.get("SECRET_KEY", "change-me-in-production"),
+    CSRF_ENABLED=True,
+    SECRET_KEY=_SECRET,
     SQLALCHEMY_DATABASE_URI=DB_URI,
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
     SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
@@ -142,6 +150,14 @@ class PracticeAnswer(db.Model):
     question = db.relationship("Question")
 
 
+# sign-in lockout records (see login_locked_minutes)
+class LoginFailure(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), index=True)   # what was typed, lower-case (also for names that don't exist)
+    ip = db.Column(db.String(64), index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+
 class Assignment(db.Model):
     """Homework: 'do a <subject> test and score at least <min_score>' for a grade (or one class) by a due date."""
     id = db.Column(db.Integer, primary_key=True)
@@ -238,6 +254,45 @@ with app.app_context():
 def current_user():
     uid = session.get("uid")
     return db.session.get(User, uid) if uid else None
+
+
+# ---------------------------------------------------------------- CSRF protection
+def csrf_token():
+    """One random token per browser session, put in every form and sent as a header by the page scripts."""
+    if "csrf" not in session: session["csrf"] = secrets.token_urlsafe(32)
+    return session["csrf"]
+
+
+@app.before_request
+def csrf_protect():
+    """Every request that changes data must carry the session's token, so another website cannot make a signed-in
+    teacher's or pupil's browser submit a form for them."""
+    if request.method in ("GET", "HEAD", "OPTIONS") or not app.config.get("CSRF_ENABLED", True): return
+    sent = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token", "")
+    if not sent or not hmac.compare_digest(sent, session.get("csrf", "")):
+        if request.path.startswith("/api/"): return jsonify(error="Your session expired. Refresh the page and try again."), 400
+        abort(400)
+
+
+# ---------------------------------------------------------------- sign-in lockout (per IP + username, stored in the database)
+LOGIN_MAX, LOGIN_USER_MAX, LOGIN_WINDOW = 3, 10, timedelta(minutes=15)
+
+
+def client_ip():
+    fwd = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()   # Vercel sets this to the real client address
+    return (fwd or request.remote_addr or "?")[:64]
+
+
+def login_locked_minutes(ident, ip):
+    """Minutes left on a lockout (0 = allowed): 3 failures in 15 minutes for this IP + username, or 10 for the username from anywhere."""
+    since = datetime.utcnow() - LOGIN_WINDOW
+    left = 0
+    for q, limit in ((LoginFailure.query.filter_by(username=ident, ip=ip), LOGIN_MAX), (LoginFailure.query.filter_by(username=ident), LOGIN_USER_MAX)):
+        rows = [r.created_at for r in q.filter(LoginFailure.created_at >= since).order_by(LoginFailure.created_at)]
+        if len(rows) >= limit:
+            secs = (rows[len(rows) - limit] + LOGIN_WINDOW - datetime.utcnow()).total_seconds()
+            left = max(left, int(-(-secs // 60)) or 1)
+    return left
 
 
 def login_required(f):
@@ -506,7 +561,7 @@ app.jinja_env.globals.update(spark_points=spark_points, heat_band=heat_band)
 
 @app.context_processor
 def inject():
-    return dict(user=current_user(), SUBJECTS=SUBJECTS, ICONS=ICONS, LABELS=LABELS)
+    return dict(csrf_token=csrf_token, user=current_user(), SUBJECTS=SUBJECTS, ICONS=ICONS, LABELS=LABELS)
 
 
 PLAY_ENDPOINTS = {"quiz", "practice", "api_questions", "api_submit", "api_practice_check", "api_qotd"}
@@ -577,15 +632,29 @@ def register():
 def login():
     if request.method == "POST":
         ident = request.form.get("username", "").strip().lower()
+        ip = client_ip(); key = ident[:80]
+        wait = login_locked_minutes(key, ip)
+        if wait:
+            flash(f"Too many failed sign-ins. Please wait {wait} minute{'s' if wait != 1 else ''} and try again.")
+            return render_template("login.html"), 429
         usr = User.query.filter((func.lower(User.username) == ident) | (User.email == ident)).first()
         if usr and check_password_hash(usr.password_hash, request.form.get("password", "")):
+            LoginFailure.query.filter_by(username=key, ip=ip).delete()
             usr.last_login = datetime.utcnow(); db.session.commit()
             session.clear(); session["uid"] = usr.id
             nxt = request.args.get("next", "")
             if nxt.startswith("/") and not nxt.startswith("//") and not (usr.is_super and nxt.startswith("/dashboard")):
                 return redirect(nxt)
             return redirect(home_for(usr))
-        flash("Invalid username or password.")
+        db.session.add(LoginFailure(username=key, ip=ip))
+        LoginFailure.query.filter(LoginFailure.created_at < datetime.utcnow() - timedelta(days=1)).delete()   # keep the table small
+        db.session.commit()
+        wait = login_locked_minutes(key, ip)
+        if wait: flash(f"Too many failed sign-ins. Please wait {wait} minute{'s' if wait != 1 else ''} and try again.")
+        else:
+            left = LOGIN_MAX - LoginFailure.query.filter_by(username=key, ip=ip).filter(LoginFailure.created_at >= datetime.utcnow() - LOGIN_WINDOW).count()
+            flash(f"Invalid username or password. {left} {'try' if left == 1 else 'tries'} left before a short lockout.")
+        return render_template("login.html"), (429 if wait else 200)
     return render_template("login.html")
 
 
@@ -1454,6 +1523,10 @@ def offline():
 def _error(code, title, text):
     if request.path.startswith("/api/"): return jsonify(error=title), code
     return render_template("error.html", code=code, title=title, text=text), code
+
+
+@app.errorhandler(400)
+def err400(e): return _error(400, "That page expired", "For your safety the form could not be sent. Go back, refresh the page and try again.")
 
 
 @app.errorhandler(403)

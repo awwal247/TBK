@@ -17,6 +17,7 @@ def mod():
 @pytest.fixture()
 def client():
     appmod.app.config["TESTING"] = True
+    appmod.app.config["CSRF_ENABLED"] = False   # the dedicated CSRF tests switch it back on
     return appmod.app.test_client()
 
 

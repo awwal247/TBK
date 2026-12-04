@@ -8,7 +8,7 @@
     <h1>Pick your grade.<br>Start the clock.</h1>
     <p class="muted">Your grade decides which multiplication tables you practise. It can't be changed after sign-up.</p>
   </div>
-  <form method="post" class="auth-form form">
+  <form method="post" class="auth-form form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2>Create account</h2>
     {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<p class="form-error" role="alert">{{ m }}</p>{% endfor %}{% endwith %}
     <div class="field"><label for="u">Username</label><input id="u" name="username" required minlength="3" maxlength="20" autocomplete="username"><span class="hint">3–20 letters, numbers or underscores.</span></div>

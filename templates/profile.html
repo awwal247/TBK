@@ -20,16 +20,16 @@
     <div class="class-box">
       <h3>My class</h3>
       {% if my_class %}<p>You are in <b>{{ my_class.name }}</b>. Use the class tab on the leaderboard to compare with classmates.</p>
-      <form method="post" action="{{ url_for('leave_class') }}"><button class="btn btn-quiet btn-sm" type="submit">Leave class</button></form>
+      <form method="post" action="{{ url_for('leave_class') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-quiet btn-sm" type="submit">Leave class</button></form>
       {% else %}<p class="muted small">Your teacher can give you a class code.</p>
-      <form method="post" action="{{ url_for('join_class') }}" class="inline-form"><label class="sr-only" for="cc">Class code</label>
+      <form method="post" action="{{ url_for('join_class') }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="sr-only" for="cc">Class code</label>
         <input id="cc" name="code" maxlength="8" placeholder="Class code" autocapitalize="characters" required><button class="btn btn-sm" type="submit">Join</button></form>{% endif %}
     </div>
     <div class="danger-zone">
       <h3>Clear my results</h3>
       <p class="muted small">Deletes all your tests, scores and answer reviews, and removes you from the leaderboards. Your account stays. This can't be undone.</p>
       <form method="post" action="{{ url_for('clear_my_data') }}" data-confirm data-title="Delete all your results?"
-            data-text="This permanently deletes your {{ total }} test{{ 's' if total != 1 }} and every answer you gave. Your account stays. This can't be undone." data-label="Delete my results">
+            data-text="This permanently deletes your {{ total }} test{{ 's' if total != 1 }} and every answer you gave. Your account stays. This can't be undone." data-label="Delete my results"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="confirm" value="">
         <button class="btn btn-danger-quiet btn-sm" type="submit" {% if not total %}disabled{% endif %}>{{ icon('trash') }}Clear my results</button>
         {% if not total %}<span class="hint">Nothing to clear yet.</span>{% endif %}
@@ -41,7 +41,7 @@
   </section>
   <section aria-labelledby="pw-h">
     <div class="sec-head"><h2 id="pw-h">Change password</h2></div>
-    <form method="post" class="form">
+    <form method="post" class="form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="field"><label for="cp">Current password</label><input id="cp" name="current_password" type="password" autocomplete="current-password" required></div>
       <div class="field"><label for="np">New password</label><input id="np" name="new_password" type="password" autocomplete="new-password" minlength="6" required><span class="hint">At least 6 characters.</span></div>
       <div class="field"><label for="cf">Confirm new password</label><input id="cf" name="confirm_password" type="password" autocomplete="new-password" minlength="6" required></div>

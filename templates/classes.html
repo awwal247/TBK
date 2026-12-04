@@ -4,7 +4,7 @@
 {% block body %}
 <section class="page-head"><div><p class="eyebrow">Grade {{ grade }}</p><h1>Classes</h1>
   <p class="muted lede">Make smaller groups inside the grade. Pupils join with the code on their Profile page, then get a class tab on the leaderboard.</p></div></section>
-<form method="post" class="inline-form" aria-label="Create a class">
+<form method="post" class="inline-form" aria-label="Create a class"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label class="sr-only" for="cn">Class name</label><input id="cn" name="name" maxlength="40" placeholder="e.g. Grade {{ grade }} Gold" required>
   <button class="btn" type="submit">{{ icon('plus') }}Create class</button>
 </form>
@@ -14,9 +14,9 @@
   <div class="sec-head"><h2 id="c{{ c.id }}">{{ c.name }}</h2>
     <p class="muted">Code <b class="code">{{ c.code }}</b> · {{ members[c.id]|length }} pupil{{ 's' if members[c.id]|length != 1 }}</p></div>
   {% if members[c.id] %}<ul class="member-list">{% for m in members[c.id] %}<li><a href="{{ url_for('report_student', uid=m.id) }}">{{ m.full_name or m.username }}</a>
-    <form method="post" action="{{ url_for('class_remove', cid=c.id, uid=m.id) }}"><button class="btn btn-quiet btn-sm" type="submit">Remove</button></form></li>{% endfor %}</ul>
+    <form method="post" action="{{ url_for('class_remove', cid=c.id, uid=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-quiet btn-sm" type="submit">Remove</button></form></li>{% endfor %}</ul>
   {% else %}<p class="muted small">Nobody has joined yet.</p>{% endif %}
-  <form method="post" action="{{ url_for('class_delete', cid=c.id) }}" data-confirm data-title="Delete this class?" data-text="Pupils stay in the grade and keep all results. Only the group is removed." data-label="Delete class">
+  <form method="post" action="{{ url_for('class_delete', cid=c.id) }}" data-confirm data-title="Delete this class?" data-text="Pupils stay in the grade and keep all results. Only the group is removed." data-label="Delete class"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="confirm" value=""><button class="btn btn-danger-quiet btn-sm" type="submit">{{ icon('trash') }}Delete class</button></form>
 </section>
 {% else %}{{ empty('No classes yet', 'Create one above, for example “Grade ' ~ grade ~ ' Gold”, and share the code.') }}{% endfor %}
