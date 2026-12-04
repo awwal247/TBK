@@ -1540,6 +1540,7 @@ television|4
     _synonyms(b, 3)
     _antonyms(b, 3)
     _spelling(b, SPELL[3])
+    _reading(b, 3)
     return b.done()
 
 
@@ -1730,6 +1731,7 @@ as flat as a ___|pancake|ball|mountain|balloon
 as hard as ___|rock|feather|cotton|honey
 """)
     _spelling(b, SPELL[4])
+    _reading(b, 4)
     return b.done()
 
 
@@ -1947,6 +1949,7 @@ Wow! That was amazing.|amazing|adjective
     _synonyms(b, 5)
     _antonyms(b, 5)
     _spelling(b, SPELL[5])
+    _reading(b, 5)
     return b.done()
 
 
@@ -1954,6 +1957,60 @@ Wow! That was amazing.|amazing|adjective
 IRREGULAR = [tuple(x.split()) for x in """go went gone|eat ate eaten|see saw seen|run ran run|swim swam swum|write wrote written|buy bought bought|give gave given|take took taken|sing sang sung|drink drank drunk|begin began begun|draw drew drawn|fly flew flown|grow grew grown|know knew known|come came come|bring brought brought|catch caught caught|teach taught taught|sleep slept slept|speak spoke spoken|break broke broken|ride rode ridden|sit sat sat|stand stood stood|think thought thought|tell told told|win won won|make made made|do did done|have had had|get got got|keep kept kept|leave left left|lose lost lost|meet met met|pay paid paid|say said said|sell sold sold|send sent sent|wear wore worn|choose chose chosen|forget forgot forgotten|hide hid hidden|fall fell fallen|steal stole stolen|throw threw thrown|ring rang rung|blow blew blown|drive drove driven|wake woke woken|shake shook shaken|bite bit bitten|freeze froze frozen|hold held held|build built built|feel felt felt|hear heard heard|find found found""".split("|")]
 # Adjective, comparative, superlative (Grade 3).
 ADJECTIVES = [tuple(x.split()) for x in """tall taller tallest|short shorter shortest|big bigger biggest|small smaller smallest|fast faster fastest|slow slower slowest|long longer longest|old older oldest|young younger youngest|strong stronger strongest|hot hotter hottest|cold colder coldest|happy happier happiest|heavy heavier heaviest|easy easier easiest|funny funnier funniest|pretty prettier prettiest|thin thinner thinnest|fat fatter fattest|sad sadder saddest|large larger largest|nice nicer nicest|late later latest|good better best|bad worse worst""".split("|")]
+
+
+
+# ---------------------------------------------------------------- reading comprehension (English, Grades 3-5)
+READING = {
+    3: [
+        ("Tunde has a small red kite. On Saturday he took it to the field. The wind was strong, so the kite flew high above the trees.",
+         [("Who owns the kite?", "Tunde", "Ade", "Mama", "The teacher"), ("What colour is the kite?", "red", "blue", "green", "yellow"),
+          ("Why did the kite fly high?", "The wind was strong", "It was raining", "It was heavy", "It was night")]),
+        ("Amina feeds her hens every morning. She gives them corn and clean water. In the evening the hens go into their house.",
+         [("When does Amina feed the hens?", "every morning", "every night", "every week", "once a year"), ("What does she give the hens?", "corn and water", "bread and tea", "rice and meat", "sand and stones"),
+          ("Where do the hens go in the evening?", "into their house", "to school", "to the river", "to the market")]),
+        ("The sun was hot, so Chidi and his sister sat under a mango tree. They drank cold water and ate oranges until it was cooler.",
+         [("Where did the children sit?", "under a mango tree", "in the car", "by the river", "on the roof"), ("Why did they sit there?", "The sun was hot", "It was raining", "They were lost", "They were sleepy"),
+          ("What did they eat?", "oranges", "mangoes", "bread", "rice")]),
+        ("Our school has a library. It has many books about animals, plants and space. Every Friday our class borrows two books to read at home.",
+         [("What day does the class borrow books?", "Friday", "Monday", "Sunday", "Wednesday"), ("How many books does the class borrow?", "two", "one", "five", "ten"),
+          ("Which of these is NOT a book topic in the library?", "cars", "animals", "plants", "space")]),
+    ],
+    4: [
+        ("Mr Bello is a farmer. Before the rains he clears his land and plants maize, yam and beans. When the crops are ready he sells some at the market and keeps the rest for his family.",
+         [("What does Mr Bello do before the rains?", "clears his land and plants", "sells his crops", "goes on holiday", "builds a house"), ("What happens to the crops when they are ready?", "some are sold and some kept", "all are thrown away", "all are given to the school", "none are used"),
+          ("Which crop is mentioned?", "yam", "cocoa", "cotton", "rubber")]),
+        ("Bees live in a hive. Worker bees collect nectar from flowers and turn it into honey. The queen bee lays the eggs. Without bees, many plants could not make fruit.",
+         [("Who lays the eggs in a hive?", "the queen bee", "the worker bees", "the flowers", "the farmer"), ("What do worker bees turn nectar into?", "honey", "milk", "wax paper", "sugar cane"),
+          ("Why are bees important to plants?", "They help plants make fruit", "They eat the leaves", "They give the plants water", "They cut the grass")]),
+        ("Ngozi was nervous before the quiz. She took a deep breath, read each question twice and wrote her answers slowly. When the results came out, she was proud to see she had passed.",
+         [("How did Ngozi feel before the quiz?", "nervous", "angry", "bored", "sleepy"), ("What did she do with each question?", "read it twice", "skipped it", "copied it", "ignored it"),
+          ("What does 'proud' mean?", "pleased with what you did", "afraid of something", "very tired", "very hungry")]),
+        ("The Niger is the longest river in West Africa. It starts in Guinea, flows through Mali, Niger and Nigeria, and ends in the Atlantic Ocean. Many people fish and farm along its banks.",
+         [("Where does the Niger River end?", "in the Atlantic Ocean", "in Guinea", "in Mali", "in the Sahara"), ("What do people do along its banks?", "fish and farm", "mine gold", "build ships only", "ski"),
+          ("In which country does the river start?", "Guinea", "Nigeria", "Niger", "Ghana")]),
+    ],
+    5: [
+        ("When Kemi found a purse on the road, she opened it and saw some money and a school card. She did not keep the money. She took it to her teacher, who returned it to its owner the next day.",
+         [("What did Kemi do with the purse?", "gave it to her teacher", "kept the money", "threw it away", "hid it"), ("What quality did Kemi show?", "honesty", "greed", "laziness", "fear"),
+          ("How did the teacher know who owned the purse?", "from the school card", "from the money", "from the road", "by asking the police")]),
+        ("Plastic bags are cheap and useful, but they take hundreds of years to break down. When they are thrown away, they block drains and can harm animals. Many families now use cloth bags instead.",
+         [("Why are thrown-away plastic bags a problem?", "They block drains and harm animals", "They are too expensive", "They dissolve quickly", "They are very heavy"), ("What have many families started to use?", "cloth bags", "paper cups", "glass bags", "bigger plastic bags"),
+          ("What is the main idea of the passage?", "Plastic bags harm the environment", "Plastic bags are the best bags", "Cloth is cheap", "Drains are useful")]),
+        ("The village had no clean water until the people dug a well together. Each family gave some money or time to help. Now the children no longer walk far to fetch water, and fewer people fall sick.",
+         [("How did the village get clean water?", "by digging a well together", "by buying bottled water", "by moving away", "by waiting for rain"), ("What is one good result of the well?", "fewer people fall sick", "the children skip school", "the village grows bigger", "farms disappear"),
+          ("Which word best describes the villagers?", "cooperative", "selfish", "careless", "forgetful")]),
+        ("Football needs teamwork. A striker may score the goal, but the goalkeeper, defenders and midfielders all play their part. A team that does not pass the ball well rarely wins, however good one player is.",
+         [("What does the passage say football needs?", "teamwork", "money", "a big stadium", "loud fans"), ("Who may score the goal?", "the striker", "the goalkeeper only", "the referee", "the coach"),
+          ("What can we infer about a team that does not pass well?", "It rarely wins", "It always wins", "It has no players", "It has no goalkeeper")]),
+    ],
+}
+
+
+def _reading(b, grade):
+    for passage, qs in READING[grade]:
+        for q, ans, *wrong in qs:
+            b.add("reading", f"“{passage}” {q}", ans, wrong)
 
 
 # ---------------------------------------------------------------- BASIC SCIENCE

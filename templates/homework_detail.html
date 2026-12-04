@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ a.title }} · 60 Seconds of Fame{% endblock %}
+{% block body %}
+<nav class="crumb" aria-label="Breadcrumb"><a href="{{ url_for('homework') }}">{{ icon('left') }}Homework</a></nav>
+<section class="page-head"><div><p class="eyebrow">{{ LABELS[a.subject] }} · due {{ a.due.strftime('%d %b %Y') }}</p><h1>{{ a.title }}</h1>
+  <p class="muted lede">{{ done }} of {{ pupils|length }} done · minimum score {{ a.min_score }}{% if a.note %} · {{ a.note }}{% endif %}</p></div></section>
+<ul class="member-list">{% for p, ok in pupils %}<li><a href="{{ url_for('report_student', uid=p.id) }}">{{ p.full_name or p.username }}</a>
+  <span class="{{ 'ok-pill' if ok else 'pill' }}">{{ 'Done' if ok else ('Overdue' if a.due < today else 'Not yet') }}</span></li>{% else %}<li class="muted">No pupils yet.</li>{% endfor %}</ul>
+{% endblock %}

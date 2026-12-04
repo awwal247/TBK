@@ -41,6 +41,17 @@ python app.py                # open http://localhost:5000
 - **Tests**: `pip install pytest` then `python -m pytest -q` (uses a temporary database).
 - Existing databases upgrade in place on start-up (new columns and tables are added, nothing is deleted).
 
+## Phase 3 features
+- **Teacher tools hub** (`/tools`) links everything below.
+- **Temporary password**: on a pupil's page a teacher issues one (or generates it); the pupil must choose their own at next sign-in.
+- **Homework** (`/homework`): subject + minimum score + due date, for the grade or one class; done = a later timed test that meets the score.
+- **Messages and weekly class goal** (`/announcements`): dashboard notices (14 days) and a shared weekly target of correct answers.
+- **Report card PDF** per pupil with period and teacher comment.
+- **XP and levels** (Beginner to Legend), computed from saved answers.
+- **Year-end rollover** (`/admin/year-end`): move a grade up (optionally clearing results) or archive Grade 5 leavers. Download a backup first.
+- **Installable app**: manifest, icons and a small service worker (static files cached, offline page).
+- **Reading comprehension** questions for English Grades 3-5. Start-up now adds any topic missing from an existing database without touching teacher edits.
+
 ## Redesign notes
 
 - **Design system**: `static/style.css` (tokens at the top: colours, `--silk` easing, type, spacing). Icons are one SVG sprite in `templates/_sprite.html`; shared macros (icon, timeline, empty state) live in `templates/_ui.html`.

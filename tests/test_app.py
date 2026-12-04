@@ -195,3 +195,150 @@ def test_leaderboards_are_same_grade_only(client):
     client.get("/logout")
     register(client, "g2kid", 2)
     assert b"g5kid" not in client.get("/leaderboard?subject=math").data
+
+
+# ---------------------------------------------------------------- phase 3
+def test_reading_questions_exist_for_grades_3_to_5():
+    for g in (3, 4, 5):
+        assert [q for q in qb.get_questions(g, "english") if q["category"] == "reading"]
+    assert not [q for q in qb.get_questions(2, "english") if q["category"] == "reading"]
+
+
+def test_seed_tops_up_missing_topics_without_duplicating(mod):
+    with mod.app.app_context():
+        n = mod.Question.query.filter_by(subject="english", grade=4).count()
+        mod.Question.query.filter_by(subject="english", grade=4, category="reading").delete()
+        mod.db.session.commit()
+        mod.seed(); mod.seed()
+        assert mod.Question.query.filter_by(subject="english", grade=4).count() == n
+
+
+def test_temporary_password_forces_a_change(client, mod):
+    register(client, "forgetful", 3)
+    client.get("/logout")
+    teacher(client)
+    with mod.app.app_context():
+        uid = mod.User.query.filter_by(username="forgetful").first().id
+    r = client.post(f"/report/student/{uid}/reset-password", data=dict(password="temp1234"), follow_redirects=True)
+    assert b"temp1234" in r.data
+    client.get("/logout")
+    login(client, "forgetful", "temp1234")
+    r = client.get("/dashboard")
+    assert r.status_code == 302 and "/profile" in r.headers["Location"]
+    assert client.get("/api/questions/math").status_code == 403
+    same = client.post("/profile", data=dict(current_password="temp1234", new_password="temp1234", confirm_password="temp1234"), follow_redirects=True)
+    assert b"different" in same.data
+    client.post("/profile", data=dict(current_password="temp1234", new_password="brandnew1", confirm_password="brandnew1"))
+    assert client.get("/dashboard").status_code == 200
+    client.get("/logout")
+    assert b"Invalid" in login(client, "forgetful", "temp1234").data
+
+
+def test_homework_completes_only_with_a_new_qualifying_test(client, mod):
+    register(client, "worker", 5)
+    qs = client.get("/api/questions/science").get_json()["questions"]
+    def right(q):
+        with mod.app.app_context():
+            return mod.db.session.get(mod.Question, q["id"]).answer
+    old = [dict(id=q["id"], choice=right(q), ms=1) for q in qs[:6]]
+    client.post("/api/submit", json=dict(answers=old))   # before the homework exists: must not count
+    client.get("/logout")
+    login(client, "master.nuraen", "grade5")
+    due = (datetime.utcnow() + timedelta(days=3)).strftime("%Y-%m-%d")
+    import time; time.sleep(1.1)
+    client.post("/homework", data=dict(title="Science drill", subject="science", min_score="3", due=due))
+    with mod.app.app_context():
+        a = mod.Assignment.query.filter_by(title="Science drill").one(); aid = a.id
+    assert b"0 of" in client.get("/homework").data or b"Science drill" in client.get("/homework").data
+    client.get("/logout")
+    login(client, "worker")
+    dash = client.get("/dashboard").data
+    assert b"Science drill" in dash and b'class="ok-pill">Done' not in dash
+    qs = client.get("/api/questions/science").get_json()["questions"]
+    new = [dict(id=q["id"], choice=right(q), ms=1) for q in qs[:4]]
+    client.post("/api/submit", json=dict(answers=new))
+    with mod.app.app_context():
+        u = mod.User.query.filter_by(username="worker").one()
+        assert u.id in mod.done_users(mod.db.session.get(mod.Assignment, aid), [u.id])
+    client.get("/logout")
+    login(client, "master.nuraen", "grade5")
+    assert b"worker" in client.get(f"/homework/{aid}").data
+
+
+def test_announcement_and_weekly_goal(client, mod):
+    login(client, "miss.mercy", "grade4")
+    client.post("/announcements", data=dict(kind="message", text="Test on Friday"))
+    client.post("/announcements", data=dict(kind="goal", target="50"))
+    client.get("/logout")
+    register(client, "reader4", 4)
+    html = client.get("/dashboard").data
+    assert b"Test on Friday" in html and b"Class goal" in html
+    with mod.app.app_context():
+        g = mod.goal_progress(4)
+        assert g["target"] == 50 and g["done"] >= 0
+
+
+def test_xp_levels_follow_correct_answers(mod):
+    with mod.app.app_context():
+        u = mod.User(username="xpkid", email="xp@x.com", grade=3, is_super=False, password_hash="x")
+        mod.db.session.add(u); mod.db.session.commit()
+        assert mod.xp_info(u.id)["name"] == "Beginner"
+        mod.db.session.add(mod.Attempt(user_id=u.id, subject="math", score=12, attempted=14)); mod.db.session.commit()
+        x = mod.xp_info(u.id)   # 12 correct x 5 = 60 XP
+        assert x["xp"] == 60 and x["level"] == 2 and x["to_next"] == 90
+
+
+def test_report_card_pdf(client, mod):
+    register(client, "carded", 3)
+    client.get("/logout")
+    teacher(client)
+    with mod.app.app_context():
+        uid = mod.User.query.filter_by(username="carded").first().id
+    r = client.get(f"/report/student/{uid}/card.pdf?days=30&comment=Well+done+<b>x</b>")
+    assert r.status_code == 200 and r.data[:4] == b"%PDF"
+
+
+def test_year_end_moves_pupils_up_and_archives_leavers(client, mod):
+    register(client, "mover", 1)
+    qs = client.get("/api/questions/math").get_json()["questions"]
+    client.post("/api/submit", json=dict(answers=[dict(id=qs[0]["id"], choice="x", ms=1)]))
+    client.get("/logout")
+    login(client, "miss.islamiyyah", "grade1")
+    client.post("/admin/year-end", data=dict(confirm="yes", fresh="1"))
+    with mod.app.app_context():
+        u = mod.User.query.filter_by(username="mover").one()
+        assert u.grade == 2 and mod.Attempt.query.filter_by(user_id=u.id).count() == 0
+    client.get("/logout")
+    register(client, "leaver", 5)
+    client.get("/logout")
+    login(client, "master.nuraen", "grade5")
+    client.post("/admin/year-end", data=dict(confirm="yes"))
+    client.get("/logout")
+    # leavers can still sign in and see their own data, but cannot play
+    assert b"Archived account" in login(client, "leaver").data
+    assert client.get("/results").status_code == 200 and client.get("/profile").status_code == 200
+    assert client.get("/quiz/math").status_code == 302 and client.get("/practice/math").status_code == 302
+    assert client.get("/api/questions/math").status_code == 403
+    assert client.post("/api/submit", json=dict(answers=[])).status_code == 403
+    assert client.get("/api/qotd").status_code == 403
+    assert client.post("/api/practice/check", json=dict(id=1, choice="x")).status_code == 403
+    client.get("/logout")
+    login(client, "master.nuraen", "grade5")
+    assert b"leaver" not in client.get("/report").data
+
+
+def test_installable_app_files(client):
+    m = client.get("/manifest.webmanifest").get_json()
+    assert m["display"] == "standalone" and len(m["icons"]) == 3
+    for i in m["icons"]: assert client.get(i["src"]).status_code == 200
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200 and sw.headers["Service-Worker-Allowed"] == "/"
+    assert client.get("/offline").status_code == 200
+
+
+def test_teacher_tools_hub_is_teacher_only(client):
+    register(client, "nosy", 3)
+    assert client.get("/tools").status_code == 403 and client.get("/homework").status_code == 403
+    client.get("/logout")
+    teacher(client)
+    assert client.get("/tools").status_code == 200

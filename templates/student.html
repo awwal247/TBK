@@ -24,6 +24,22 @@
   </div>
 </section>
 
+<section class="reveal teacher-actions" aria-labelledby="ta-h">
+  <div class="sec-head"><h2 id="ta-h">Teacher actions</h2></div>
+  <div class="split">
+    <form method="post" action="{{ url_for('reset_student_password', uid=st.user.id) }}" class="form" data-confirm data-title="Reset password for {{ st.user.username }}?" data-text="They will be signed in with the temporary password and asked to choose a new one. Their old password stops working." data-label="Reset password">
+      <input type="hidden" name="confirm" value="">
+      <div class="field"><label for="tp">Temporary password</label><input id="tp" name="password" minlength="6" placeholder="Leave empty to generate one" autocomplete="off"><span class="hint">For pupils who forgot it or signed up with a wrong email.</span></div>
+      <button class="btn btn-quiet" type="submit">{{ icon('lock') }}Issue temporary password</button>
+    </form>
+    <form method="get" action="{{ url_for('report_card_pdf', uid=st.user.id) }}" target="_blank" class="form">
+      <div class="field"><label for="rd">Report card period</label><select id="rd" name="days"><option value="">All time</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>
+      <div class="field"><label for="rc">Teacher's comment</label><textarea id="rc" name="comment" rows="3" maxlength="600" placeholder="Optional note for the parent"></textarea></div>
+      <button class="btn btn-quiet" type="submit">{{ icon('file') }}Print report card (PDF)</button>
+    </form>
+  </div>
+</section>
+
 <section class="reveal" aria-labelledby="perf-h">
   <div class="sec-head"><h2 id="perf-h">Performance by subject</h2></div>
   <div class="analysis">

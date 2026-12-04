@@ -1,7 +1,8 @@
-import os, json, random, csv, io, time, string
-from datetime import datetime, timedelta
+import os, json, random, csv, io, time, string, secrets
+from xml.sax.saxutils import escape as xml_escape
+from datetime import datetime, timedelta, date
 from functools import wraps
-from flask import (Flask, render_template, request, redirect, url_for, session,
+from flask import (Flask, send_from_directory, render_template, request, redirect, url_for, session,
                    jsonify, flash, Response, abort)
 from flask_sqlalchemy import SQLAlchemy
 from collections import defaultdict
@@ -60,6 +61,9 @@ QUIZ_SECONDS = 60
 PRACTICE_ROUND = 10      # questions in one practice round
 WEAK_BELOW, WEAK_MIN = 70, 4   # a topic is "weak" under 70% accuracy after at least 4 answers
 STREAK_TARGET = 3
+# XP: 5 per correct answer in a timed test, 3 per correct practice answer, 10 for a correct question of the day
+LEVELS = [(0, "Beginner"), (50, "Explorer"), (150, "Learner"), (300, "Thinker"), (500, "Scholar"),
+          (800, "Achiever"), (1200, "Champion"), (1800, "Master"), (2500, "Genius"), (3500, "Legend")]
 
 
 class User(db.Model):
@@ -73,6 +77,8 @@ class User(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     last_login = db.Column(db.DateTime)
     class_id = db.Column(db.Integer, db.ForeignKey("classroom.id"), index=True)   # optional class group (pupils)
+    must_change_password = db.Column(db.Boolean, default=False)   # set when a teacher issues a temporary password
+    archived = db.Column(db.Boolean, default=False)               # left the school (Grade 5 year-end): hidden, cannot sign in
     attempts = db.relationship("Attempt", backref="user", lazy=True)
 
 
@@ -136,6 +142,34 @@ class PracticeAnswer(db.Model):
     question = db.relationship("Question")
 
 
+class Assignment(db.Model):
+    """Homework: 'do a <subject> test and score at least <min_score>' for a grade (or one class) by a due date."""
+    id = db.Column(db.Integer, primary_key=True)
+    grade = db.Column(db.Integer, index=True)
+    class_id = db.Column(db.Integer, db.ForeignKey("classroom.id"))
+    teacher_id = db.Column(db.Integer, db.ForeignKey("user.id"))
+    subject = db.Column(db.String(10), nullable=False)
+    title = db.Column(db.String(60), nullable=False)
+    note = db.Column(db.String(200))
+    min_score = db.Column(db.Integer, default=0)
+    due = db.Column(db.Date)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class Announcement(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    grade = db.Column(db.Integer, index=True)
+    teacher_id = db.Column(db.Integer, db.ForeignKey("user.id"))
+    text = db.Column(db.String(200), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class WeeklyGoal(db.Model):
+    """Shared class target: correct answers (tests + practice) by the whole grade each week (Monday to Sunday, UTC)."""
+    grade = db.Column(db.Integer, primary_key=True)
+    target = db.Column(db.Integer, nullable=False)
+
+
 def live():
     """SQL filter: questions that are not hidden (older rows have no value, which counts as visible)."""
     return or_(Question.active.is_(None), Question.active == True)  # noqa: E712
@@ -145,7 +179,8 @@ def migrate_columns():
     """Older databases miss columns added later: add them in place (keeps every saved attempt and answer)."""
     insp = inspect(db.engine)
     todo = [("question", "grade", "INTEGER"), ("question", "active", "BOOLEAN DEFAULT TRUE"),
-            ("user", "class_id", "INTEGER")]
+            ("user", "class_id", "INTEGER"), ("user", "must_change_password", "BOOLEAN DEFAULT FALSE"),
+            ("user", "archived", "BOOLEAN DEFAULT FALSE")]
     for table, col, ddl in todo:
         if insp.has_table(table) and col not in [c["name"] for c in insp.get_columns(table)]:
             db.session.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {col} {ddl}'))
@@ -155,15 +190,17 @@ def migrate_columns():
 
 
 def seed():
-    """English, Math and Science come from question_bank.py, one set per grade, loaded once per subject and grade
-    (so a teacher's edits are never overwritten). Older ungraded questions stay so past attempts still show, but are never served."""
+    """English, Math and Science come from question_bank.py, one set per grade.
+    An empty grade/subject gets its whole set. A grade/subject that already has questions only gets topics it is missing
+    (for example new reading questions), so a teacher's edits and hidden questions are never overwritten or duplicated.
+    Older ungraded questions stay so past attempts still show, but are never served."""
     for subject in BANK_SUBJECTS:
         for g in GRADES:
-            if Question.query.filter_by(subject=subject, grade=g).count() == 0:
-                rows = [dict(subject=subject, grade=g, category=q["category"], text=q["text"],
-                             options=json.dumps(q["options"], ensure_ascii=False), answer=q["answer"])
-                        for q in get_questions(g, subject)]
-                db.session.execute(insert(Question), rows)   # one bulk insert: fast enough for a serverless cold start
+            have = {r[0] for r in db.session.query(Question.category).filter_by(subject=subject, grade=g).distinct()}
+            rows = [dict(subject=subject, grade=g, category=q["category"], text=q["text"],
+                         options=json.dumps(q["options"], ensure_ascii=False), answer=q["answer"])
+                    for q in get_questions(g, subject) if q["category"] not in have]
+            if rows: db.session.execute(insert(Question), rows)   # one bulk insert: fast enough for a serverless cold start
     db.session.commit()
 
 
@@ -225,6 +262,11 @@ def super_required(f):
         if not u.is_super: abort(403)
         return f(*a, **kw)
     return wrapper
+
+
+def active_pupil():
+    """SQL filter: pupils who have not left the school (older rows have no value, which counts as active)."""
+    return or_(User.archived.is_(None), User.archived == False)  # noqa: E712
 
 
 def home_for(u):
@@ -289,7 +331,7 @@ def achievements(attempts, week, streak=0):
 def board_rows(subject, me, start=None, end=None, class_id=None):
     """Best score per student for one subject (same rules as before; optional date window)."""
     qy = (db.session.query(User.id, User.username, func.max(Attempt.score), func.count(Attempt.id))
-          .join(Attempt).filter(Attempt.subject == subject, User.is_super == False))
+          .join(Attempt).filter(Attempt.subject == subject, User.is_super == False, active_pupil()))
     qy = qy.filter(User.grade == me.grade)   # same grade only: every grade now answers its own level of question
     if class_id: qy = qy.filter(User.class_id == class_id)
     if start: qy = qy.filter(Attempt.created_at >= start)
@@ -387,6 +429,66 @@ def pick_questions(me, subject, limit=150, mode="timed"):
     return qs[:limit]
 
 
+def xp_info(uid):
+    """XP and level, computed from saved answers so it can never drift."""
+    timed = db.session.query(func.coalesce(func.sum(Attempt.score), 0)).filter(Attempt.user_id == uid).scalar() or 0
+    prac = dict(db.session.query(PracticeAnswer.kind, func.count()).filter(PracticeAnswer.user_id == uid,
+                PracticeAnswer.is_correct == True).group_by(PracticeAnswer.kind).all())  # noqa: E712
+    xp = 5 * int(timed) + 3 * prac.get("practice", 0) + 10 * prac.get("qotd", 0)
+    idx = max(i for i, (need, _) in enumerate(LEVELS) if xp >= need)
+    nxt = LEVELS[idx + 1][0] if idx + 1 < len(LEVELS) else None
+    pct = 100 if nxt is None else round(100 * (xp - LEVELS[idx][0]) / (nxt - LEVELS[idx][0]))
+    return dict(xp=xp, level=idx + 1, name=LEVELS[idx][1], next_at=nxt, to_next=(nxt - xp) if nxt else 0, pct=pct)
+
+
+def week_start():
+    today = datetime.utcnow().date()
+    return datetime.combine(today - timedelta(days=today.weekday()), datetime.min.time())
+
+
+def goal_progress(grade):
+    """(done, target) for the grade's weekly goal, or None when the teacher hasn't set one."""
+    g = db.session.get(WeeklyGoal, grade)
+    if not g: return None
+    start = week_start()
+    pupils = db.session.query(User.id).filter(User.grade == grade, User.is_super == False, active_pupil())
+    timed = (db.session.query(func.coalesce(func.sum(Attempt.score), 0))
+             .filter(Attempt.user_id.in_(pupils), Attempt.created_at >= start).scalar() or 0)
+    prac = (db.session.query(func.count(PracticeAnswer.id))
+            .filter(PracticeAnswer.user_id.in_(pupils), PracticeAnswer.created_at >= start, PracticeAnswer.is_correct == True).scalar() or 0)  # noqa: E712
+    done = int(timed) + prac
+    return dict(done=done, target=g.target, pct=min(100, round(100 * done / g.target)), reached=done >= g.target)
+
+
+def assignments_for(u, include_old=False):
+    """Homework visible to a pupil (their grade, and their class if the task is for one class)."""
+    qy = Assignment.query.filter(Assignment.grade == u.grade, or_(Assignment.class_id.is_(None), Assignment.class_id == u.class_id))
+    if not include_old: qy = qy.filter(Assignment.due >= date.today() - timedelta(days=7))
+    return qy.order_by(Assignment.due, Assignment.id).all()
+
+
+def done_users(a, uids):
+    """Pupils (from uids) who finished assignment a: a timed test in its subject, taken after it was set, with a high enough score."""
+    if not uids: return set()
+    return {r[0] for r in db.session.query(Attempt.user_id).filter(
+        Attempt.user_id.in_(uids), Attempt.subject == a.subject, Attempt.created_at >= a.created_at,
+        Attempt.score >= (a.min_score or 0)).distinct()}
+
+
+def homework_view(u):
+    out = []
+    for a in assignments_for(u):
+        done = u.id in done_users(a, [u.id])
+        days = (a.due - date.today()).days
+        out.append(dict(a=a, done=done, days=days, state="done" if done else "overdue" if days < 0 else "due"))
+    return out
+
+
+def recent_notices(grade):
+    return (Announcement.query.filter(Announcement.grade == grade, Announcement.created_at >= datetime.utcnow() - timedelta(days=14))
+            .order_by(Announcement.created_at.desc()).limit(3).all())
+
+
 def spark_points(values, w=300, h=72, pad=6):
     top = max(max(values), 1) if values else 1
     n = len(values)
@@ -405,6 +507,33 @@ app.jinja_env.globals.update(spark_points=spark_points, heat_band=heat_band)
 @app.context_processor
 def inject():
     return dict(user=current_user(), SUBJECTS=SUBJECTS, ICONS=ICONS, LABELS=LABELS)
+
+
+PLAY_ENDPOINTS = {"quiz", "practice", "api_questions", "api_submit", "api_practice_check", "api_qotd"}
+
+
+@app.before_request
+def block_play_for_archived():
+    """Pupils who have left (archived) can still sign in and see their own data, but cannot take tests or answer questions."""
+    if request.endpoint not in PLAY_ENDPOINTS: return
+    uid = session.get("uid")
+    u = db.session.get(User, uid) if uid else None
+    if u and u.archived:
+        if request.path.startswith("/api/"): return jsonify(error="This account is archived. You can view your results but not play."), 403
+        flash("Your account is archived. You can still view your results, but tests and practice are closed.")
+        return redirect(url_for("dashboard"))
+
+
+@app.before_request
+def force_password_change():
+    """A pupil given a temporary password must choose their own before using anything else."""
+    if request.endpoint in (None, "static", "logout", "profile", "favicon", "sw", "manifest", "offline"): return
+    uid = session.get("uid")
+    u = db.session.get(User, uid) if uid else None
+    if u and u.must_change_password:
+        if request.path.startswith("/api/"): return jsonify(error="change your password first"), 403
+        flash("Please choose a new password to continue.")
+        return redirect(url_for("profile"))
 
 
 @app.route("/favicon.ico")
@@ -489,7 +618,8 @@ def dashboard():
     qotd = question_of_the_day(u)
     qotd_done = bool(qotd and PracticeAnswer.query.filter_by(user_id=u.id, kind="qotd", question_id=qotd.id)
                      .filter(PracticeAnswer.created_at >= datetime.combine(datetime.utcnow().date(), datetime.min.time())).first())
-    return render_template("dashboard.html", streak=streak, weak=weak_topics(u.id), qotd=qotd, qotd_done=qotd_done,
+    return render_template("dashboard.html", xp=xp_info(u.id), notices=recent_notices(u.grade), homework=homework_view(u),
+                           goal=goal_progress(u.grade), streak=streak, weak=weak_topics(u.id), qotd=qotd, qotd_done=qotd_done,
                            attempts=attempts[:8], stats=stats, tables=GRADE_TABLES[u.grade],
                            week=week, week_total=sum(d["n"] for d in week), week_days=sum(1 for d in week if d["n"]),
                            total=len(attempts), accuracy=round(100 * correct / answered) if answered else None,
@@ -611,7 +741,7 @@ def export():
 
 # ---------------------------------------------------------------- teacher reports
 def class_students(me):
-    return User.query.filter_by(grade=me.grade, is_super=False).order_by(User.username).all()
+    return User.query.filter_by(grade=me.grade, is_super=False).filter(active_pupil()).order_by(User.username).all()
 
 
 def student_stats(u, since=None):
@@ -790,7 +920,10 @@ def profile():
         elif len(new) < 6: flash("New password must be at least 6 characters.")
         elif new != conf: flash("New passwords do not match.")
         else:
-            u.password_hash = generate_password_hash(new); db.session.commit()
+            if u.must_change_password and check_password_hash(u.password_hash, new):
+                flash("Choose a new password that is different from the temporary one.")
+                return redirect(url_for("profile"))
+            u.password_hash = generate_password_hash(new); u.must_change_password = False; db.session.commit()
             flash("Password updated.", "success")
             return redirect(url_for("profile"))
     atts = Attempt.query.filter_by(user_id=u.id).all()
@@ -830,6 +963,7 @@ def _clear_attempts(uid):
     n = 0
     for a in Attempt.query.filter_by(user_id=uid).all():   # answers are removed by the relationship cascade
         db.session.delete(a); n += 1
+    PracticeAnswer.query.filter_by(user_id=uid).delete()
     db.session.commit()
     return n
 
@@ -1108,6 +1242,213 @@ def backup_json():
                        correct=bool(p.is_correct), created_at=iso(p.created_at)) for p in pr])
     return Response(json.dumps(data, ensure_ascii=False, indent=1), mimetype="application/json",
                     headers={"Content-Disposition": f"attachment; filename=grade{me.grade}_backup_{datetime.utcnow():%Y%m%d}.json"})
+
+
+# ---------------------------------------------------------------- teacher tools hub
+@app.route("/tools")
+@super_required
+def tools():
+    me = current_user()
+    pupils = class_students(me)
+    return render_template("tools.html", grade=me.grade, pupils=len(pupils),
+                           open_homework=Assignment.query.filter(Assignment.grade == me.grade, Assignment.due >= date.today()).count())
+
+
+# ---------------------------------------------------------------- temporary password (teacher resets a pupil's password)
+@app.route("/report/student/<int:uid>/reset-password", methods=["POST"])
+@super_required
+def reset_student_password(uid):
+    u = _student_for(current_user(), uid)
+    pw = request.form.get("password", "").strip()
+    if pw and len(pw) < 6:
+        flash("A temporary password needs at least 6 characters.")
+        return redirect(url_for("report_student", uid=u.id))
+    if not pw: pw = "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(7))
+    u.password_hash = generate_password_hash(pw); u.must_change_password = True
+    db.session.commit()
+    flash(f"Temporary password for {u.username}: {pw}  (they must choose their own when they sign in)", "success")
+    return redirect(url_for("report_student", uid=u.id))
+
+
+# ---------------------------------------------------------------- homework
+@app.route("/homework", methods=["GET", "POST"])
+@super_required
+def homework():
+    me = current_user()
+    if request.method == "POST":
+        f = request.form
+        title, subject = f.get("title", "").strip()[:60], f.get("subject", "")
+        try: due = datetime.strptime(f.get("due", ""), "%Y-%m-%d").date()
+        except ValueError: due = None
+        min_score = max(0, min(f.get("min_score", 0, type=int) or 0, 60))
+        cid = f.get("class_id", type=int)
+        if cid and not (db.session.get(Classroom, cid) and db.session.get(Classroom, cid).grade == me.grade): cid = None
+        if not title or subject not in SUBJECTS or not due: flash("Add a title, a subject and a due date.")
+        else:
+            db.session.add(Assignment(grade=me.grade, class_id=cid, teacher_id=me.id, subject=subject, title=title,
+                                      note=f.get("note", "").strip()[:200], min_score=min_score, due=due))
+            db.session.commit(); flash("Homework set. Pupils see it on their dashboard.", "success")
+        return redirect(url_for("homework"))
+    pupils = class_students(me)
+    rows = []
+    for a in Assignment.query.filter_by(grade=me.grade).order_by(Assignment.due.desc(), Assignment.id.desc()).limit(30).all():
+        who = [p for p in pupils if a.class_id is None or p.class_id == a.class_id]
+        rows.append(dict(a=a, total=len(who), done=len(done_users(a, [p.id for p in who]))))
+    return render_template("homework.html", rows=rows, grade=me.grade, today=date.today(),
+                           classes=Classroom.query.filter_by(grade=me.grade).order_by(Classroom.name).all())
+
+
+@app.route("/homework/<int:aid>")
+@super_required
+def homework_detail(aid):
+    me = current_user()
+    a = db.session.get(Assignment, aid)
+    if not a or a.grade != me.grade: abort(404)
+    who = [p for p in class_students(me) if a.class_id is None or p.class_id == a.class_id]
+    done = done_users(a, [p.id for p in who])
+    return render_template("homework_detail.html", a=a, pupils=[(p, p.id in done) for p in who], done=len(done), today=date.today())
+
+
+@app.route("/homework/<int:aid>/delete", methods=["POST"])
+@super_required
+def homework_delete(aid):
+    a = db.session.get(Assignment, aid)
+    if not a or a.grade != current_user().grade: abort(404)
+    db.session.delete(a); db.session.commit(); flash("Homework removed.", "success")
+    return redirect(url_for("homework"))
+
+
+# ---------------------------------------------------------------- announcements and the weekly class goal
+@app.route("/announcements", methods=["GET", "POST"])
+@super_required
+def announcements():
+    me = current_user()
+    if request.method == "POST":
+        kind = request.form.get("kind")
+        if kind == "goal":
+            n = request.form.get("target", type=int)
+            g = db.session.get(WeeklyGoal, me.grade)
+            if not n or n <= 0:
+                if g: db.session.delete(g)
+                flash("Weekly goal switched off.", "success")
+            else:
+                n = min(n, 100000)
+                if g: g.target = n
+                else: db.session.add(WeeklyGoal(grade=me.grade, target=n))
+                flash(f"Weekly goal set to {n} correct answers.", "success")
+        else:
+            text_ = request.form.get("text", "").strip()[:200]
+            if not text_: flash("Write a short message first.")
+            else:
+                db.session.add(Announcement(grade=me.grade, teacher_id=me.id, text=text_)); flash("Message posted to your pupils.", "success")
+        db.session.commit()
+        return redirect(url_for("announcements"))
+    items = Announcement.query.filter_by(grade=me.grade).order_by(Announcement.created_at.desc()).limit(20).all()
+    g = db.session.get(WeeklyGoal, me.grade)
+    return render_template("announcements.html", items=items, grade=me.grade, goal=goal_progress(me.grade), target=g.target if g else "")
+
+
+@app.route("/announcements/<int:nid>/delete", methods=["POST"])
+@super_required
+def announcement_delete(nid):
+    n = db.session.get(Announcement, nid)
+    if not n or n.grade != current_user().grade: abort(404)
+    db.session.delete(n); db.session.commit()
+    return redirect(url_for("announcements"))
+
+
+# ---------------------------------------------------------------- printable report card for one pupil
+@app.route("/report/student/<int:uid>/card.pdf")
+@super_required
+def report_card_pdf(uid):
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, TableStyle, Spacer
+    me = current_user(); u = _student_for(me, uid)
+    days = request.args.get("days", type=int)
+    since = datetime.utcnow() - timedelta(days=days) if days in (30, 90) else None
+    st = student_stats(u, since)
+    comment = request.args.get("comment", "").strip()[:600]
+    xp, streak = xp_info(u.id), streak_info(u.id)
+    hw = [a for a in assignments_for(u, include_old=True) if not since or a.created_at >= since]
+    hw_done = sum(1 for a in hw if u.id in done_users(a, [u.id]))
+    cls = db.session.get(Classroom, u.class_id) if u.class_id else None
+    S = getSampleStyleSheet(); buf = io.BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=42, rightMargin=42, topMargin=42, bottomMargin=42)
+    el = [Paragraph("60 Seconds of Fame", S["Title"]), Paragraph("Pupil progress report", S["Heading2"]),
+          Paragraph(f"<b>{xml_escape(u.full_name or u.username)}</b> ({xml_escape(u.username)}) · Grade {u.grade}"
+                    f"{' · ' + xml_escape(cls.name) if cls else ''}", S["Normal"]),
+          Paragraph(f"Period: {'last ' + str(days) + ' days' if since else 'all time'} · Printed {datetime.utcnow():%d %b %Y} · "
+                    f"Level {xp['level']} {xp['name']} ({xp['xp']} XP) · Best day streak {streak['best']}", S["Normal"]), Spacer(1, 14)]
+    data = [["Subject", "Tests", "Best", "Average", "Accuracy", "Answered"]]
+    for k, d in st["subjects"].items():
+        data.append([LABELS[k], d["count"], d["best"] if d["count"] else "-", d["avg"] if d["count"] else "-",
+                     f"{d['acc']}%" if d["answered"] else "-", d["answered"]])
+    tb = Table(data, repeatRows=1, colWidths=[150, 50, 50, 60, 70, 70])
+    tb.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f4b942")), ("GRID", (0, 0), (-1, -1), .4, colors.grey),
+                            ("FONTSIZE", (0, 0), (-1, -1), 10), ("ALIGN", (1, 0), (-1, -1), "CENTER")]))
+    el += [tb, Spacer(1, 14), Paragraph("Topics to work on", S["Heading3"])]
+    weak = st["weak_topics"]
+    el.append(Paragraph("; ".join(f"{xml_escape(w['category'])} ({LABELS[w['subject']]}, {w['acc']}%)" for w in weak) or "None flagged yet.", S["Normal"]))
+    if st["weak"]: el.append(Paragraph("Multiplication tables to practise: " + ", ".join(f"×{t}" for t in st["weak"]), S["Normal"]))
+    el += [Spacer(1, 10), Paragraph("Homework", S["Heading3"]), Paragraph(f"{hw_done} of {len(hw)} completed." if hw else "No homework set in this period.", S["Normal"]),
+           Spacer(1, 10), Paragraph("Teacher's comment", S["Heading3"]),
+           Paragraph(xml_escape(comment).replace("\n", "<br/>") or "&nbsp;", S["Normal"]), Spacer(1, 40),
+           Paragraph(f"Teacher: {xml_escape(me.full_name or me.username)} ______________________    Parent/guardian: ______________________", S["Normal"])]
+    doc.build(el); buf.seek(0)
+    return Response(buf.getvalue(), mimetype="application/pdf",
+                    headers={"Content-Disposition": f"inline; filename={u.username}_report_card.pdf"})
+
+
+# ---------------------------------------------------------------- year-end rollover
+@app.route("/admin/year-end", methods=["GET", "POST"])
+@super_required
+def year_end():
+    me = current_user()
+    pupils = class_students(me)
+    top = me.grade == max(GRADES)
+    if request.method == "POST":
+        if request.form.get("confirm") != "yes":
+            flash("Nothing was changed. Please confirm first.")
+            return redirect(url_for("year_end"))
+        fresh = request.form.get("fresh") == "1"
+        for p in pupils:
+            if fresh: _clear_attempts(p.id)
+            p.class_id = None
+            if top: p.archived = True
+            else: p.grade = me.grade + 1
+        Assignment.query.filter_by(grade=me.grade).delete()
+        Announcement.query.filter_by(grade=me.grade).delete()
+        Classroom.query.filter_by(grade=me.grade).delete()
+        db.session.commit()
+        flash(f"{len(pupils)} pupil{'s' if len(pupils) != 1 else ''} " + ("archived." if top else f"moved up to Grade {me.grade + 1}."), "success")
+        return redirect(url_for("tools"))
+    return render_template("year_end.html", grade=me.grade, pupils=len(pupils), top=top)
+
+
+# ---------------------------------------------------------------- installable app (PWA)
+@app.route("/manifest.webmanifest")
+def manifest():
+    icons = [dict(src=url_for("static", filename=f), sizes=s, type="image/png", purpose=p)
+             for f, s, p in (("icon-192.png", "192x192", "any"), ("icon-512.png", "512x512", "any"),
+                             ("icon-maskable-512.png", "512x512", "maskable"))]
+    data = dict(name="60 Seconds of Fame", short_name="60 Seconds", start_url="/", scope="/", display="standalone",
+                background_color="#101419", theme_color="#101419", description="60-second quizzes for English, Maths, Science and times tables.",
+                icons=icons)
+    return Response(json.dumps(data), mimetype="application/manifest+json")
+
+
+@app.route("/sw.js")
+def sw():
+    r = send_from_directory(os.path.join(BASE, "static"), "sw.js", mimetype="application/javascript")
+    r.headers["Cache-Control"] = "no-cache"; r.headers["Service-Worker-Allowed"] = "/"
+    return r
+
+
+@app.route("/offline")
+def offline():
+    return render_template("offline.html")
 
 
 def _error(code, title, text):

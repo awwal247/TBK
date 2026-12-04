@@ -20,10 +20,11 @@
   <p class="eyebrow">{{ icon(ICONS[key]) }}{{ LABELS[key] }}</p>
   <div class="subj-fig"><span class="num">{{ s.best if s.count else '–' }}</span><span class="cap">best score</span></div>
   <p class="subj-meta">{% if s.count %}Average {{ s.avg }} · {{ s.count }} test{{ 's' if s.count != 1 }}{% else %}No tests yet{% endif %}{% if key == 'mult' %} · Tables {{ tables|join(', ') }}{% endif %}</p>
-  <div class="btn-row"><a class="btn {{ cls }}" href="{{ url_for('quiz', subject=key) }}">{{ icon('play') }}Start {{ LABELS[key] }}</a>
-  <a class="btn btn-quiet" href="{{ url_for('practice', subject=key) }}" title="No timer, instant feedback, not ranked">Practice</a></div>
+  {% if not user.archived %}<div class="btn-row"><a class="btn {{ cls }}" href="{{ url_for('quiz', subject=key) }}">{{ icon('play') }}Start {{ LABELS[key] }}</a>
+  <a class="btn btn-quiet" href="{{ url_for('practice', subject=key) }}" title="No timer, instant feedback, not ranked">Practice</a></div>{% endif %}
 </article>{% endmacro %}
 
+{% if user.archived %}<aside class="notice" role="note">{{ icon('lock') }}<p><b>Archived account.</b> You can still see all your scores and results, but tests, practice and the question of the day are closed.</p></aside>{% endif %}
 <section id="play" class="play reveal" aria-label="Start a test">
   {{ subj('math', '') }}
   {{ subj('english', '') }}
@@ -31,15 +32,32 @@
   {{ subj('mult', 'btn-quiet') }}
 </section>
 
-<section class="reveal daily" aria-labelledby="qd-h">
+{% for n in notices %}<aside class="notice" role="note">{{ icon('bolt') }}<p><b>Message from your teacher:</b> {{ n.text }}</p></aside>{% endfor %}
+
+<div class="xp-card reveal" role="group" aria-label="Level">
+  <span class="lvl">Level {{ xp.level }}</span><b>{{ xp.name }}</b><span class="muted">{{ xp.xp }} XP{% if xp.next_at %} · {{ xp.to_next }} to level {{ xp.level + 1 }}{% endif %}</span>
+  <div class="bar" aria-hidden="true"><i style="width:{{ xp.pct }}%"></i></div>
+</div>
+{% if goal %}<div class="xp-card reveal" role="group" aria-label="Weekly class goal">
+  <span class="lvl">Class goal</span><b>{{ goal.done }} of {{ goal.target }} correct answers this week</b><span class="muted">{{ 'Goal reached. Well done, everyone!' if goal.reached else 'Every correct answer in a test or practice helps the whole class.' }}</span>
+  <div class="bar" aria-hidden="true"><i style="width:{{ goal.pct }}%"></i></div>
+</div>{% endif %}
+
+{% if homework and not user.archived %}<section class="reveal" aria-labelledby="hw-h">
+  <div class="sec-head"><h2 id="hw-h">Homework</h2></div>
+  <ul class="weak-list">{% for h in homework %}<li><span><b>{{ h.a.title }}</b><small>{{ LABELS[h.a.subject] }}{% if h.a.min_score %} · score {{ h.a.min_score }}+{% endif %} · due {{ h.a.due.strftime('%d %b') }}{% if h.a.note %} · {{ h.a.note }}{% endif %}</small></span>
+    {% if h.done %}<span class="ok-pill">Done</span>{% else %}<a class="btn {{ 'btn-quiet' if h.state == 'overdue' else '' }} btn-sm" href="{{ url_for('quiz', subject=h.a.subject) }}">{{ 'Overdue, do it now' if h.state == 'overdue' else 'Start' }}</a>{% endif %}</li>{% endfor %}</ul>
+</section>{% endif %}
+
+{% if not user.archived %}<section class="reveal daily" aria-labelledby="qd-h">
   <div class="sec-head"><h2 id="qd-h">Question of the day</h2>
     <p class="streak {{ 'on' if streak.current }}">{{ icon('bolt') }}<b>{{ streak.current }}</b> day streak{% if streak.best > streak.current %}<small> · best {{ streak.best }}</small>{% endif %}</p></div>
   {% if qotd %}<div id="qotd" data-done="{{ 1 if qotd_done else 0 }}"><p class="muted">Loading today's question…</p></div>
   {% else %}<p class="muted">No question available today.</p>{% endif %}
   {% if not streak.today %}<p class="fine">Answer today's question or a practice round to keep your streak going.</p>{% endif %}
-</section>
+</section>{% endif %}
 
-{% if weak %}<section class="reveal" aria-labelledby="wk-h">
+{% if weak and not user.archived %}<section class="reveal" aria-labelledby="wk-h">
   <div class="sec-head"><h2 id="wk-h">Topics to practise</h2></div>
   <ul class="weak-list">{% for w in weak %}<li><span><b>{{ w.category|capitalize }}</b><small>{{ LABELS[w.subject] }} · {{ w.acc }}% from {{ w.n }} answers</small></span>
     <a class="btn btn-quiet btn-sm" href="{{ url_for('practice', subject=w.subject) }}">Practise</a></li>{% endfor %}</ul>

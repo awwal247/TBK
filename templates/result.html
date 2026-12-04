@@ -22,13 +22,13 @@
   </dl>
 </section>
 <p class="cheer" role="status">{{ cheer }}</p>
-{% if weak %}<p class="summary">Worth another look: {% for w in weak %}<span class="pill">{{ w.category }}</span>{% endfor %} <a class="link" href="{{ url_for('practice', subject=att.subject) }}">Practise now</a></p>{% endif %}
+{% if weak and not user.archived %}<p class="summary">Worth another look: {% for w in weak %}<span class="pill">{{ w.category }}</span>{% endfor %} <a class="link" href="{{ url_for('practice', subject=att.subject) }}">Practise now</a></p>{% endif %}
 <p class="summary">{{ n_wrong }} incorrect · {{ LABELS[att.subject] }} average {{ subj_avg }} · previous best {{ prev_best if prev_best is not none else 'none yet' }}</p>
 
 <div class="btn-row res-actions">
   {% if mine %}
-  <a class="btn" href="{{ url_for('quiz', subject=att.subject) }}">{{ icon('play') }}Play again</a>
-  <a class="btn btn-quiet" href="{{ url_for('practice', subject=att.subject) }}">Practice mode</a>
+  {% if not user.archived %}<a class="btn" href="{{ url_for('quiz', subject=att.subject) }}">{{ icon('play') }}Play again</a>
+  <a class="btn btn-quiet" href="{{ url_for('practice', subject=att.subject) }}">Practice mode</a>{% endif %}
   <a class="btn btn-quiet" href="{{ url_for('results') }}">{{ icon('list') }}Results history</a>
   <a class="btn btn-quiet" href="{{ url_for('leaderboard', subject=att.subject) }}">{{ icon('bars') }}Leaderboard</a>
   <a class="btn btn-quiet" href="{{ url_for('dashboard') }}">{{ icon('home') }}Dashboard</a>
@@ -55,6 +55,6 @@
       {% if not r.is_correct %}<div class="rv-c"><span class="lbl">Correct answer</span><b>{{ r.question.answer }}</b></div>{% endif %}
     </li>{% endfor %}
   </ol>
-  {% else %}{{ empty('No answers recorded', 'The timer ran out before any question was answered.', url_for('quiz', subject=att.subject) if mine else None, 'Play again') }}{% endif %}
+  {% else %}{{ empty('No answers recorded', 'The timer ran out before any question was answered.', url_for('quiz', subject=att.subject) if mine and not user.archived else None, 'Play again') }}{% endif %}
 </section>
 {% endblock %}

@@ -36,9 +36,8 @@
       </form>
     </div>{% endif %}
     {% if user.is_super %}<div class="class-box"><h3>Teacher tools</h3>
-      <p><a class="btn btn-quiet btn-sm" href="{{ url_for('classes') }}">{{ icon('users') }}Classes</a>
-      <a class="btn btn-quiet btn-sm" href="{{ url_for('admin_questions') }}">{{ icon('edit') }}Questions</a>
-      <a class="btn btn-quiet btn-sm" href="{{ url_for('backup_json') }}">{{ icon('download') }}Backup (JSON)</a></p></div>{% endif %}
+      <p><a class="btn btn-quiet btn-sm" href="{{ url_for('tools') }}">{{ icon('edit') }}Open teacher tools</a></p></div>{% endif %}
+    {% if user.must_change_password %}<p class="form-error">Your teacher gave you a temporary password. Choose your own below to continue.</p>{% endif %}
   </section>
   <section aria-labelledby="pw-h">
     <div class="sec-head"><h2 id="pw-h">Change password</h2></div>

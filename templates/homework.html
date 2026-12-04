@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, empty with context %}
+{% block title %}Homework · 60 Seconds of Fame{% endblock %}
+{% block body %}
+<nav class="crumb" aria-label="Breadcrumb"><a href="{{ url_for('tools') }}">{{ icon('left') }}Teacher tools</a></nav>
+<section class="page-head"><div><p class="eyebrow">Grade {{ grade }}</p><h1>Homework</h1>
+  <p class="muted lede">A task counts as done when the pupil finishes a timed test in that subject, after you set it, scoring at least the minimum.</p></div></section>
+<form method="post" class="form narrow" aria-label="Set homework">
+  <div class="field"><label for="ht">Title</label><input id="ht" name="title" maxlength="60" placeholder="e.g. Science: plants" required></div>
+  <div class="field"><label for="hs">Subject</label><select id="hs" name="subject">{% for k in SUBJECTS %}<option value="{{ k }}">{{ LABELS[k] }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="hm">Minimum score</label><input id="hm" name="min_score" type="number" min="0" max="60" value="5"><span class="hint">Correct answers needed in one test. 0 means any test counts.</span></div>
+  <div class="field"><label for="hd">Due date</label><input id="hd" name="due" type="date" min="{{ today }}" required></div>
+  {% if classes %}<div class="field"><label for="hc">For</label><select id="hc" name="class_id"><option value="">Whole grade</option>{% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="field"><label for="hn">Note <span class="muted">(optional)</span></label><input id="hn" name="note" maxlength="200"></div>
+  <button class="btn" type="submit">{{ icon('plus') }}Set homework</button>
+</form>
+<div class="sec-head"><h2>Set so far</h2></div>
+{% if rows %}<ul class="qlist">{% for r in rows %}<li>
+  <span class="qmain"><b>{{ r.a.title }}</b><small>{{ LABELS[r.a.subject] }} · min {{ r.a.min_score }} · due {{ r.a.due.strftime('%d %b') }}{% if r.a.due < today %} (closed){% endif %} · {{ r.done }} of {{ r.total }} done</small></span>
+  <span class="qact"><a class="btn btn-quiet btn-sm" href="{{ url_for('homework_detail', aid=r.a.id) }}">Who has done it</a>
+  <form method="post" action="{{ url_for('homework_delete', aid=r.a.id) }}"><button class="btn btn-quiet btn-sm" type="submit">Remove</button></form></span></li>{% endfor %}</ul>
+{% else %}{{ empty('No homework yet', 'Set the first task above.') }}{% endif %}
+{% endblock %}
