@@ -1,28 +1,39 @@
-import os, json, random, csv, io, time, string, secrets, hmac
+import click
+import re
+import os, json, random, csv, io, time, string, secrets, hmac, hashlib, urllib.request
 from xml.sax.saxutils import escape as xml_escape
 from datetime import datetime, timedelta, date
 from functools import wraps
-from flask import (Flask, send_from_directory, render_template, request, redirect, url_for, session,
+from flask import (Flask, send_from_directory, g, has_request_context, render_template, request, redirect, url_for, session,
                    jsonify, flash, Response, abort)
 from flask_sqlalchemy import SQLAlchemy
 from collections import defaultdict
 from sqlalchemy import func, inspect, insert, text, case, or_
+from sqlalchemy import event, create_engine
+from sqlalchemy.orm import joinedload, selectinload, Session as _OrmSession
 from werkzeug.security import generate_password_hash, check_password_hash
 from question_bank import get_questions, GRADES   # per-grade English, Math and Science: get_grade<N>_<subject>
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 
-def _db_uri():
-    """DATABASE_URL (Neon/Postgres) when set, otherwise the local SQLite file."""
-    url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
-    if not url: return "sqlite:///" + os.path.join(BASE, "sixty.db")
+def _normalise(url):
     if url.startswith("postgres://"): url = "postgresql://" + url[len("postgres://"):]
     if url.startswith("postgresql://"): url = "postgresql+psycopg://" + url[len("postgresql://"):]
     return url
 
 
+def _db_uri():
+    """DATABASE_URL (Neon/Postgres) when set, otherwise the local SQLite file."""
+    url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+    return _normalise(url) if url else "sqlite:///" + os.path.join(BASE, "sixty.db")
+
+
 DB_URI = _db_uri()
+# Optional row-level security (see sql/rls.sql): the app then connects as a restricted role that cannot change tables, so table
+# changes (create/alter at start-up) use ADMIN_DATABASE_URL, the owner connection, which is never used for normal requests.
+ADMIN_URI = _normalise(os.environ["ADMIN_DATABASE_URL"]) if os.environ.get("ADMIN_DATABASE_URL") else None
+RLS_ON = os.environ.get("ENABLE_RLS") == "1" and DB_URI.startswith("postgresql")
 app = Flask(__name__)
 # The secret key signs every login cookie. On Vercel it MUST come from the SECRET_KEY environment variable:
 # refusing to start is safer than running with a key that anyone who reads the code could use to forge a login.
@@ -33,6 +44,7 @@ if os.environ.get("VERCEL") and (len(_SECRET) < 24 or _SECRET in ("change-me-in-
 _SECRET = _SECRET or "dev-only-secret-change-me"   # local development only
 app.config.update(
     CSRF_ENABLED=True,
+    MAX_CONTENT_LENGTH=1024 * 1024,   # nothing here legitimately sends more than a few KB; bigger requests are refused with 413
     SECRET_KEY=_SECRET,
     SQLALCHEMY_DATABASE_URI=DB_URI,
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
@@ -84,7 +96,8 @@ class User(db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     last_login = db.Column(db.DateTime)
-    class_id = db.Column(db.Integer, db.ForeignKey("classroom.id"), index=True)   # optional class group (pupils)
+    class_id = db.Column(db.Integer, index=True)   # optional class group (pupils). No foreign key on purpose: user<->classroom would be a circular
+    #   dependency that breaks create_all() on a brand-new Postgres database; the app nulls it when a class is deleted.
     must_change_password = db.Column(db.Boolean, default=False)   # set when a teacher issues a temporary password
     archived = db.Column(db.Boolean, default=False)               # left the school (Grade 5 year-end): hidden, cannot sign in
     attempts = db.relationship("Attempt", backref="user", lazy=True)
@@ -150,12 +163,37 @@ class PracticeAnswer(db.Model):
     question = db.relationship("Question")
 
 
+# record of what teachers did (delete a pupil, reset a password, hide a question ...). Rows are only ever added.
+class AuditLog(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    grade = db.Column(db.Integer, index=True)
+    actor_id = db.Column(db.Integer)            # plain integer: the record must outlive the account
+    actor_name = db.Column(db.String(80))
+    action = db.Column(db.String(40))
+    detail = db.Column(db.String(300))
+
+
+def audit(action, detail=""):
+    """Add one line to the audit log in the CURRENT transaction (so it is saved or undone together with the change itself).
+    Never put passwords in `detail`."""
+    me = current_user()
+    db.session.add(AuditLog(grade=me.grade if me else None, actor_id=me.id if me else None,
+                            actor_name=me.username if me else "system", action=action, detail=(detail or "")[:300]))
+
+
 # sign-in lockout records (see login_locked_minutes)
 class LoginFailure(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), index=True)   # what was typed, lower-case (also for names that don't exist)
     ip = db.Column(db.String(64), index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+
+class AppMeta(db.Model):
+    """Tiny key/value table. 'init_signature' lets a cold start skip the table checks and seeding when nothing has changed."""
+    key = db.Column(db.String(40), primary_key=True)
+    value = db.Column(db.String(80))
 
 
 class Assignment(db.Model):
@@ -191,18 +229,19 @@ def live():
     return or_(Question.active.is_(None), Question.active == True)  # noqa: E712
 
 
-def migrate_columns():
+def migrate_columns(engine=None):
     """Older databases miss columns added later: add them in place (keeps every saved attempt and answer)."""
-    insp = inspect(db.engine)
+    engine = engine or db.engine
+    insp = inspect(engine)
     todo = [("question", "grade", "INTEGER"), ("question", "active", "BOOLEAN DEFAULT TRUE"),
             ("user", "class_id", "INTEGER"), ("user", "must_change_password", "BOOLEAN DEFAULT FALSE"),
             ("user", "archived", "BOOLEAN DEFAULT FALSE")]
-    for table, col, ddl in todo:
-        if insp.has_table(table) and col not in [c["name"] for c in insp.get_columns(table)]:
-            db.session.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {col} {ddl}'))
-    if insp.has_table("question"):
-        db.session.execute(text("CREATE INDEX IF NOT EXISTS ix_question_grade ON question (grade)"))
-    db.session.commit()
+    with engine.begin() as conn:
+        for table, col, ddl in todo:
+            if insp.has_table(table) and col not in [c["name"] for c in insp.get_columns(table)]:
+                conn.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {col} {ddl}'))
+        if insp.has_table("question"):
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_question_grade ON question (grade)"))
 
 
 def seed():
@@ -234,21 +273,76 @@ def seed_mult():
         db.session.commit()
 
 
+def _initial_teacher_password():
+    """The one-time starting password for teacher accounts comes from the TEACHER_INITIAL_PASSWORD environment variable
+    (set it in Vercel). If it is not set, new teacher accounts get a random password nobody knows, and a teacher is let in
+    with `flask --app app set-teacher-password <username>` (see README)."""
+    return os.environ.get("TEACHER_INITIAL_PASSWORD") or secrets.token_urlsafe(24)
+
+
 def seed_supers():
     for name, uname, g in SUPERUSERS:
         if not User.query.filter_by(username=uname).first():
             db.session.add(User(username=uname, full_name=name, email=f"{uname}@school.local", grade=g, is_super=True,
-                                password_hash=generate_password_hash(f"grade{g}")))
+                                password_hash=generate_password_hash(_initial_teacher_password())))
     db.session.commit()
 
 
+def revoke_default_teacher_passwords():
+    """Older versions created every teacher with the public password grade<N>. Any teacher still on it gets a new
+    starting password (from TEACHER_INITIAL_PASSWORD, or a random one), so the old default stops working everywhere."""
+    for t in User.query.filter_by(is_super=True).all():
+        if check_password_hash(t.password_hash, f"grade{t.grade}"):
+            t.password_hash = generate_password_hash(_initial_teacher_password())
+    db.session.commit()
+
+
+def _init_signature():
+    """Changes whenever the models, the question bank or the seed settings change (so it needs no manual version number)."""
+    cols = ";".join(f"{t.name}:{','.join(c.name for c in t.columns)}" for t in sorted(db.metadata.sorted_tables, key=lambda t: t.name))
+    with open(os.path.join(BASE, "question_bank.py"), "rb") as f: bank = hashlib.md5(f.read()).hexdigest()
+    return hashlib.md5(f"{cols}|{bank}|{SUPERUSERS}|{GRADE_TABLES}|{MAX_SECOND_NUMBER}|revoke-defaults-v1".encode()).hexdigest()
+
+
+def init_database():
+    """Create tables, add missing columns, load questions, create teachers. On a normal cold start (nothing changed since the
+    last start) this is ONE query instead of dozens, which matters on serverless where every cold start pays for it."""
+    sig = _init_signature()
+    try:
+        row = db.session.get(AppMeta, "init_signature")
+        if row and row.value == sig: return
+    except Exception:
+        db.session.rollback()   # first run or an older database without the meta table: do the full set-up below
+    eng = create_engine(ADMIN_URI) if ADMIN_URI else db.engine   # table changes need the owner connection when RLS is on
+    try:
+        insp = inspect(eng)
+        if insp.has_table("user") and "grade" not in [c["name"] for c in insp.get_columns("user")]:
+            db.metadata.drop_all(eng)   # old schema (no grades): reset as agreed
+        db.metadata.create_all(eng)
+        migrate_columns(eng)
+    finally:
+        if eng is not db.engine: eng.dispose()
+    seed(); seed_mult(); seed_supers(); revoke_default_teacher_passwords()
+    row = db.session.get(AppMeta, "init_signature")
+    if row: row.value = sig
+    else: db.session.add(AppMeta(key="init_signature", value=sig))
+    db.session.commit()
+
+
+if RLS_ON:
+    @event.listens_for(_OrmSession, "after_begin")
+    def _tell_postgres_who_is_asking(sess, transaction, connection):
+        """Row-level security needs to know the current user. Set per transaction (so it resets by itself and is pooler-safe)."""
+        mode, uid = "system", ""   # outside a request (start-up, scripts) the app acts as itself
+        if has_request_context():
+            mode = "auth" if request.endpoint in ("login", "register") else "user"
+            raw = session.get("uid")
+            uid = str(raw) if isinstance(raw, int) else ""
+        connection.exec_driver_sql("SELECT set_config('app.uid', %s, true), set_config('app.mode', %s, true)", (uid, mode))
+
+
 with app.app_context():
-    insp = inspect(db.engine)
-    if insp.has_table("user") and "grade" not in [c["name"] for c in insp.get_columns("user")]:
-        db.drop_all()   # old schema (no grades): reset as agreed
-    db.create_all()
-    migrate_columns()
-    seed(); seed_mult(); seed_supers()
+    init_database()
 
 
 def current_user():
@@ -256,11 +350,86 @@ def current_user():
     return db.session.get(User, uid) if uid else None
 
 
+# ---------------------------------------------------------------- password policy (no length rule, just no weak or leaked passwords)
+COMMON_PASSWORDS = set("""
+123456 1234567 12345678 123456789 1234567890 12345 1234 111111 000000 121212 123123 112233 654321 666666 777777 888888 999999 987654321
+123321 1q2w3e 1q2w3e4r 1qaz2wsx 123qwe 12345a 123abc abc123 abc1234 abcd1234 abcdef abcdefg qwerty qwerty1 qwerty123 qwertyuiop qwe123
+asdfgh asdfghjk asdf1234 zxcvbn zxcvbnm password password1 password12 password123 passw0rd p@ssw0rd p@ssword pass1234 pass123 pass word
+iloveyou iloveyou1 iloveu ilovemom ilovedad ilove you love lovely lover1 princess prince angel angel1 sunshine butterfly flower
+superman batman spiderman pokemon naruto minecraft roblox fortnite football soccer barcelona chelsea arsenal liverpool manutd madrid
+monkey dragon master hello hello123 welcome welcome1 admin admin123 administrator letmein login secret secret1 secret123 trustno1
+shadow michael jordan tigger buster daniel jessica ashley nicole hunter freedom whatever computer internet starwars cookie cookie1
+school school1 school123 student student1 pupil teacher teacher1 class class1 classroom learning learn study books bookworm
+nigeria nigeria1 lagos abuja naija naija1 allah allah123 bismillah jesus jesus1 godisgood godislove blessed blessing
+grade1 grade2 grade3 grade4 grade5 grade6 grade 60seconds sixtyseconds 60secondsoffame fame mathematics english science
+temp1234 changeme change123 default test test123 testing guest user user123 qazwsx qazwsxedc zaq12wsx
+aaaaaa aaaaaaaa aaa111 a1b2c3 a1b2c3d4 1a2b3c 1a2b3c4d 11111111 00000000 12341234 11223344 12121212 123456a 1234qwer
+""".split())
+
+
+def _pwned_count(pw):
+    """How many times this password appears in known data breaches (Have I Been Pwned k-anonymity range API: only the first 5
+    characters of the hash leave the server). Returns 0 if the service can't be reached, so sign-up never breaks because of it."""
+    if os.environ.get("DISABLE_PWNED_CHECK") == "1": return 0
+    sha = hashlib.sha1(pw.encode("utf-8")).hexdigest().upper()
+    try:
+        req = urllib.request.Request(f"https://api.pwnedpasswords.com/range/{sha[:5]}", headers={"Add-Padding": "true", "User-Agent": "60-seconds-of-fame"})
+        with urllib.request.urlopen(req, timeout=2) as r: body = r.read().decode("utf-8", "ignore")
+    except Exception:
+        return 0
+    for line in body.splitlines():
+        h, _, c = line.partition(":")
+        if h.strip() == sha[5:]: return int(c.strip() or 0)
+    return 0
+
+
+def password_problem(pw, *names):
+    """Message to show when a new password is too weak (common, based on the username/email, repeated characters, or found in
+    a data breach). None means it is fine."""
+    low = pw.lower()
+    base = low.rstrip("0123456789!@#$.?")   # "password99!" is as weak as "password"
+    if low in COMMON_PASSWORDS or base in COMMON_PASSWORDS or len(set(low)) <= 2 or low in {f"grade{n}" for n in range(1, 6)}:
+        return "That password is too easy to guess. Try something longer and more personal, like three words you will remember."
+    for n in names:
+        n = (n or "").lower().split("@")[0]
+        if len(n) >= 3 and (low == n or base == n or n in low and len(low) - len(n) <= 3):
+            return "Your password can't be your username or email. Choose something different."
+    if _pwned_count(pw):
+        return "That password has appeared in online data leaks, so it isn't safe. Please choose a different one."
+    return None
+
+
 # ---------------------------------------------------------------- CSRF protection
 def csrf_token():
     """One random token per browser session, put in every form and sent as a header by the page scripts."""
     if "csrf" not in session: session["csrf"] = secrets.token_urlsafe(32)
     return session["csrf"]
+
+
+@app.before_request
+def make_csp_nonce():
+    g.csp_nonce = secrets.token_urlsafe(16)
+
+
+@app.after_request
+def security_headers(resp):
+    """Browser-side protections: no framing (clickjacking), no MIME sniffing, HTTPS only on Vercel, and a Content-Security-Policy
+    that only runs scripts from this site (plus our own inline snippets, which carry a one-time nonce). That limits the damage
+    of any future cross-site-scripting bug."""
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+    resp.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    if os.environ.get("VERCEL"): resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if resp.mimetype == "text/html":
+        nonce = g.get("csp_nonce", "")
+        resp.headers["Content-Security-Policy"] = (
+            f"default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+            "font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; "
+            "form-action 'self'; frame-ancestors 'none'")
+        resp.headers.setdefault("Cache-Control", "private, no-cache")   # logged-in pages are never kept by shared caches
+    return resp
 
 
 @app.before_request
@@ -404,23 +573,38 @@ def rank_rows(rows):
 
 
 # ---------------------------------------------------------------- learning helpers (weak topics, streaks, encouragement)
-def topic_stats(uid):
-    """Accuracy per topic (subject + category) from timed tests AND practice answers. Multiplication is shown by table elsewhere."""
+def topic_stats_many(uids):
+    """{uid: [topic rows]} with accuracy per topic (subject + category) from timed tests AND practice answers, in 2 queries
+    for any number of pupils. Multiplication is shown by table elsewhere."""
     t = defaultdict(lambda: [0, 0])
-    for model, join_on in ((AttemptAnswer, None), (PracticeAnswer, None)):
-        qy = db.session.query(Question.subject, Question.category, model.is_correct).select_from(model)
-        if model is AttemptAnswer:
-            qy = qy.join(Attempt, AttemptAnswer.attempt_id == Attempt.id).filter(Attempt.user_id == uid)
-        else:
-            qy = qy.filter(PracticeAnswer.user_id == uid)
-        for subj, cat, ok in qy.join(Question, model.question_id == Question.id).filter(Question.subject != "mult").all():
-            t[(subj, cat)][0] += 1; t[(subj, cat)][1] += int(bool(ok))
-    return [dict(subject=k[0], category=k[1], n=v[0], acc=round(100 * v[1] / v[0])) for k, v in t.items()]
+    ok_ = lambda col: func.sum(case((col, 1), else_=0))
+    if not uids: return {}
+    for uid, subj, cat, n, ok in (db.session.query(Attempt.user_id, Question.subject, Question.category, func.count(), ok_(AttemptAnswer.is_correct))
+                                  .select_from(AttemptAnswer).join(Attempt, AttemptAnswer.attempt_id == Attempt.id)
+                                  .join(Question, AttemptAnswer.question_id == Question.id)
+                                  .filter(Attempt.user_id.in_(uids), Question.subject != "mult")
+                                  .group_by(Attempt.user_id, Question.subject, Question.category)).all() + \
+                                 (db.session.query(PracticeAnswer.user_id, Question.subject, Question.category, func.count(), ok_(PracticeAnswer.is_correct))
+                                  .select_from(PracticeAnswer).join(Question, PracticeAnswer.question_id == Question.id)
+                                  .filter(PracticeAnswer.user_id.in_(uids), Question.subject != "mult")
+                                  .group_by(PracticeAnswer.user_id, Question.subject, Question.category)).all():
+        t[(uid, subj, cat)][0] += n; t[(uid, subj, cat)][1] += int(ok or 0)
+    out = defaultdict(list)
+    for (uid, subj, cat), (n, ok) in t.items(): out[uid].append(dict(subject=subj, category=cat, n=n, acc=round(100 * ok / n)))
+    return out
+
+
+def topic_stats(uid):
+    return topic_stats_many([uid]).get(uid, [])
+
+
+def _weakest(rows, subject=None, limit=5):
+    rows = [r for r in rows if r["n"] >= WEAK_MIN and r["acc"] < WEAK_BELOW and (not subject or r["subject"] == subject)]
+    return sorted(rows, key=lambda r: (r["acc"], -r["n"], r["subject"], r["category"]))[:limit]
 
 
 def weak_topics(uid, subject=None, limit=5):
-    rows = [r for r in topic_stats(uid) if r["n"] >= WEAK_MIN and r["acc"] < WEAK_BELOW and (not subject or r["subject"] == subject)]
-    return sorted(rows, key=lambda r: (r["acc"], -r["n"]))[:limit]
+    return _weakest(topic_stats(uid), subject, limit)
 
 
 def streak_info(uid):
@@ -561,7 +745,7 @@ app.jinja_env.globals.update(spark_points=spark_points, heat_band=heat_band)
 
 @app.context_processor
 def inject():
-    return dict(csrf_token=csrf_token, user=current_user(), SUBJECTS=SUBJECTS, ICONS=ICONS, LABELS=LABELS)
+    return dict(csrf_token=csrf_token, csp_nonce=lambda: g.get("csp_nonce", ""), user=current_user(), SUBJECTS=SUBJECTS, ICONS=ICONS, LABELS=LABELS)
 
 
 PLAY_ENDPOINTS = {"quiz", "practice", "api_questions", "api_submit", "api_practice_check", "api_qotd"}
@@ -617,6 +801,8 @@ def register():
             flash("Please choose your grade.")
         elif len(p) < 6:
             flash("Password must be at least 6 characters.")
+        elif password_problem(p, u, e):
+            flash(password_problem(p, u, e))
         elif User.query.filter((func.lower(User.username) == u.lower()) | (User.email == e)).first():
             flash("Username or email already taken.")
         else:
@@ -640,6 +826,8 @@ def login():
         usr = User.query.filter((func.lower(User.username) == ident) | (User.email == ident)).first()
         if usr and check_password_hash(usr.password_hash, request.form.get("password", "")):
             LoginFailure.query.filter_by(username=key, ip=ip).delete()
+            if app.config.get("FORCE_TEACHER_PASSWORD_CHANGE", True) and usr.is_super and os.environ.get("TEACHER_INITIAL_PASSWORD") and request.form.get("password", "") == os.environ["TEACHER_INITIAL_PASSWORD"]:   # the shared starting password: make them choose their own now
+                usr.must_change_password = True
             usr.last_login = datetime.utcnow(); db.session.commit()
             session.clear(); session["uid"] = usr.id
             nxt = request.args.get("next", "")
@@ -798,7 +986,7 @@ def leaderboard():
 @login_required
 def export():
     rows = (AttemptAnswer.query.join(Attempt).filter(Attempt.user_id == session["uid"])
-            .order_by(Attempt.created_at).all())
+            .options(joinedload(AttemptAnswer.attempt), joinedload(AttemptAnswer.question)).order_by(Attempt.created_at).all())
     buf = io.StringIO(); w = csv.writer(buf)
     w.writerow(["attempt_id", "date_utc", "subject", "question", "your_answer", "correct_answer", "correct", "time_ms"])
     for r in rows:
@@ -813,29 +1001,46 @@ def class_students(me):
     return User.query.filter_by(grade=me.grade, is_super=False).filter(active_pupil()).order_by(User.username).all()
 
 
-def student_stats(u, since=None):
-    atts = sorted(u.attempts, key=lambda a: a.created_at)
-    if since: atts = [a for a in atts if a.created_at >= since]
-    out = dict(user=u, attempts=len(atts), last=atts[-1].created_at if atts else None, subjects={})
-    for s in SUBJECTS:
-        a = [x for x in atts if x.subject == s]
-        tot, ok = sum(x.attempted for x in a), sum(x.score for x in a)
-        ms = [r.time_ms for x in a for r in x.answers if r.time_ms]
-        out["subjects"][s] = dict(count=len(a), total=sum(x.score for x in a), best=max((x.score for x in a), default=0),
-            avg=round(sum(x.score for x in a) / len(a), 1) if a else 0,
-            acc=round(100 * ok / tot) if tot else 0, answered=tot,
-            avg_sec=round(sum(ms) / len(ms) / 1000, 1) if ms else 0,
-            minutes=round(sum(x.duration_s or 0 for x in a) / 60, 1), trend=[x.score for x in a[-5:]])
-    t = defaultdict(lambda: [0, 0])
-    for x in atts:
-        if x.subject == "mult":
-            for r in x.answers:
-                t[int(r.question.category)][0] += 1; t[int(r.question.category)][1] += int(r.is_correct)
-    out["tables"] = {k: dict(n=v[0], acc=round(100 * v[1] / v[0])) for k, v in sorted(t.items())}
-    weak = sorted((v["acc"], k) for k, v in out["tables"].items() if v["n"] >= 3 and v["acc"] < 80)[:3]
-    out["weak"] = [k for _, k in weak]
-    out["weak_topics"] = weak_topics(u.id, limit=4)
+def student_stats_many(users, since=None):
+    """Report numbers for many pupils with a fixed handful of queries (the old per-pupil version ran about 20 queries each,
+    so a class of 40 took 780 queries and timed out on Vercel + Neon). Same output shape as student_stats()."""
+    if not users: return []
+    uids = [u.id for u in users]
+    cond = [Attempt.user_id.in_(uids)] + ([Attempt.created_at >= since] if since else [])
+    by_user = defaultdict(list)
+    for a in Attempt.query.filter(*cond).order_by(Attempt.created_at, Attempt.id): by_user[a.user_id].append(a)
+    ms = {r[0]: (r[1] or 0, r[2]) for r in (db.session.query(AttemptAnswer.attempt_id, func.sum(AttemptAnswer.time_ms), func.count())
+                                           .join(Attempt, AttemptAnswer.attempt_id == Attempt.id)
+                                           .filter(*cond, AttemptAnswer.time_ms > 0).group_by(AttemptAnswer.attempt_id))}
+    tables = defaultdict(dict)
+    for uid, cat, n, ok in (db.session.query(Attempt.user_id, Question.category, func.count(), func.sum(case((AttemptAnswer.is_correct, 1), else_=0)))
+                            .select_from(AttemptAnswer).join(Attempt, AttemptAnswer.attempt_id == Attempt.id)
+                            .join(Question, AttemptAnswer.question_id == Question.id)
+                            .filter(*cond, Attempt.subject == "mult").group_by(Attempt.user_id, Question.category)):
+        tables[uid][int(cat)] = dict(n=n, acc=round(100 * (ok or 0) / n))
+    topics = topic_stats_many(uids)
+    out = []
+    for u in users:
+        atts = by_user.get(u.id, [])
+        st = dict(user=u, attempts=len(atts), last=atts[-1].created_at if atts else None, subjects={})
+        for s_ in SUBJECTS:
+            a = [x for x in atts if x.subject == s_]
+            tot, ok = sum(x.attempted for x in a), sum(x.score for x in a)
+            msum = sum(ms[x.id][0] for x in a if x.id in ms); mcnt = sum(ms[x.id][1] for x in a if x.id in ms)
+            st["subjects"][s_] = dict(count=len(a), total=ok, best=max((x.score for x in a), default=0),
+                avg=round(ok / len(a), 1) if a else 0, acc=round(100 * ok / tot) if tot else 0, answered=tot,
+                avg_sec=round(msum / mcnt / 1000, 1) if mcnt else 0,
+                minutes=round(sum(x.duration_s or 0 for x in a) / 60, 1), trend=[x.score for x in a[-5:]])
+        st["tables"] = dict(sorted(tables[u.id].items()))
+        weak = sorted((v["acc"], k) for k, v in st["tables"].items() if v["n"] >= 3 and v["acc"] < 80)[:3]
+        st["weak"] = [k for _, k in weak]
+        st["weak_topics"] = _weakest(topics.get(u.id, []), limit=4)
+        out.append(st)
     return out
+
+
+def student_stats(u, since=None):
+    return student_stats_many([u], since)[0]
 
 
 @app.route("/report")
@@ -848,7 +1053,7 @@ def report():
     if subj not in SUBJECTS: subj = ""
     days = RANGES[rng][1]
     since = datetime.utcnow() - timedelta(days=days) if days else None
-    rows = [student_stats(u, since) for u in class_students(me)]
+    rows = student_stats_many(class_students(me), since)
     summary = {}
     for s in SUBJECTS:
         n = sum(r["subjects"][s]["count"] for r in rows)
@@ -869,7 +1074,8 @@ def report():
 def report_student(uid):
     me, u = current_user(), db.session.get(User, uid)
     if not u or u.is_super or u.grade != me.grade: abort(404)
-    atts = annotate_attempts(sorted(u.attempts, key=lambda a: a.created_at, reverse=True))
+    atts = annotate_attempts(Attempt.query.filter_by(user_id=u.id).options(selectinload(Attempt.answers).joinedload(AttemptAnswer.question))
+                             .order_by(Attempt.created_at.desc()).all())
     series = {s: [a.score for a in reversed(atts) if a.subject == s] for s in SUBJECTS}
     miss = {}
     for a in atts:
@@ -895,7 +1101,7 @@ def report_csv():
     w.writerow(["grade", "student", "email", "joined_utc", "subject", "attempts", "best_score", "avg_score",
                 "accuracy_pct", "questions_answered", "avg_sec_per_question", "minutes_practised",
                 "last_5_scores", "weak_tables(mult)", "last_active_utc"])
-    for st in [student_stats(u) for u in class_students(me)]:
+    for st in student_stats_many(class_students(me)):
         u = st["user"]
         for s, d in st["subjects"].items():
             w.writerow([u.grade, u.username, u.email, u.created_at.strftime("%Y-%m-%d"), SUBJECTS[s], d["count"],
@@ -911,8 +1117,11 @@ def report_csv():
 def report_attempts_csv():
     me = current_user(); buf = io.StringIO(); w = csv.writer(buf)
     w.writerow(["student", "attempt_id", "date_utc", "subject", "score", "answered", "accuracy_pct", "duration_s"])
-    for u in class_students(me):
-        for a in sorted(u.attempts, key=lambda a: a.created_at):
+    pupils = class_students(me)
+    mine = defaultdict(list)
+    for a in Attempt.query.filter(Attempt.user_id.in_([p.id for p in pupils] or [0])).order_by(Attempt.created_at): mine[a.user_id].append(a)
+    for u in pupils:
+        for a in mine[u.id]:
             w.writerow([u.username, a.id, a.created_at.strftime("%Y-%m-%d %H:%M"), SUBJECTS[a.subject],
                         a.score, a.attempted, a.accuracy, a.duration_s])
     return Response(buf.getvalue(), mimetype="text/csv",
@@ -951,7 +1160,7 @@ def build_pdf(me, students):
 @super_required
 def report_pdf():
     me = current_user()
-    buf = build_pdf(me, [student_stats(u) for u in class_students(me)])
+    buf = build_pdf(me, student_stats_many(class_students(me)))
     return Response(buf.getvalue(), mimetype="application/pdf",
                     headers={"Content-Disposition": f"attachment; filename=grade{me.grade}_report.pdf"})
 
@@ -988,10 +1197,10 @@ def profile():
         if not check_password_hash(u.password_hash, cur): flash("Current password is incorrect.")
         elif len(new) < 6: flash("New password must be at least 6 characters.")
         elif new != conf: flash("New passwords do not match.")
+        elif u.must_change_password and check_password_hash(u.password_hash, new):
+            flash("Choose a new password that is different from the temporary one.")
+        elif password_problem(new, u.username, u.email): flash(password_problem(new, u.username, u.email))
         else:
-            if u.must_change_password and check_password_hash(u.password_hash, new):
-                flash("Choose a new password that is different from the temporary one.")
-                return redirect(url_for("profile"))
             u.password_hash = generate_password_hash(new); u.must_change_password = False; db.session.commit()
             flash("Password updated.", "success")
             return redirect(url_for("profile"))
@@ -1006,8 +1215,9 @@ def api_report_students():
     me = current_user()
     q = (request.args.get("q") or "").strip().lower()
     hits = [u for u in class_students(me) if q and (q in u.username.lower() or q in (u.email or "").lower())]
-    return jsonify(total=len(hits), results=[dict(id=u.id, username=u.username, email=u.email, attempts=len(u.attempts))
-                                             for u in hits[:8]])
+    top = hits[:8]
+    counts = dict(db.session.query(Attempt.user_id, func.count()).filter(Attempt.user_id.in_([u.id for u in top] or [0])).group_by(Attempt.user_id))
+    return jsonify(total=len(hits), results=[dict(id=u.id, username=u.username, email=u.email, attempts=counts.get(u.id, 0)) for u in top])
 
 
 @app.route("/api/report/student/<int:uid>")
@@ -1046,6 +1256,8 @@ def clear_my_data():
         flash("Nothing was deleted. Please confirm first.")
         return redirect(url_for("profile"))
     n = _clear_attempts(u.id)
+    audit("pupil_results_cleared", f"{u.username}: {n} tests")
+    db.session.commit()
     flash(f"Deleted {n} test{'' if n == 1 else 's'}. You can start fresh.", "success")
     return redirect(url_for("profile"))
 
@@ -1072,6 +1284,7 @@ def delete_student(uid):
         return redirect(url_for("report_student", uid=u.id))
     name = u.username
     _clear_attempts(u.id)
+    audit("pupil_removed", f"{name} (Grade {u.grade})")
     db.session.delete(u); db.session.commit()
     flash(f"Account {name} was removed.", "success")
     return redirect(url_for("report") + "#students")
@@ -1161,6 +1374,7 @@ def _class_for(me, cid):
 def class_delete(cid):
     c = _class_for(current_user(), cid)
     User.query.filter_by(class_id=c.id).update({"class_id": None})
+    audit("class_deleted", c.name)
     db.session.delete(c); db.session.commit()
     flash(f"Class “{c.name}” deleted. Its pupils stay in the grade.", "success")
     return redirect(url_for("classes"))
@@ -1242,6 +1456,7 @@ def admin_question_new():
         if not err:
             db.session.add(Question(subject=d["subject"], grade=me.grade, category=d["category"], text=d["text"], answer=d["answer"],
                                     options=json.dumps([d["answer"]] + d["wrong"], ensure_ascii=False), active=True))
+            audit("question_added", d["text"][:100])
             db.session.commit()
             flash("Question added. Pupils in your grade can get it right away.", "success")
             return redirect(url_for("admin_questions", subject=d["subject"]))
@@ -1266,6 +1481,7 @@ def admin_question_edit(qid):
         if not err:
             q.subject, q.category, q.text, q.answer = d["subject"], d["category"], d["text"], d["answer"]
             q.options = json.dumps([d["answer"]] + d["wrong"], ensure_ascii=False)
+            audit("question_edited", f"#{q.id} {q.text[:80]}")
             db.session.commit(); flash("Question updated.", "success")
             return redirect(url_for("admin_questions", subject=q.subject))
         flash(err)
@@ -1279,6 +1495,7 @@ def admin_question_toggle(qid):
     q = db.session.get(Question, qid)
     if not q or q.grade != me.grade: abort(404)
     q.active = not (q.active is None or q.active)
+    audit("question_hidden" if not q.active else "question_shown", f"#{q.id} {q.text[:80]}")
     db.session.commit()
     flash("Question hidden from pupils." if not q.active else "Question is visible again.", "success")
     return redirect(request.referrer or url_for("admin_questions"))
@@ -1323,6 +1540,75 @@ def tools():
                            open_homework=Assignment.query.filter(Assignment.grade == me.grade, Assignment.due >= date.today()).count())
 
 
+# ---------------------------------------------------------------- audit log (a teacher sees what was done in their own grade)
+@app.route("/admin/audit")
+@super_required
+def audit_log():
+    me = current_user()
+    rows = AuditLog.query.filter_by(grade=me.grade).order_by(AuditLog.id.desc()).limit(200).all()
+    return render_template("audit.html", grade=me.grade, rows=rows)
+
+
+# ---------------------------------------------------------------- one-time database security set-up from the browser
+@app.route("/setup/rls")
+def setup_rls():
+    """Applies sql/rls.sql and sql/rls_role.sql so nobody has to run SQL by hand. Open /setup/rls?token=<SETUP_TOKEN> once.
+    Needs the env vars SETUP_TOKEN (24+ characters) and SIXTY_APP_PASSWORD (16+ letters, digits, - or _). When it has run, the same
+    SQL cannot be run again with that token (the link answers 404): it is recorded in app_meta, and only a CHANGE to the SQL files
+    re-opens it. Every other case, including a wrong token, answers a plain 404 so the page does not reveal that it exists."""
+    token = os.environ.get("SETUP_TOKEN", "")
+    given = request.args.get("token", "")
+    if len(token) < 24 or not hmac.compare_digest(token.encode(), given.encode()): abort(404)
+    parts = [open(os.path.join(BASE, "sql", f), encoding="utf-8").read() for f in ("rls.sql", "rls_role.sql")]
+    stamp = hashlib.md5("".join(parts).encode()).hexdigest()
+    done = db.session.get(AppMeta, "rls_setup")
+    if done and done.value == stamp: abort(404)
+    def reply(msg, code=200):
+        return Response(msg + "\n", code, {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store"})
+    uri = ADMIN_URI or DB_URI
+    pw = os.environ.get("SIXTY_APP_PASSWORD", "")
+    if not uri.startswith("postgresql"): return reply("Row-level security needs the Postgres (Neon) database. Nothing was changed.", 400)
+    if not re.fullmatch(r"[A-Za-z0-9_-]{16,}", pw): return reply("Set SIXTY_APP_PASSWORD in Vercel first: 16 or more letters, digits, - or _. Nothing was changed.", 400)
+    eng = create_engine(uri)
+    try:
+        raw = eng.raw_connection()
+        try:
+            cur = raw.cursor()
+            cur.execute(parts[0]); cur.execute(parts[1].replace("CHANGE_ME_LONG_RANDOM", pw)); raw.commit()
+        finally: raw.close()
+    except Exception as e:
+        return reply("The set-up failed and was rolled back. Nothing is half-applied.\nReason: " + str(e).splitlines()[0][:300], 500)
+    finally: eng.dispose()
+    if done: done.value = stamp
+    else: db.session.add(AppMeta(key="rls_setup", value=stamp))
+    if not RLS_ON: db.session.add(AuditLog(grade=None, actor_name="setup link", action="rls_set_up", detail="rls.sql and rls_role.sql applied"))
+    db.session.commit()
+    return reply("Done. Row-level security rules and the restricted database role (sixty_app) are in place, and this link is now closed.\n\n"
+                 "Next, in Vercel > Settings > Environment Variables:\n"
+                 "1. ADMIN_DATABASE_URL = the connection string you use now (the owner).\n"
+                 "2. DATABASE_URL = the same string but with user sixty_app and the password you put in SIXTY_APP_PASSWORD "
+                 "(on Neon keep the -pooler host).\n"
+                 "3. ENABLE_RLS = 1\n"
+                 "4. Delete SETUP_TOKEN and SIXTY_APP_PASSWORD.\n"
+                 "Then redeploy.")
+
+
+@app.cli.command("set-teacher-password")
+@click.argument("username")
+def set_teacher_password(username):
+    """Set a teacher's password from the command line, e.g. `flask --app app set-teacher-password miss.mercy`. The teacher must
+    change it again at their next sign-in."""
+    t = User.query.filter_by(username=username, is_super=True).first()
+    if not t: raise click.ClickException(f"No teacher called {username}.")
+    pw = click.prompt("New password", hide_input=True, confirmation_prompt=True)
+    problem = password_problem(pw, t.username, t.email)
+    if problem: raise click.ClickException(problem)
+    t.password_hash = generate_password_hash(pw); t.must_change_password = True
+    db.session.add(AuditLog(grade=t.grade, actor_name="command line", action="teacher_password_set", detail=t.username))
+    db.session.commit()
+    click.echo(f"Password set for {username}. They must choose a new one when they sign in.")
+
+
 # ---------------------------------------------------------------- temporary password (teacher resets a pupil's password)
 @app.route("/report/student/<int:uid>/reset-password", methods=["POST"])
 @super_required
@@ -1334,6 +1620,7 @@ def reset_student_password(uid):
         return redirect(url_for("report_student", uid=u.id))
     if not pw: pw = "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(7))
     u.password_hash = generate_password_hash(pw); u.must_change_password = True
+    audit("password_reset", u.username)
     db.session.commit()
     flash(f"Temporary password for {u.username}: {pw}  (they must choose their own when they sign in)", "success")
     return redirect(url_for("report_student", uid=u.id))
@@ -1383,6 +1670,7 @@ def homework_detail(aid):
 def homework_delete(aid):
     a = db.session.get(Assignment, aid)
     if not a or a.grade != current_user().grade: abort(404)
+    audit("homework_deleted", f"#{a.id}")
     db.session.delete(a); db.session.commit(); flash("Homework removed.", "success")
     return redirect(url_for("homework"))
 
@@ -1422,6 +1710,7 @@ def announcements():
 def announcement_delete(nid):
     n = db.session.get(Announcement, nid)
     if not n or n.grade != current_user().grade: abort(404)
+    audit("message_deleted", n.text[:80])
     db.session.delete(n); db.session.commit()
     return redirect(url_for("announcements"))
 
@@ -1485,11 +1774,16 @@ def year_end():
         for p in pupils:
             if fresh: _clear_attempts(p.id)
             p.class_id = None
-            if top: p.archived = True
-            else: p.grade = me.grade + 1
+            if not RLS_ON:
+                if top: p.archived = True
+                else: p.grade = me.grade + 1
+        if RLS_ON:   # row-level security forbids moving rows out of the teacher's grade with a plain UPDATE: use the controlled SQL function
+            db.session.flush()
+            db.session.execute(text("SELECT app_year_end_move(:top)"), {"top": top})
         Assignment.query.filter_by(grade=me.grade).delete()
         Announcement.query.filter_by(grade=me.grade).delete()
         Classroom.query.filter_by(grade=me.grade).delete()
+        audit("year_end", f"{len(pupils)} pupils " + ("archived" if top else f"moved to Grade {me.grade + 1}") + (", results cleared" if fresh else ""))
         db.session.commit()
         flash(f"{len(pupils)} pupil{'s' if len(pupils) != 1 else ''} " + ("archived." if top else f"moved up to Grade {me.grade + 1}."), "success")
         return redirect(url_for("tools"))
@@ -1527,6 +1821,10 @@ def _error(code, title, text):
 
 @app.errorhandler(400)
 def err400(e): return _error(400, "That page expired", "For your safety the form could not be sent. Go back, refresh the page and try again.")
+
+
+@app.errorhandler(413)
+def err413(e): return _error(413, "That was too big to send", "Please send something smaller and try again.")
 
 
 @app.errorhandler(403)

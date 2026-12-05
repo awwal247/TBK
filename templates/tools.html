@@ -11,6 +11,7 @@
   <li><a href="{{ url_for('admin_questions') }}">{{ icon('edit') }}<b>Questions</b><span>Add, edit or hide questions, no redeploy.</span></a></li>
   <li><a href="{{ url_for('report') }}#students">{{ icon('file') }}<b>Report cards and passwords</b><span>Open a pupil to print a report card or issue a temporary password.</span></a></li>
   <li><a href="{{ url_for('backup_json') }}">{{ icon('download') }}<b>Backup</b><span>Download everything for your grade as JSON.</span></a></li>
+  <li><a href="{{ url_for('audit_log') }}">{{ icon('file') }}<b>Activity log</b><span>See who deleted a pupil, reset a password or hid a question.</span></a></li>
   <li><a href="{{ url_for('year_end') }}">{{ icon('refresh') }}<b>Year-end rollover</b><span>Move pupils up a grade, or archive Grade 5 leavers.</span></a></li>
 </ul>
 {% endblock %}

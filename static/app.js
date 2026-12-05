@@ -93,8 +93,59 @@
     $("#cfText").textContent = f.dataset.text || "";
     $("#cfOk").textContent = f.dataset.label || "Delete";
     dlg.showModal();
-    const done = ok => { $("#cfOk").onclick = $("#cfCancel").onclick = null; dlg.close(); if (ok) { f.elements.confirm.value = "yes"; f.submit(); } };
+    const done = ok => { $("#cfOk").onclick = $("#cfCancel").onclick = null; dlg.close(); if (ok) { f.elements.confirm.value = "yes"; if (window.__startBusy) window.__startBusy(f); f.submit(); } };
     $("#cfOk").onclick = () => done(true);
     $("#cfCancel").onclick = () => done(false);
   });
+})();
+
+
+// ---- Loading feedback: a progress bar on every navigation, a busy button on every form, and a note when the server is slow
+(() => {
+  const bar = document.createElement("div");
+  bar.id = "nprog"; bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", "Loading"); bar.hidden = true;
+  const note = document.createElement("div");
+  note.id = "slowNote"; note.setAttribute("role", "status"); note.hidden = true;
+  note.textContent = "Still working… the server may be waking up. Thanks for waiting, please don't press again.";
+  document.body.append(bar, note);
+  let tick = 0, slow = 0, busyBtn = null, busyHtml = "";
+  const start = () => {
+    clearInterval(tick); clearTimeout(slow);
+    bar.hidden = false; bar.style.setProperty("--p", "0.08");
+    let p = 0.08;
+    tick = setInterval(() => { p += (0.9 - p) * 0.08; bar.style.setProperty("--p", p.toFixed(3)); }, 200);   // creeps towards 90%
+    slow = setTimeout(() => { note.hidden = false; }, 3500);
+  };
+  const stop = () => {
+    clearInterval(tick); clearTimeout(slow); bar.hidden = true; note.hidden = true;
+    if (busyBtn) { busyBtn.classList.remove("is-busy"); busyBtn.removeAttribute("aria-busy"); busyBtn.disabled = false; busyBtn.innerHTML = busyHtml; busyBtn = null; }
+  };
+  window.__startBusy = form => {
+    start();
+    const b = form.querySelector('button[type="submit"], button:not([type])');
+    if (!b || busyBtn) return;
+    busyBtn = b; busyHtml = b.innerHTML;
+    const label = form.dataset.busy || "Please wait…";
+    setTimeout(() => {   // after the browser has collected the form, so the submit is never lost
+      b.classList.add("is-busy"); b.setAttribute("aria-busy", "true"); b.disabled = true;
+      b.innerHTML = '<span class="spinner" aria-hidden="true"></span>' + label;
+    }, 0);
+  };
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target === "_blank" || a.hasAttribute("download") || a.origin !== location.origin) return;
+    if (a.pathname === location.pathname && a.search === location.search) return;   // same page / #anchor
+    if (/\.(pdf|csv|json)$/.test(a.pathname)) return;   // file downloads never leave the page
+    start();
+  });
+  document.addEventListener("submit", e => {
+    const f = e.target;
+    if (e.defaultPrevented || f.method === "dialog" || f.target === "_blank" || f.hasAttribute("data-confirm")) return;
+    if (f.method === "get" && /\.(pdf|csv)$/.test(new URL(f.action, location.href).pathname)) return;
+    window.__startBusy(f);
+  });
+  addEventListener("pageshow", e => { if (e.persisted) stop(); });   // back button restores the page: clear any stuck spinner
+  addEventListener("pagehide", () => { clearInterval(tick); });
+  window.__stopBusy = stop;
 })();

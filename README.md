@@ -56,6 +56,14 @@ python app.py                # open http://localhost:5000
 - `SECRET_KEY` is required on Vercel (24+ characters). The app refuses to start without it. Generate one: `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 - Sign-in lockout: 3 failed tries per IP + username in 15 minutes, or 10 per username from anywhere (table `login_failure`, so it works across serverless instances).
 - CSRF: every POST form carries `csrf_token`; page scripts send it as the `X-CSRF-Token` header (from `<meta name="csrf-token">`). New forms must include `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">`.
+- Security headers with a per-request CSP nonce: inline scripts need `nonce="{{ csp_nonce() }}"`.
+- Passwords: no length rule; common and breached passwords (Have I Been Pwned, only a 5-character hash prefix is sent) are refused. `DISABLE_PWNED_CHECK=1` turns the lookup off. Teachers still on the default `grade<N>` password must change it at first sign-in.
+- Speed: stats are computed in bulk (never query per pupil); cold starts skip setup when the `init_signature` matches. Use Neon's pooled connection string and keep Vercel and Neon in the same region.
+- Optional row-level security (Postgres): run `sql/rls.sql` then `sql/rls_role.sql` as the owner, then set `ENABLE_RLS=1`, `DATABASE_URL` (role `sixty_app`) and `ADMIN_DATABASE_URL` (owner). Test with `ENABLE_RLS=1 ADMIN_DATABASE_URL=... TEST_DATABASE_URL=... pytest`.
+- Teacher accounts: the old `grade<N>` passwords are revoked. Set `TEACHER_INITIAL_PASSWORD` in Vercel (one shared starting password; each teacher must change it at first sign-in), or set one teacher at a time with `flask --app app set-teacher-password miss.mercy`.
+- Requests over 1 MB are refused (413).
+- Activity log (Teacher tools > Activity log): who deleted a pupil, reset a password, hid or edited a question, and so on, for the teacher's own grade.
+- Row-level security without running SQL by hand: set `SETUP_TOKEN` and `SIXTY_APP_PASSWORD` in Vercel, redeploy, open `/setup/rls?token=<SETUP_TOKEN>` once. It applies the SQL and then closes itself. The page lists the remaining env vars (`ADMIN_DATABASE_URL`, `DATABASE_URL` as `sixty_app`, `ENABLE_RLS=1`).
 
 ## Redesign notes
 

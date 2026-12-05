@@ -1,7 +1,7 @@
 {
   "builds": [
     { "src": "app.py", "use": "@vercel/python",
-      "config": { "includeFiles": ["templates/**", "static/**", "data/**", "question_bank.py"] } }
+      "config": { "includeFiles": ["templates/**", "static/**", "data/**", "sql/**", "question_bank.py"] } }
   ],
   "routes": [{ "src": "/(.*)", "dest": "app.py" }]
 }

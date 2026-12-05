@@ -130,7 +130,7 @@ def test_encouragement_is_always_positive_text():
 
 # ---------------------------------------------------------------- teachers: classes, question admin, backup
 def teacher(client):
-    return login(client, "mrs.yusuf.a", "grade3")
+    return login(client, "mrs.yusuf.a", "Start-Here-Teacher-1")
 
 
 def test_pupils_cannot_use_teacher_pages(client):
@@ -244,7 +244,7 @@ def test_homework_completes_only_with_a_new_qualifying_test(client, mod):
     old = [dict(id=q["id"], choice=right(q), ms=1) for q in qs[:6]]
     client.post("/api/submit", json=dict(answers=old))   # before the homework exists: must not count
     client.get("/logout")
-    login(client, "master.nuraen", "grade5")
+    login(client, "master.nuraen", "Start-Here-Teacher-1")
     due = (datetime.utcnow() + timedelta(days=3)).strftime("%Y-%m-%d")
     import time; time.sleep(1.1)
     client.post("/homework", data=dict(title="Science drill", subject="science", min_score="3", due=due))
@@ -262,12 +262,12 @@ def test_homework_completes_only_with_a_new_qualifying_test(client, mod):
         u = mod.User.query.filter_by(username="worker").one()
         assert u.id in mod.done_users(mod.db.session.get(mod.Assignment, aid), [u.id])
     client.get("/logout")
-    login(client, "master.nuraen", "grade5")
+    login(client, "master.nuraen", "Start-Here-Teacher-1")
     assert b"worker" in client.get(f"/homework/{aid}").data
 
 
 def test_announcement_and_weekly_goal(client, mod):
-    login(client, "miss.mercy", "grade4")
+    login(client, "miss.mercy", "Start-Here-Teacher-1")
     client.post("/announcements", data=dict(kind="message", text="Test on Friday"))
     client.post("/announcements", data=dict(kind="goal", target="50"))
     client.get("/logout")
@@ -304,7 +304,7 @@ def test_year_end_moves_pupils_up_and_archives_leavers(client, mod):
     qs = client.get("/api/questions/math").get_json()["questions"]
     client.post("/api/submit", json=dict(answers=[dict(id=qs[0]["id"], choice="x", ms=1)]))
     client.get("/logout")
-    login(client, "miss.islamiyyah", "grade1")
+    login(client, "miss.islamiyyah", "Start-Here-Teacher-1")
     client.post("/admin/year-end", data=dict(confirm="yes", fresh="1"))
     with mod.app.app_context():
         u = mod.User.query.filter_by(username="mover").one()
@@ -312,7 +312,7 @@ def test_year_end_moves_pupils_up_and_archives_leavers(client, mod):
     client.get("/logout")
     register(client, "leaver", 5)
     client.get("/logout")
-    login(client, "master.nuraen", "grade5")
+    login(client, "master.nuraen", "Start-Here-Teacher-1")
     client.post("/admin/year-end", data=dict(confirm="yes"))
     client.get("/logout")
     # leavers can still sign in and see their own data, but cannot play
@@ -324,7 +324,7 @@ def test_year_end_moves_pupils_up_and_archives_leavers(client, mod):
     assert client.get("/api/qotd").status_code == 403
     assert client.post("/api/practice/check", json=dict(id=1, choice="x")).status_code == 403
     client.get("/logout")
-    login(client, "master.nuraen", "grade5")
+    login(client, "master.nuraen", "Start-Here-Teacher-1")
     assert b"leaver" not in client.get("/report").data
 
 
@@ -354,9 +354,9 @@ def test_three_failed_signins_lock_that_ip_and_username(client, mod):
         assert b"Invalid" in r.data
     r = client.post("/login", data=dict(username="lockme", password="wrong"))
     assert r.status_code == 429 and b"Too many failed" in r.data
-    r = client.post("/login", data=dict(username="lockme", password="secret1"))   # right password, still locked
+    r = client.post("/login", data=dict(username="lockme", password="BlueMango47x"))   # right password, still locked
     assert r.status_code == 429
-    r = client.post("/login", data=dict(username="lockme", password="secret1"), headers={"X-Forwarded-For": "9.9.9.9"})
+    r = client.post("/login", data=dict(username="lockme", password="BlueMango47x"), headers={"X-Forwarded-For": "9.9.9.9"})
     assert r.status_code == 302   # another address is not locked by the pair rule
     with mod.app.app_context():
         mod.LoginFailure.query.filter_by(username="lockme").delete(); mod.db.session.commit()
@@ -369,7 +369,7 @@ def test_success_clears_earlier_failures(client, mod):
     assert login(client, "forgiving").status_code == 200
     client.get("/logout")
     for _ in range(2): login(client, "forgiving", "bad")
-    assert client.post("/login", data=dict(username="forgiving", password="secret1")).status_code == 302   # counter restarted
+    assert client.post("/login", data=dict(username="forgiving", password="BlueMango47x")).status_code == 302   # counter restarted
 
 
 def test_lockout_expires_after_fifteen_minutes(client, mod):
@@ -391,10 +391,10 @@ def test_ten_failures_from_many_addresses_lock_the_username(client, mod):
 def test_csrf_blocks_posts_without_a_token(client, mod):
     mod.app.config["CSRF_ENABLED"] = True
     try:
-        assert client.post("/register", data=dict(username="csrfkid", email="c@x.com", password="secret1", grade="3")).status_code == 400
+        assert client.post("/register", data=dict(username="csrfkid", email="c@x.com", password="BlueMango47x", grade="3")).status_code == 400
         page = client.get("/register").data.decode()
         token = page.split('name="csrf_token" value="')[1].split('"')[0]
-        r = client.post("/register", data=dict(username="csrfkid", email="c@x.com", password="secret1", grade="3", csrf_token=token))
+        r = client.post("/register", data=dict(username="csrfkid", email="c@x.com", password="BlueMango47x", grade="3", csrf_token=token))
         assert r.status_code == 302
         assert client.post("/api/submit", json=dict(answers=[])).status_code == 400   # API needs the header
         meta = client.get("/dashboard").data.decode().split('name="csrf-token" content="')[1].split('"')[0]
@@ -416,9 +416,185 @@ def test_refuses_to_start_on_vercel_without_a_strong_secret():
     import subprocess, sys, tempfile
     root = os.path.join(os.path.dirname(__file__), "..")
     env = dict(os.environ, VERCEL="1", DATABASE_URL="sqlite:///" + os.path.join(tempfile.mkdtemp(), "x.db"))
-    env.pop("SECRET_KEY", None)
+    env.pop("SECRET_KEY", None); env.pop("ENABLE_RLS", None); env.pop("ADMIN_DATABASE_URL", None)
     r = subprocess.run([sys.executable, "-c", "import app"], cwd=root, env=env, capture_output=True, text=True)
     assert r.returncode != 0 and "SECRET_KEY" in r.stderr
     env["SECRET_KEY"] = "x" * 40
     ok = subprocess.run([sys.executable, "-c", "import app"], cwd=root, env=env, capture_output=True, text=True)
     assert ok.returncode == 0, ok.stderr[-400:]
+
+
+def test_forms_built_by_javascript_carry_the_csrf_token():
+    js = open(os.path.join(os.path.dirname(__file__), "..", "static", "report.js")).read()
+    assert js.count("<form") == 1 and "csrf_token" in js   # the side-panel "Remove account" form is created in JS
+
+
+# ---------------------------------------------------------------- phase 4: speed and security hardening
+def test_security_headers_and_csp_nonce(client):
+    r = client.get("/login")
+    csp = r.headers["Content-Security-Policy"]
+    assert r.headers["X-Frame-Options"] == "DENY" and r.headers["X-Content-Type-Options"] == "nosniff"
+    assert "frame-ancestors 'none'" in csp and "script-src 'self' 'nonce-" in csp and "'unsafe-inline'" not in csp.split("style-src")[0]
+    nonce = csp.split("'nonce-")[1].split("'")[0]
+    assert f'nonce="{nonce}"' in r.get_data(as_text=True)          # the page's own inline script carries this request's nonce
+    assert client.get("/login").headers["Content-Security-Policy"] != csp   # fresh nonce on every request
+
+
+def test_every_inline_script_has_a_nonce():
+    import glob, re
+    for f in glob.glob(os.path.join(os.path.dirname(__file__), "..", "templates", "*.html")):
+        for tag in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>", open(f).read()):
+            assert "nonce=" in tag, (f, tag)
+        assert not re.search(r"\son(click|load|submit|change|error)=", open(f).read()), f   # inline handlers would be blocked by the CSP
+
+
+def test_common_and_username_passwords_are_rejected(client):
+    for bad in ("password1", "123456", "Qwerty123", "iloveyou", "grade3"):
+        r = client.post("/register", data=dict(username="weakpw", email="w@x.com", password=bad, confirm_password=bad, grade="3"))
+        assert r.status_code == 200 and b"easy to guess" in r.data, bad
+    r = client.post("/register", data=dict(username="sadiq2015", email="s@x.com", password="sadiq2015", grade="3"))
+    assert b"can&#39;t be your username" in r.data or b"can't be your username" in r.data
+    ok = client.post("/register", data=dict(username="goodpw", email="g@x.com", password="BlueMango47x", grade="3"))
+    assert ok.status_code == 302
+
+
+def test_leaked_password_is_rejected_and_service_outage_never_blocks(client, monkeypatch, mod):
+    monkeypatch.setattr(mod, "_pwned_count", lambda pw: 120)
+    r = client.post("/register", data=dict(username="leaky", email="l@x.com", password="Sunflower2019!", grade="3"))
+    assert b"data leaks" in r.data
+    monkeypatch.undo()
+    import urllib.request
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(OSError("offline")))
+    assert mod.__dict__["_pwned_count"].__name__ == "_pwned_count"
+    from app import _pwned_count
+    assert _pwned_count("whatever-123") == 0     # unreachable service: fail open
+
+
+def test_pwned_range_answer_is_parsed(monkeypatch, mod):
+    import hashlib, io, urllib.request
+    monkeypatch.undo()   # use the real _pwned_count (the autouse fixture stubs it), with a fake network
+    sha = hashlib.sha1(b"Sunflower2019!").hexdigest().upper()
+    body = f"0000000000000000000000000000000000A:0\n{sha[5:]}:77\n".encode()
+    class R(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+    seen = {}
+    def fake(req, timeout=0): seen["url"] = req.full_url; return R(body)
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    from app import _pwned_count
+    assert _pwned_count("Sunflower2019!") == 77
+    assert seen["url"].endswith(sha[:5]) and sha[5:] not in seen["url"]   # only the 5-character prefix is sent
+
+
+def test_teacher_on_default_password_must_choose_a_new_one(client, mod):
+    mod.app.config["FORCE_TEACHER_PASSWORD_CHANGE"] = True
+    login(client, "miss.islamiyyah", "Start-Here-Teacher-1")
+    r = client.get("/tools")
+    assert r.status_code == 302 and "/profile" in r.headers["Location"]
+    weak = client.post("/profile", data=dict(current_password="Start-Here-Teacher-1", new_password="password123", confirm_password="password123"), follow_redirects=True)
+    assert b"easy to guess" in weak.data
+    client.post("/profile", data=dict(current_password="Start-Here-Teacher-1", new_password="Orange-Kite-Seven", confirm_password="Orange-Kite-Seven"))
+    assert client.get("/tools").status_code == 200
+    client.get("/logout")
+    assert client.post("/login", data=dict(username="miss.islamiyyah", password="Orange-Kite-Seven")).status_code == 302
+    assert client.get("/tools").status_code == 200       # no longer on the default, so no forced change
+    with mod.app.app_context():   # put the default back so other tests can keep using it
+        from werkzeug.security import generate_password_hash
+        u = mod.User.query.filter_by(username="miss.islamiyyah").one(); u.password_hash = generate_password_hash("Start-Here-Teacher-1"); mod.db.session.commit()
+
+
+def _count_queries(mod, fn):
+    from sqlalchemy import event
+    n = []
+    def hook(*a): n.append(1)
+    event.listen(mod.db.engine, "before_cursor_execute", hook)
+    try: fn()
+    finally: event.remove(mod.db.engine, "before_cursor_execute", hook)
+    return len(n)
+
+
+def test_teacher_report_uses_a_fixed_number_of_queries(mod):
+    from werkzeug.security import generate_password_hash
+    with mod.app.app_context():
+        def mk(count):
+            for i in range(count):
+                u = mod.User(username=f"bulk{count}_{i}", email=f"b{count}_{i}@x.com", grade=2, password_hash=generate_password_hash("x"))
+                mod.db.session.add(u); mod.db.session.flush()
+                q = mod.Question.query.filter_by(subject="mult").first()
+                at = mod.Attempt(user_id=u.id, subject="mult", score=1, attempted=2, duration_s=30)
+                mod.db.session.add(at); mod.db.session.flush()
+                mod.db.session.add(mod.AttemptAnswer(attempt_id=at.id, question_id=q.id, chosen="1", is_correct=True, time_ms=800))
+                mod.db.session.add(mod.PracticeAnswer(user_id=u.id, question_id=q.id, is_correct=False))
+            mod.db.session.commit()
+        mk(3); few = [u for u in mod.User.query.filter(mod.User.username.like("bulk3_%"))]
+        mk(30); many = [u for u in mod.User.query.filter(mod.User.username.like("bulk%"))]
+        n_few = _count_queries(mod, lambda: mod.student_stats_many(few))
+        n_many = _count_queries(mod, lambda: mod.student_stats_many(many))
+        assert n_few == n_many <= 6, (n_few, n_many)
+
+
+def test_cold_start_skips_setup_when_nothing_changed(mod):
+    with mod.app.app_context():
+        mod.init_database()                                   # make sure the signature is stored
+        assert _count_queries(mod, mod.init_database) <= 2    # one lookup instead of dozens of table checks and seeding
+        mod.db.session.get(mod.AppMeta, "init_signature").value = "stale"; mod.db.session.commit()
+        mod.init_database()                                   # a changed bank or schema runs the full set-up again
+        assert mod.db.session.get(mod.AppMeta, "init_signature").value == mod._init_signature()
+
+
+def test_loading_feedback_is_wired_in():
+    root = os.path.join(os.path.dirname(__file__), "..")
+    js = open(os.path.join(root, "static", "app.js")).read(); css = open(os.path.join(root, "static", "style.css")).read()
+    assert "nprog" in js and "__startBusy" in js and "pageshow" in js and "#nprog" in css and ".spinner" in css
+    assert 'data-busy="Signing in' in open(os.path.join(root, "templates", "login.html")).read()
+
+
+def test_old_default_teacher_password_is_revoked(client, mod):
+    from werkzeug.security import generate_password_hash
+    with mod.app.app_context():   # simulate a database made by an older version
+        u = mod.User.query.filter_by(username="miss.mercy").one(); u.password_hash = generate_password_hash("grade4"); mod.db.session.commit()
+        mod.revoke_default_teacher_passwords()
+    r = client.post("/login", data=dict(username="miss.mercy", password="grade4"), follow_redirects=True)
+    assert b"Invalid" in r.data or b"incorrect" in r.data.lower() or b"wrong" in r.data.lower() or b"Sign in" in r.data
+    assert client.get("/tools").status_code in (302, 401, 403)          # still signed out
+    assert mod.password_problem("grade3") is not None                   # and nobody may choose it again
+    assert client.post("/login", data=dict(username="miss.mercy", password="Start-Here-Teacher-1")).status_code == 302   # the starting password works
+
+
+def test_oversized_request_is_refused(client):
+    r = client.post("/login", data=dict(username="x", password="y" * (2 * 1024 * 1024)))
+    assert r.status_code == 413
+
+
+def test_audit_log_records_teacher_actions_for_own_grade_only(client, mod):
+    register(client, "audited", 1); client.get("/logout")
+    login(client, "miss.islamiyyah", "Start-Here-Teacher-1")
+    with mod.app.app_context():
+        uid = mod.User.query.filter_by(username="audited").one().id
+        qq = mod.Question.query.filter_by(grade=1).first(); qq.active = True; mod.db.session.commit(); qid = qq.id   # start visible, so the toggle hides it
+    client.post(f"/report/student/{uid}/reset-password", data=dict(password="Tmp-pass-77"))
+    client.post(f"/admin/questions/{qid}/toggle")
+    client.post(f"/report/student/{uid}/delete", data=dict(confirm="yes"))
+    client.get("/tools")   # shows (and so clears) the one-time flash messages, which do contain the temporary password
+    page = client.get("/admin/audit").get_data(as_text=True)
+    assert "Password reset" in page and "Question hidden" in page and "Pupil removed" in page and "Tmp-pass-77" not in page
+    client.get("/logout")
+    login(client, "mrs.yusuf.so", "Start-Here-Teacher-1")                 # a Grade 2 teacher sees none of it
+    assert "audited" not in client.get("/admin/audit").get_data(as_text=True)
+    client.get("/logout")
+    register(client, "pupil_peek", 1)
+    assert client.get("/admin/audit").status_code in (302, 403)          # pupils cannot open it
+    with mod.app.app_context():
+        mod.Question.query.get(qid).active = True; mod.db.session.commit()
+
+
+def test_setup_link_is_hidden_without_the_right_token(client, monkeypatch):
+    assert client.get("/setup/rls?token=whatever").status_code == 404           # no SETUP_TOKEN configured at all
+    monkeypatch.setenv("SETUP_TOKEN", "t" * 30)
+    assert client.get("/setup/rls").status_code == 404
+    assert client.get("/setup/rls?token=" + "x" * 30).status_code == 404
+    monkeypatch.setenv("SETUP_TOKEN", "short")
+    assert client.get("/setup/rls?token=short").status_code == 404              # a short token never works
+    monkeypatch.setenv("SETUP_TOKEN", "t" * 30)
+    r = client.get("/setup/rls?token=" + "t" * 30)                              # right token, but the test database is SQLite
+    assert r.status_code in (400, 404) and b"Postgres" in r.data or r.status_code == 404

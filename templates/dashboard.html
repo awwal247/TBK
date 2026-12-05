@@ -52,7 +52,7 @@
 {% if not user.archived %}<section class="reveal daily" aria-labelledby="qd-h">
   <div class="sec-head"><h2 id="qd-h">Question of the day</h2>
     <p class="streak {{ 'on' if streak.current }}">{{ icon('bolt') }}<b>{{ streak.current }}</b> day streak{% if streak.best > streak.current %}<small> · best {{ streak.best }}</small>{% endif %}</p></div>
-  {% if qotd %}<div id="qotd" data-done="{{ 1 if qotd_done else 0 }}"><p class="muted">Loading today's question…</p></div>
+  {% if qotd %}<div id="qotd" data-done="{{ 1 if qotd_done else 0 }}"><p class="spin-line"><span class="spinner" aria-hidden="true"></span>Loading today's question…</p></div>
   {% else %}<p class="muted">No question available today.</p>{% endif %}
   {% if not streak.today %}<p class="fine">Answer today's question or a practice round to keep your streak going.</p>{% endif %}
 </section>{% endif %}

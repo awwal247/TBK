@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, empty with context %}
+{% block title %}Activity log · 60 Seconds of Fame{% endblock %}
+{% block body %}
+<nav class="crumb" aria-label="Breadcrumb"><a href="{{ url_for('tools') }}">{{ icon('left') }}Teacher tools</a></nav>
+<section class="page-head"><div><p class="eyebrow">Grade {{ grade }}</p><h1>Activity log</h1>
+  <p class="muted lede">The last {{ rows|length }} teacher actions for this grade. Entries cannot be changed or removed.</p></div></section>
+{% if rows %}<ul class="qlist">{% for r in rows %}<li><span class="qmain"><b>{{ r.action.replace('_', ' ')|capitalize }}</b>
+  <small>{{ r.at.strftime('%d %b %Y %H:%M') }} UTC · {{ r.actor_name }}{% if r.detail %} · {{ r.detail }}{% endif %}</small></span></li>{% endfor %}</ul>
+{% else %}{{ empty('Nothing recorded yet', 'Deleting a pupil, resetting a password or hiding a question will show up here.') }}{% endif %}
+{% endblock %}

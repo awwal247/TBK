@@ -7,7 +7,7 @@
   <h1>Practice round</h1>
   <p class="muted lede">{{ round }} questions, no timer. You see the right answer straight away. Practice is not ranked, but it counts towards your streak and shows which topics need work.</p></div></section>
 <section id="practice" class="practice" data-subject="{{ subject }}" data-round="{{ round }}" aria-live="polite">
-  <p class="muted" id="pLoading">Loading questions…</p>
+  <p class="spin-line" id="pLoading"><span class="spinner" aria-hidden="true"></span>Loading questions…</p>
 </section>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='extra.js') }}"></script>{% endblock %}
