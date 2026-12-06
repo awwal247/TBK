@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_ui.html" import icon with context %}
+{% from "_ui.html" import icon, av with context %}
 {% block title %}Profile · 60 Seconds of Fame{% endblock %}
 {% block body %}
 <section class="page-head"><div><p class="eyebrow">{{ 'Teacher' if user.is_super else 'Student' }}</p><h1>{{ user.full_name or user.username }}</h1></div></section>
@@ -49,6 +49,31 @@
     </form>
   </section>
 </div>
+<section id="look" class="look reveal" aria-labelledby="look-h">
+  <div class="sec-head"><h2 id="look-h">Look and feel</h2></div>
+  <div class="look-grid">
+    <div>
+      {% if level %}<div class="lv-card">{{ av(user.avatar, user.username, 'xl') }}
+        <div><p class="eyebrow">Level {{ level.level }}</p><p class="tile-name">{{ level.name }}</p>
+        <p class="tile-sub">{{ level.xp }} XP{% if not level.max %} · {{ level.to_next }} to {{ level.next_name }}{% endif %}</p></div></div>
+      <div class="meter" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ level.pct }}"><i style="width:{{ level.pct }}%"></i></div>
+      <p class="fine">You earn 10 XP for every correct answer and 5 XP for every test you finish.</p>{% endif %}
+      <form method="post" action="{{ url_for('set_avatar') }}" class="avatar-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <fieldset class="avatars"><legend>Choose your avatar</legend>
+          <label class="avo"><input type="radio" name="avatar" value="" {% if not user.avatar %}checked{% endif %}><span class="pick">{{ av(none, user.username) }}<small>Initial</small></span></label>
+          {% for key, emoji in AVATARS.items() %}<label class="avo"><input type="radio" name="avatar" value="{{ key }}" {% if user.avatar == key %}checked{% endif %}><span class="pick"><span class="av has" aria-hidden="true">{{ emoji }}</span><small>{{ key|capitalize }}</small></span></label>{% endfor %}
+        </fieldset>
+        <button class="btn" type="submit">Save avatar</button>
+      </form>
+    </div>
+    <div>
+      <h3>Reading</h3>
+      <label class="check sw"><input type="checkbox" id="dysToggle"><span>Dyslexia-friendly font</span></label>
+      <p class="fine">Uses the OpenDyslexic typeface with a little more spacing. It is saved on this device only.</p>
+    </div>
+  </div>
+</section>
+
 <section class="logout-row" aria-label="Session">
   <a class="btn btn-quiet" href="{{ url_for('logout') }}">{{ icon('logout') }}Log out</a>
 </section>

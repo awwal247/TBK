@@ -64,6 +64,13 @@ BANK_SUBJECTS = ("english", "math", "science")   # subjects whose questions come
 STAR_TARGET = {"math": 15, "english": 12, "science": 10, "mult": 15}   # best score needed for each subject badge
 SPEED_TARGET = 20                                        # answers in a single 60-second test
 PERFECT_MIN = 10                                         # a "perfect score" needs at least this many answers
+DAILY_GOAL = 2                                           # tests per (UTC) day for the daily goal
+INACTIVE_DAYS = 7                                        # teacher report: flag students with no test for this many days
+XP_PER_CORRECT, XP_PER_TEST = 10, 5                      # XP = 10 per correct answer + 5 per completed test
+LEVELS = [(0, "Rookie"), (100, "Explorer"), (250, "Quick Thinker"), (450, "Sharp Mind"), (700, "Brain Spark"),
+          (1000, "Number Ninja"), (1400, "Word Wizard"), (1900, "Champion"), (2500, "Legend")]   # (XP needed, name)
+AVATARS = {"fox": "🦊", "owl": "🦉", "lion": "🦁", "panda": "🐼", "cat": "🐱", "dog": "🐶", "rabbit": "🐰",
+           "unicorn": "🦄", "dino": "🦖", "octopus": "🐙", "robot": "🤖", "rocket": "🚀"}
 RANGES = {"all": ("All time", None), "7": ("Last 7 days", 7), "30": ("Last 30 days", 30)}
 MAX_SECOND_NUMBER = 12   # multiplication: first number = grade table, second number = 1..this
 GRADE_TABLES = {
@@ -81,11 +88,6 @@ QUIZ_SECONDS = 60
 PRACTICE_ROUND = 10      # questions in one practice round
 WEAK_BELOW, WEAK_MIN = 70, 4   # a topic is "weak" under 70% accuracy after at least 4 answers
 STREAK_TARGET = 3
-# XP: 5 per correct answer in a timed test, 3 per correct practice answer, 10 for a correct question of the day
-LEVELS = [(0, "Beginner"), (50, "Explorer"), (150, "Learner"), (300, "Thinker"), (500, "Scholar"),
-          (800, "Achiever"), (1200, "Champion"), (1800, "Master"), (2500, "Genius"), (3500, "Legend")]
-
-
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(30), unique=True, nullable=False)
@@ -100,6 +102,7 @@ class User(db.Model):
     #   dependency that breaks create_all() on a brand-new Postgres database; the app nulls it when a class is deleted.
     must_change_password = db.Column(db.Boolean, default=False)   # set when a teacher issues a temporary password
     archived = db.Column(db.Boolean, default=False)               # left the school (Grade 5 year-end): hidden, cannot sign in
+    avatar = db.Column(db.String(20))   # key into AVATARS; empty = show the first letter of the username
     attempts = db.relationship("Attempt", backref="user", lazy=True)
 
 
@@ -235,7 +238,7 @@ def migrate_columns(engine=None):
     insp = inspect(engine)
     todo = [("question", "grade", "INTEGER"), ("question", "active", "BOOLEAN DEFAULT TRUE"),
             ("user", "class_id", "INTEGER"), ("user", "must_change_password", "BOOLEAN DEFAULT FALSE"),
-            ("user", "archived", "BOOLEAN DEFAULT FALSE")]
+            ("user", "archived", "BOOLEAN DEFAULT FALSE"), ("user", "avatar", "VARCHAR(20)")]
     with engine.begin() as conn:
         for table, col, ddl in todo:
             if insp.has_table(table) and col not in [c["name"] for c in insp.get_columns(table)]:
@@ -336,13 +339,33 @@ if RLS_ON:
         connection.exec_driver_sql("SELECT set_config('app.uid', %s, true), set_config('app.mode', %s, true)", (uid, mode))
 
 
-with app.app_context():
-    init_database()
+DB_STATE = {"ready": False, "error": None}
+
+
+def init_db():
+    """Set up the database at start-up, and again on a request if it failed, so a database hiccup (e.g. Neon waking up, or a
+    wrong DATABASE_URL) shows a friendly page and a readable log line instead of crashing the function."""
+    if DB_STATE["ready"]: return True
+    try:
+        with app.app_context():
+            init_database()
+        DB_STATE.update(ready=True, error=None)
+    except Exception as e:
+        import traceback
+        DB_STATE["error"] = type(e).__name__
+        print("DATABASE START-UP FAILED:\n" + traceback.format_exc(), flush=True)   # shows up in Vercel > Logs
+        try: db.session.remove()
+        except Exception: pass
+    return DB_STATE["ready"]
+
+
+init_db()
 
 
 def current_user():
     uid = session.get("uid")
-    return db.session.get(User, uid) if uid else None
+    if not uid or not DB_STATE["ready"]: return None   # database down: render the error page without touching it
+    return db.session.get(User, uid)
 
 
 # ---------------------------------------------------------------- password policy (no length rule, just no weak or leaked passwords)
@@ -549,7 +572,7 @@ def achievements(attempts, week, streak=0):
 
 def board_rows(subject, me, start=None, end=None, class_id=None):
     """Best score per student for one subject (same rules as before; optional date window)."""
-    qy = (db.session.query(User.id, User.username, func.max(Attempt.score), func.count(Attempt.id))
+    qy = (db.session.query(User.id, User.username, func.max(Attempt.score), func.count(Attempt.id), User.avatar)
           .join(Attempt).filter(Attempt.subject == subject, User.is_super == False, active_pupil()))
     qy = qy.filter(User.grade == me.grade)   # same grade only: every grade now answers its own level of question
     if class_id: qy = qy.filter(User.class_id == class_id)
@@ -563,7 +586,7 @@ def rank_rows(rows):
     out, prev, rank = [], None, 0
     for i, r in enumerate(rows, 1):
         if r[2] != prev: rank, prev = i, r[2]
-        out.append(dict(rank=rank, uid=r[0], name=r[1], best=r[2], plays=r[3]))
+        out.append(dict(rank=rank, uid=r[0], name=r[1], best=r[2], plays=r[3], avatar=r[4]))
     return out
 
 
@@ -663,16 +686,16 @@ def pick_questions(me, subject, limit=150, mode="timed"):
     return qs[:limit]
 
 
-def xp_info(uid):
-    """XP and level, computed from saved answers so it can never drift."""
-    timed = db.session.query(func.coalesce(func.sum(Attempt.score), 0)).filter(Attempt.user_id == uid).scalar() or 0
+def xp_extra(uid):
+    """XP from practice (3 per correct answer) and the question of the day (10), on top of tests (see xp_of)."""
     prac = dict(db.session.query(PracticeAnswer.kind, func.count()).filter(PracticeAnswer.user_id == uid,
                 PracticeAnswer.is_correct == True).group_by(PracticeAnswer.kind).all())  # noqa: E712
-    xp = 5 * int(timed) + 3 * prac.get("practice", 0) + 10 * prac.get("qotd", 0)
-    idx = max(i for i, (need, _) in enumerate(LEVELS) if xp >= need)
-    nxt = LEVELS[idx + 1][0] if idx + 1 < len(LEVELS) else None
-    pct = 100 if nxt is None else round(100 * (xp - LEVELS[idx][0]) / (nxt - LEVELS[idx][0]))
-    return dict(xp=xp, level=idx + 1, name=LEVELS[idx][1], next_at=nxt, to_next=(nxt - xp) if nxt else 0, pct=pct)
+    return 3 * prac.get("practice", 0) + 10 * prac.get("qotd", 0)
+
+
+def xp_info(uid):
+    """XP and level, computed from saved answers so it can never drift."""
+    return level_info(xp_of(Attempt.query.filter_by(user_id=uid).all()) + xp_extra(uid))
 
 
 def week_start():
@@ -735,15 +758,56 @@ def heat_band(acc, n=1):
     return "h4" if acc >= 85 else "h3" if acc >= 70 else "h2" if acc >= 50 else "h1"
 
 
+def goal_info(attempts, day=None):
+    day = day or datetime.utcnow().date()
+    n = sum(1 for a in attempts if a.created_at.date() == day)
+    return dict(done=n, goal=DAILY_GOAL, pct=min(100, round(100 * n / DAILY_GOAL)), met=n >= DAILY_GOAL)
+
+
+def xp_of(attempts):
+    return sum(a.score * XP_PER_CORRECT + XP_PER_TEST for a in attempts)
+
+
+def level_info(xp):
+    idx = max(i for i, (floor, _) in enumerate(LEVELS) if xp >= floor)
+    floor, name = LEVELS[idx]
+    nxt = LEVELS[idx + 1] if idx + 1 < len(LEVELS) else None
+    return dict(level=idx + 1, name=name, xp=xp, max=not nxt, next_name=nxt[1] if nxt else None,
+                to_next=(nxt[0] - xp) if nxt else 0, pct=100 if not nxt else round(100 * (xp - floor) / (nxt[0] - floor)))
+
+
 app.jinja_env.globals.update(spark_points=spark_points, heat_band=heat_band)
 
 
 @app.context_processor
 def inject():
-    return dict(csrf_token=csrf_token, csp_nonce=lambda: g.get("csp_nonce", ""), user=current_user(), SUBJECTS=SUBJECTS, ICONS=ICONS, LABELS=LABELS)
+    return dict(csrf_token=csrf_token, csp_nonce=lambda: g.get("csp_nonce", ""), user=current_user(), SUBJECTS=SUBJECTS, ICONS=ICONS, LABELS=LABELS, AVATARS=AVATARS)
 
 
-PLAY_ENDPOINTS = {"quiz", "practice", "api_questions", "api_submit", "api_practice_check", "api_qotd"}
+PLAY_ENDPOINTS = {"quiz", "practice", "api_questions", "api_quiz_begin", "api_submit", "api_practice_check", "api_qotd"}
+
+
+@app.before_request
+def ensure_db():
+    if request.path == "/healthz" or init_db(): return None
+    if request.path.startswith("/api/"): return jsonify(error="The database is not reachable yet. Try again."), 503
+    return _error(503, "We can't reach the database", "This is usually brief. Please reload in a few seconds.")
+
+
+@app.route("/healthz")
+def healthz():
+    """Safe status page for a failed deploy (no secrets: only yes/no flags and package versions)."""
+    import sys
+    from importlib.metadata import version, PackageNotFoundError
+    def v(n):
+        try: return version(n)
+        except PackageNotFoundError: return "missing"
+    return jsonify(database_ready=DB_STATE["ready"], database_error=DB_STATE["error"],
+                   uses_postgres=DB_URI.startswith("postgresql"), rls_on=RLS_ON, has_admin_url=bool(ADMIN_URI),
+                   has_DATABASE_URL=bool(os.environ.get("DATABASE_URL")), has_POSTGRES_URL=bool(os.environ.get("POSTGRES_URL")),
+                   has_SECRET_KEY=bool(os.environ.get("SECRET_KEY")), on_vercel=bool(os.environ.get("VERCEL")),
+                   python=sys.version.split()[0],
+                   packages={n: v(n) for n in ("Flask", "Flask-SQLAlchemy", "SQLAlchemy", "psycopg", "psycopg-binary", "reportlab", "Werkzeug")})
 
 
 @app.before_request
@@ -870,12 +934,13 @@ def dashboard():
     qotd = question_of_the_day(u)
     qotd_done = bool(qotd and PracticeAnswer.query.filter_by(user_id=u.id, kind="qotd", question_id=qotd.id)
                      .filter(PracticeAnswer.created_at >= datetime.combine(datetime.utcnow().date(), datetime.min.time())).first())
-    return render_template("dashboard.html", xp=xp_info(u.id), notices=recent_notices(u.grade), homework=homework_view(u),
+    return render_template("dashboard.html", level=xp_info(u.id), notices=recent_notices(u.grade), homework=homework_view(u),
                            goal=goal_progress(u.grade), streak=streak, weak=weak_topics(u.id), qotd=qotd, qotd_done=qotd_done,
                            attempts=attempts[:8], stats=stats, tables=GRADE_TABLES[u.grade],
                            week=week, week_total=sum(d["n"] for d in week), week_days=sum(1 for d in week if d["n"]),
                            total=len(attempts), accuracy=round(100 * correct / answered) if answered else None,
-                           standing=standing, achievements=achievements(attempts, week, streak['current']))
+                           standing=standing, achievements=achievements(attempts, week, streak['current']),
+                           daily=goal_info(attempts))
 
 
 @app.route("/quiz/<subject>")
@@ -903,6 +968,16 @@ def api_questions(subject):
     if not practice:
         session["quiz"] = dict(subject=subject, start=time.time(), ids=[q["id"] for q in out])
     return jsonify(questions=out, seconds=QUIZ_SECONDS)
+
+
+@app.route("/api/quiz/begin", methods=["POST"])
+@login_required
+def api_quiz_begin():
+    """The 3-2-1 countdown has ended: the server's clock for this test starts now."""
+    qz = session.get("quiz")
+    if not qz: return jsonify(error="No active quiz."), 400
+    qz["start"] = time.time(); session["quiz"] = qz
+    return jsonify(ok=True)
 
 
 @app.route("/api/submit", methods=["POST"])
@@ -942,12 +1017,22 @@ def attempt(aid):
     prev_best = max((a.score for a in prev), default=None)
     mine_ = att.user_id == me.id
     ms = [r.time_ms for r in att.answers if r.time_ms]
-    return render_template("result.html", att=att, mine=att.user_id == me.id, first=not prev, prev_best=prev_best,
-                           is_pb=prev_best is not None and att.score > prev_best,
+    mine, is_pb = att.user_id == me.id, prev_best is not None and att.score > prev_best
+    extra = {}
+    if mine:
+        upto = [a for a in Attempt.query.filter_by(user_id=me.id).all() if a.id <= att.id]
+        other = xp_extra(me.id)
+        lv0, lv1 = level_info(xp_of([a for a in upto if a.id < att.id]) + other), level_info(xp_of(upto) + other)
+        fresh = (datetime.utcnow() - att.created_at).total_seconds() < 180   # just finished: celebrate once, not on later visits
+        perfect = att.attempted >= PERFECT_MIN and att.score == att.attempted
+        extra = dict(fresh=fresh, level=lv1, level_up=lv1["level"] > lv0["level"], perfect=perfect,
+                     xp_gain=att.score * XP_PER_CORRECT + XP_PER_TEST, goal=goal_info(upto, att.created_at.date()),
+                     celebrate=fresh and att.score > 0 and (is_pb or perfect or not prev or lv1["level"] > lv0["level"]))
+    return render_template("result.html", att=att, mine=mine, first=not prev, prev_best=prev_best, is_pb=is_pb,
                            avg_sec=round(sum(ms) / len(ms) / 1000, 1) if ms else None,
                            subj_avg=round(sum(a.score for a in same) / len(same), 1), n_wrong=att.attempted - att.score,
                            cheer=encourage(att.accuracy, att.attempted, prev_best is not None and att.score > prev_best, not prev),
-                           weak=weak_topics(att.user_id, att.subject, 3) if mine_ else [])
+                           weak=weak_topics(att.user_id, att.subject, 3) if mine_ else [], **extra)
 
 
 @app.route("/leaderboard")
@@ -1014,10 +1099,15 @@ def student_stats_many(users, since=None):
                             .filter(*cond, Attempt.subject == "mult").group_by(Attempt.user_id, Question.category)):
         tables[uid][int(cat)] = dict(n=n, acc=round(100 * (ok or 0) / n))
     topics = topic_stats_many(uids)
+    last_ever = dict(db.session.query(Attempt.user_id, func.max(Attempt.created_at)).filter(Attempt.user_id.in_(uids)).group_by(Attempt.user_id).all())
+    now_ = datetime.utcnow()   # inactivity ignores the date-range filter: it always looks at the latest test ever
     out = []
     for u in users:
         atts = by_user.get(u.id, [])
         st = dict(user=u, attempts=len(atts), last=atts[-1].created_at if atts else None, subjects={})
+        last_any = last_ever.get(u.id)
+        idle = (now_ - (last_any or u.created_at or now_)).days   # never played: counts from sign-up
+        st.update(last_any=last_any, never=last_any is None, idle_days=idle, inactive=idle >= INACTIVE_DAYS)
         for s_ in SUBJECTS:
             a = [x for x in atts if x.subject == s_]
             tot, ok = sum(x.attempted for x in a), sum(x.score for x in a)
@@ -1046,6 +1136,7 @@ def report():
     if rng not in RANGES: rng = "all"
     subj = request.args.get("subject", "")
     if subj not in SUBJECTS: subj = ""
+    only_idle = request.args.get("inactive") == "1"
     days = RANGES[rng][1]
     since = datetime.utcnow() - timedelta(days=days) if days else None
     rows = student_stats_many(class_students(me), since)
@@ -1059,9 +1150,11 @@ def report():
     A = sum(r["subjects"][s]["answered"] for r in rows for s in SUBJECTS)
     overview = dict(students=len(rows), active=sum(1 for r in rows if r["attempts"]),
                     attempts=sum(r["attempts"] for r in rows), acc=round(100 * T / A) if A else None)
-    return render_template("report.html", rows=rows, grade=me.grade, tables=GRADE_TABLES[me.grade], overview=overview,
+    idle_rows = sorted((r for r in rows if r["inactive"]), key=lambda r: -r["idle_days"])
+    return render_template("report.html", rows=idle_rows if only_idle else rows, idle_rows=idle_rows, only_idle=only_idle,
+                           idle_limit=INACTIVE_DAYS, grade=me.grade, tables=GRADE_TABLES[me.grade], overview=overview,
                            summary=summary, rng=rng, subj=subj, ranges=RANGES, shown=[subj] if subj else list(SUBJECTS),
-                           nfilters=(rng != "all") + bool(subj))
+                           nfilters=(rng != "all") + bool(subj) + only_idle)
 
 
 @app.route("/report/student/<int:uid>")
@@ -1201,7 +1294,24 @@ def profile():
             return redirect(url_for("profile"))
     atts = Attempt.query.filter_by(user_id=u.id).all()
     answered, correct = sum(a.attempted for a in atts), sum(a.score for a in atts)
-    return render_template("profile.html", my_class=db.session.get(Classroom, u.class_id) if u.class_id else None, total=len(atts), accuracy=round(100 * correct / answered) if answered else None)
+    return render_template("profile.html", my_class=db.session.get(Classroom, u.class_id) if u.class_id else None, total=len(atts), accuracy=round(100 * correct / answered) if answered else None,
+                           level=None if u.is_super else xp_info(u.id))
+
+
+
+@app.route("/profile/avatar", methods=["POST"])
+@login_required
+def set_avatar():
+    u = current_user()
+    key = request.form.get("avatar", "")
+    if key and key not in AVATARS:
+        flash("Please choose one of the avatars.")
+    else:
+        u.avatar = key or None   # empty = back to the first letter of the username
+        db.session.commit()
+        flash("Avatar updated.", "success")
+    return redirect(url_for("profile"))
+
 
 
 @app.route("/api/report/students")
@@ -1224,6 +1334,7 @@ def api_report_student(uid):
     recent = sorted(u.attempts, key=lambda a: a.created_at, reverse=True)[:5]
     return jsonify(id=u.id, username=u.username, email=u.email, grade=u.grade, joined=iso(u.created_at),
                    last=iso(st["last"]), attempts=st["attempts"], weak=st["weak"],
+                   inactive=st["inactive"], never=st["never"], idle_days=st["idle_days"],
                    subjects=[dict(key=k, label=LABELS[k], **{f: d[f] for f in ("count", "best", "avg", "acc")})
                              for k, d in st["subjects"].items()],
                    recent=[dict(id=a.id, subject=LABELS[a.subject], score=a.score, attempted=a.attempted,

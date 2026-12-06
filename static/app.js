@@ -66,6 +66,44 @@
   });
   syncTheme();
 
+  // Dyslexia-friendly font (the saved choice is applied in <head>, before first paint)
+  const dys = $("#dysToggle");
+  if (dys) {
+    dys.checked = root.dataset.font === "dys";
+    dys.addEventListener("change", () => {
+      if (dys.checked) root.dataset.font = "dys"; else delete root.dataset.font;
+      try { localStorage.setItem("dys", dys.checked ? "1" : "0"); } catch (e) {}
+    });
+  }
+
+  // Loading feedback: a thin bar while the next page loads (the server can take a moment after idle),
+  // and submit buttons show a spinner and ignore double taps.
+  const bar = $("#navbar");
+  let barTimer;
+  const startBar = () => {
+    if (!bar) return;
+    bar.classList.add("go");
+    clearTimeout(barTimer); barTimer = setTimeout(() => bar.classList.remove("go"), 12000);   // never gets stuck (e.g. a file download)
+  };
+  window.addEventListener("pageshow", () => {   // also runs when the browser restores a page with Back
+    if (bar) bar.classList.remove("go");
+    $$(".btn.is-busy").forEach(b => { b.classList.remove("is-busy"); b.disabled = false; });
+  });
+  document.addEventListener("click", e => {
+    const a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if ((a.target && a.target !== "_self") || a.hasAttribute("download") || a.origin !== location.origin) return;
+    if (/\.(pdf|csv)$/i.test(a.pathname)) return;                                                // downloads leave the page open
+    if (a.pathname === location.pathname && a.search === location.search && a.hash) return;      // in-page anchors
+    startBar();
+  });
+  document.addEventListener("submit", e => {
+    if (e.defaultPrevented || (e.target.closest && e.target.closest("form[data-confirm]"))) return;   // confirmation forms are handled by the dialog
+    startBar();
+    const b = e.submitter || e.target.querySelector("button[type=submit]");
+    if (b && b.classList.contains("btn")) setTimeout(() => { b.classList.add("is-busy"); b.disabled = true; }, 0);
+  });
+
   // Show / hide password buttons
   $$("input[type=password]").forEach(inp => {
     const wrap = document.createElement("div"); wrap.className = "pw";

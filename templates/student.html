@@ -7,7 +7,7 @@
   <div>
     <p class="eyebrow">Grade {{ grade }} · Student</p>
     <h1>{{ st.user.username }}</h1>
-    <p class="muted lede">{{ st.user.email }} · joined {{ st.user.created_at.strftime('%d %b %Y') }} · {{ st.attempts }} test{{ 's' if st.attempts != 1 }}</p>
+    <p class="muted lede">{{ st.user.email }} · joined {{ st.user.created_at.strftime('%d %b %Y') }} · {{ st.attempts }} test{{ 's' if st.attempts != 1 }}{% if st.inactive %} <span class="idle">{{ 'Never played' if st.never else 'Inactive ' ~ st.idle_days ~ ' days' }}</span>{% endif %}</p>
   </div>
   <div class="btn-row">
     <a class="btn btn-quiet" href="{{ url_for('report_student_pdf', uid=st.user.id) }}">{{ icon('file') }}PDF for this student</a>

@@ -283,10 +283,12 @@ def test_xp_levels_follow_correct_answers(mod):
     with mod.app.app_context():
         u = mod.User(username="xpkid", email="xp@x.com", grade=3, is_super=False, password_hash="x")
         mod.db.session.add(u); mod.db.session.commit()
-        assert mod.xp_info(u.id)["name"] == "Beginner"
+        assert mod.xp_info(u.id)["name"] == "Rookie"
         mod.db.session.add(mod.Attempt(user_id=u.id, subject="math", score=12, attempted=14)); mod.db.session.commit()
-        x = mod.xp_info(u.id)   # 12 correct x 5 = 60 XP
-        assert x["xp"] == 60 and x["level"] == 2 and x["to_next"] == 90
+        x = mod.xp_info(u.id)   # 12 correct x 10 + 5 for finishing the test = 125 XP
+        assert x["xp"] == 125 and x["level"] == 2 and x["name"] == "Explorer" and x["to_next"] == 125
+        mod.db.session.add(mod.PracticeAnswer(user_id=u.id, question_id=1, kind="qotd", is_correct=True)); mod.db.session.commit()
+        assert mod.xp_info(u.id)["xp"] == 135            # a correct question of the day adds 10 on top
 
 
 def test_report_card_pdf(client, mod):
@@ -601,5 +603,56 @@ def test_setup_link_is_hidden_without_the_right_token(client, monkeypatch):
     monkeypatch.setenv("SETUP_TOKEN", "short")
     assert client.get("/setup/rls?token=short").status_code == 404              # a short token never works
     monkeypatch.setenv("SETUP_TOKEN", "t" * 30)
-    r = client.get("/setup/rls?token=" + "t" * 30)                              # right token, but the test database is SQLite
-    assert r.status_code in (400, 404) and b"Postgres" in r.data or r.status_code == 404
+    if str(client.application.config["SQLALCHEMY_DATABASE_URI"]).startswith("sqlite"):   # right token, but SQLite cannot do row-level security
+        r = client.get("/setup/rls?token=" + "t" * 30)
+        assert r.status_code == 400 and b"Postgres" in r.data
+
+
+def test_avatar_can_be_chosen_and_shows_on_dashboard_and_leaderboard(client, mod):
+    register(client, "avakid", 3)
+    assert "\U0001F98A" not in client.get("/dashboard").get_data(as_text=True)
+    client.post("/profile/avatar", data=dict(avatar="fox"))
+    assert "\U0001F98A" in client.get("/dashboard").get_data(as_text=True)
+    r = client.post("/profile/avatar", data=dict(avatar="not-an-avatar"), follow_redirects=True)
+    assert b"choose one of the avatars" in r.data
+    with mod.app.app_context():
+        assert mod.User.query.filter_by(username="avakid").one().avatar == "fox"
+
+
+def test_quiz_countdown_begin_restarts_the_server_clock(client):
+    register(client, "countkid", 2)
+    client.get("/api/questions/math")
+    assert client.post("/api/quiz/begin").status_code == 200
+
+
+def test_countdown_begin_needs_the_csrf_token_too(client, mod):
+    register(client, "countkid2", 2)
+    client.get("/api/questions/math")
+    mod.app.config["CSRF_ENABLED"] = True
+    try: assert client.post("/api/quiz/begin").status_code == 400
+    finally: mod.app.config["CSRF_ENABLED"] = False
+
+
+def test_inactive_pupils_are_flagged_for_the_teacher(client, mod):
+    register(client, "sleepykid", 5); client.get("/logout")
+    with mod.app.app_context():
+        u = mod.User.query.filter_by(username="sleepykid").one(); u.created_at = datetime.utcnow() - timedelta(days=30); mod.db.session.commit()
+    login(client, "master.nuraen", "grade5")
+    page = client.get("/report?inactive=1").get_data(as_text=True)
+    assert "sleepykid" in page
+    with mod.app.app_context():
+        st = mod.student_stats_many([mod.User.query.filter_by(username="sleepykid").one()])[0]
+        assert st["inactive"] and st["never"] and st["idle_days"] >= 29
+
+
+def test_healthz_reports_status_without_secrets(client):
+    r = client.get("/healthz")
+    assert r.status_code == 200 and r.get_json()["database_ready"] is True
+    assert "postgresql" not in r.get_data(as_text=True) and "SECRET" not in r.get_data(as_text=True).replace("has_SECRET_KEY", "")
+
+
+def test_result_page_still_renders_after_a_test(client):
+    register(client, "resultkid", 3)
+    qs = client.get("/api/questions/math").get_json()["questions"]
+    d = client.post("/api/submit", json=dict(answers=[dict(id=q["id"], choice="x", ms=500) for q in qs[:3]])).get_json()
+    assert client.get(f"/attempt/{d['attempt_id']}").status_code == 200

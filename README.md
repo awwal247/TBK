@@ -65,6 +65,9 @@ python app.py                # open http://localhost:5000
 - Activity log (Teacher tools > Activity log): who deleted a pupil, reset a password, hid or edited a question, and so on, for the teacher's own grade.
 - Row-level security without running SQL by hand: set `SETUP_TOKEN` and `SIXTY_APP_PASSWORD` in Vercel, redeploy, open `/setup/rls?token=<SETUP_TOKEN>` once. It applies the SQL and then closes itself. The page lists the remaining env vars (`ADMIN_DATABASE_URL`, `DATABASE_URL` as `sixty_app`, `ENABLE_RLS=1`).
 
+## UI v2 (merged)
+Avatars (Profile), daily goal, level and streak tiles, results celebration, 3-2-1 countdown, leaderboard podium, inactive-pupil flag for teachers (Report > filter), dyslexia-friendly font toggle. `GET /healthz` shows database status without secrets when a deploy misbehaves.
+
 ## Redesign notes
 
 - **Design system**: `static/style.css` (tokens at the top: colours, `--silk` easing, type, spacing). Icons are one SVG sprite in `templates/_sprite.html`; shared macros (icon, timeline, empty state) live in `templates/_ui.html`.

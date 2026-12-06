@@ -10,12 +10,13 @@
 <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-<script nonce="{{ csp_nonce() }}">document.documentElement.classList.add('js');(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.theme=t})()</script>
+<script nonce="{{ csp_nonce() }}">document.documentElement.classList.add('js');(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.theme=t;try{if(localStorage.getItem('dys')==='1')d.dataset.font='dys'}catch(e){}})()</script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
-{% from "_ui.html" import icon, brand with context %}
+{% from "_ui.html" import icon, brand, av with context %}
 {% include "_sprite.html" %}
 <a class="skip" href="#main">Skip to content</a>
+<div id="navbar" class="navbar" aria-hidden="true"></div>
 {% set ep = request.endpoint %}
 {% set sub = (request.view_args or {}).get('subject') %}
 <header class="top"><div class="wrap bar">
@@ -42,7 +43,7 @@
   <div class="hdr-tools">
     <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch theme">{{ icon('sun', 'ic-sun') }}{{ icon('moon', 'ic-moon') }}</button>
     {% if user %}
-    <a class="chip-user" href="{{ url_for('profile') }}" aria-label="Profile: {{ user.username }}"><span class="av" aria-hidden="true">{{ user.username[:1]|upper }}</span><span class="nm">{{ user.username }}</span></a>
+    <a class="chip-user" href="{{ url_for('profile') }}" aria-label="Profile: {{ user.username }}">{{ av(user.avatar, user.username) }}<span class="nm">{{ user.username }}</span></a>
     {% endif %}
   </div>
 </div></header>
