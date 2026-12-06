@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% from "_ui.html" import mascot with context %}
 {% block title %}{{ title }} · 60 Seconds of Fame{% endblock %}
 {% block body %}
 <section class="err">
+  {{ mascot('oops', 'lg') }}
   <p class="err-code">{{ code }}</p>
   <h1>{{ title }}</h1>
   <p class="muted">{{ text }}</p>
