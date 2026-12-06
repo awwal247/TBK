@@ -150,11 +150,11 @@ with app.app_context():
     if insp.has_table("user") and "grade" not in [c["name"] for c in insp.get_columns("user")]:
         db.drop_all()   # old schema (no grades): reset as agreed
     db.create_all()
-    if "avatar" not in [c["name"] for c in inspect(db.engine).get_columns("user")]:   # existing database from before avatars
-        try:
+    try:   # existing database from before avatars: add the column. Must never stop the app from starting.
+        if "avatar" not in [c["name"] for c in inspect(db.engine).get_columns("user")]:
             db.session.execute(text('ALTER TABLE "user" ADD COLUMN avatar VARCHAR(20)')); db.session.commit()
-        except Exception:
-            db.session.rollback()
+    except Exception as e:   # e.g. two cold starts racing, or a locked table: the next start retries
+        db.session.rollback(); print("avatar migration skipped:", repr(e))
     seed(); seed_mult(); seed_supers()
 
 
