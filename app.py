@@ -14,7 +14,11 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 def _db_uri():
     """DATABASE_URL (Neon/Postgres) when set, otherwise the local SQLite file."""
     url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
-    if not url: return "sqlite:///" + os.path.join(BASE, "sixty.db")
+    if not url:
+        if os.environ.get("VERCEL"):   # the project folder is read-only on Vercel; /tmp works but is wiped, so data won't persist
+            print("WARNING: DATABASE_URL is not set on Vercel. Using a temporary SQLite file. Add DATABASE_URL in Project Settings > Environment Variables.", flush=True)
+            return "sqlite:////tmp/sixty.db"
+        return "sqlite:///" + os.path.join(BASE, "sixty.db")
     if url.startswith("postgres://"): url = "postgresql://" + url[len("postgres://"):]
     if url.startswith("postgresql://"): url = "postgresql+psycopg://" + url[len("postgresql://"):]
     return url
@@ -145,22 +149,64 @@ def seed_supers():
     db.session.commit()
 
 
-with app.app_context():
-    insp = inspect(db.engine)
-    if insp.has_table("user") and "grade" not in [c["name"] for c in insp.get_columns("user")]:
-        db.drop_all()   # old schema (no grades): reset as agreed
-    db.create_all()
-    try:   # existing database from before avatars: add the column. Must never stop the app from starting.
-        if "avatar" not in [c["name"] for c in inspect(db.engine).get_columns("user")]:
-            db.session.execute(text('ALTER TABLE "user" ADD COLUMN avatar VARCHAR(20)')); db.session.commit()
-    except Exception as e:   # e.g. two cold starts racing, or a locked table: the next start retries
-        db.session.rollback(); print("avatar migration skipped:", repr(e))
-    seed(); seed_mult(); seed_supers()
+DB_STATE = {"ready": False, "error": None}
+
+
+def init_db():
+    """Create tables, add new columns, load questions. Runs at start-up, and again on a request if it failed,
+    so a database hiccup (e.g. Neon waking up) shows a friendly page and a log line instead of crashing the function."""
+    if DB_STATE["ready"]: return True
+    try:
+        with app.app_context():
+            insp = inspect(db.engine)
+            if insp.has_table("user") and "grade" not in [c["name"] for c in insp.get_columns("user")]:
+                db.drop_all()   # old schema (no grades): reset as agreed
+            db.create_all()
+            try:   # existing database from before avatars: add the column
+                if "avatar" not in [c["name"] for c in inspect(db.engine).get_columns("user")]:
+                    db.session.execute(text('ALTER TABLE "user" ADD COLUMN avatar VARCHAR(20)')); db.session.commit()
+            except Exception as e:   # e.g. two cold starts racing: the next start retries
+                db.session.rollback(); print("avatar migration skipped:", repr(e), flush=True)
+            seed(); seed_mult(); seed_supers()
+        DB_STATE.update(ready=True, error=None)
+    except Exception as e:
+        import traceback
+        DB_STATE["error"] = type(e).__name__
+        print("DATABASE START-UP FAILED:\n" + traceback.format_exc(), flush=True)   # shows up in Vercel > Logs
+        try: db.session.remove()
+        except Exception: pass
+    return DB_STATE["ready"]
+
+
+init_db()
+
+
+@app.before_request
+def ensure_db():
+    if request.path == "/healthz" or init_db(): return None
+    if request.path.startswith("/api/"): return jsonify(error="The database is not reachable yet. Try again."), 503
+    return _error(503, "We can't reach the database", "This is usually brief. Please reload in a few seconds.")
+
+
+@app.route("/healthz")
+def healthz():
+    """Safe status page for debugging a failed deploy (no secrets: only yes/no flags and package versions)."""
+    import sys
+    from importlib.metadata import version, PackageNotFoundError
+    def v(n):
+        try: return version(n)
+        except PackageNotFoundError: return "missing"
+    return jsonify(database_ready=DB_STATE["ready"], database_error=DB_STATE["error"],
+                   uses_postgres=DB_URI.startswith("postgresql"), has_DATABASE_URL=bool(os.environ.get("DATABASE_URL")),
+                   has_POSTGRES_URL=bool(os.environ.get("POSTGRES_URL")), has_SECRET_KEY=bool(os.environ.get("SECRET_KEY")),
+                   on_vercel=bool(os.environ.get("VERCEL")), python=sys.version.split()[0],
+                   packages={n: v(n) for n in ("Flask", "Flask-SQLAlchemy", "SQLAlchemy", "psycopg", "psycopg-binary", "reportlab", "Werkzeug")})
 
 
 def current_user():
     uid = session.get("uid")
-    return db.session.get(User, uid) if uid else None
+    if not uid or not DB_STATE["ready"]: return None   # database down: render the error page without touching it
+    return db.session.get(User, uid)
 
 
 def login_required(f):
