@@ -365,7 +365,13 @@ init_db()
 def current_user():
     uid = session.get("uid")
     if not uid or not DB_STATE["ready"]: return None   # database down: render the error page without touching it
-    return db.session.get(User, uid)
+    try:
+        return db.session.get(User, uid)
+    except Exception:   # the database failed mid-request (password changed, Neon asleep): never let the error page itself crash
+        try: db.session.rollback()
+        except Exception: pass
+        DB_STATE["ready"] = False   # the next request re-checks the connection and shows the friendly 503 page until it works
+        return None
 
 
 # ---------------------------------------------------------------- password policy (no length rule, just no weak or leaked passwords)
@@ -1943,7 +1949,8 @@ def err404(e): return _error(404, "We couldn't find that page", "The link may be
 
 @app.errorhandler(500)
 def err500(e):
-    db.session.rollback()
+    try: db.session.rollback()
+    except Exception: pass
     return _error(500, "Something went wrong on our side", "Your data is safe. Please try again in a moment.")
 
 

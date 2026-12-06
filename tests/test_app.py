@@ -656,3 +656,17 @@ def test_result_page_still_renders_after_a_test(client):
     qs = client.get("/api/questions/math").get_json()["questions"]
     d = client.post("/api/submit", json=dict(answers=[dict(id=q["id"], choice="x", ms=500) for q in qs[:3]])).get_json()
     assert client.get(f"/attempt/{d['attempt_id']}").status_code == 200
+
+
+def test_database_failure_during_a_request_shows_a_friendly_page_not_a_crash(client, mod, monkeypatch):
+    register(client, "dbdown", 3)
+    mod.app.config["PROPAGATE_EXCEPTIONS"] = False
+    mod.app.testing = False
+    def boom(*a, **k): raise RuntimeError("connection lost")
+    monkeypatch.setattr(mod.db.session, "get", boom)
+    monkeypatch.setattr(mod, "init_db", lambda: False)      # and it cannot reconnect either
+    try:
+        r = client.get("/dashboard")
+        assert r.status_code in (500, 503) and b"<html" in r.data     # a normal error page, not an unhandled crash
+    finally:
+        mod.app.testing = True; mod.DB_STATE["ready"] = True
