@@ -130,7 +130,7 @@ def test_encouragement_is_always_positive_text():
 
 # ---------------------------------------------------------------- teachers: classes, question admin, backup
 def teacher(client):
-    return login(client, "mrs.yusuf.a", "Start-Here-Teacher-1")
+    return login(client, "mrs.yusuf.a", "grade3")
 
 
 def test_pupils_cannot_use_teacher_pages(client):
@@ -244,7 +244,7 @@ def test_homework_completes_only_with_a_new_qualifying_test(client, mod):
     old = [dict(id=q["id"], choice=right(q), ms=1) for q in qs[:6]]
     client.post("/api/submit", json=dict(answers=old))   # before the homework exists: must not count
     client.get("/logout")
-    login(client, "master.nuraen", "Start-Here-Teacher-1")
+    login(client, "master.nuraen", "grade5")
     due = (datetime.utcnow() + timedelta(days=3)).strftime("%Y-%m-%d")
     import time; time.sleep(1.1)
     client.post("/homework", data=dict(title="Science drill", subject="science", min_score="3", due=due))
@@ -262,12 +262,12 @@ def test_homework_completes_only_with_a_new_qualifying_test(client, mod):
         u = mod.User.query.filter_by(username="worker").one()
         assert u.id in mod.done_users(mod.db.session.get(mod.Assignment, aid), [u.id])
     client.get("/logout")
-    login(client, "master.nuraen", "Start-Here-Teacher-1")
+    login(client, "master.nuraen", "grade5")
     assert b"worker" in client.get(f"/homework/{aid}").data
 
 
 def test_announcement_and_weekly_goal(client, mod):
-    login(client, "miss.mercy", "Start-Here-Teacher-1")
+    login(client, "miss.mercy", "grade4")
     client.post("/announcements", data=dict(kind="message", text="Test on Friday"))
     client.post("/announcements", data=dict(kind="goal", target="50"))
     client.get("/logout")
@@ -304,7 +304,7 @@ def test_year_end_moves_pupils_up_and_archives_leavers(client, mod):
     qs = client.get("/api/questions/math").get_json()["questions"]
     client.post("/api/submit", json=dict(answers=[dict(id=qs[0]["id"], choice="x", ms=1)]))
     client.get("/logout")
-    login(client, "miss.islamiyyah", "Start-Here-Teacher-1")
+    login(client, "miss.islamiyyah", "grade1")
     client.post("/admin/year-end", data=dict(confirm="yes", fresh="1"))
     with mod.app.app_context():
         u = mod.User.query.filter_by(username="mover").one()
@@ -312,7 +312,7 @@ def test_year_end_moves_pupils_up_and_archives_leavers(client, mod):
     client.get("/logout")
     register(client, "leaver", 5)
     client.get("/logout")
-    login(client, "master.nuraen", "Start-Here-Teacher-1")
+    login(client, "master.nuraen", "grade5")
     client.post("/admin/year-end", data=dict(confirm="yes"))
     client.get("/logout")
     # leavers can still sign in and see their own data, but cannot play
@@ -324,7 +324,7 @@ def test_year_end_moves_pupils_up_and_archives_leavers(client, mod):
     assert client.get("/api/qotd").status_code == 403
     assert client.post("/api/practice/check", json=dict(id=1, choice="x")).status_code == 403
     client.get("/logout")
-    login(client, "master.nuraen", "Start-Here-Teacher-1")
+    login(client, "master.nuraen", "grade5")
     assert b"leaver" not in client.get("/report").data
 
 
@@ -488,19 +488,19 @@ def test_pwned_range_answer_is_parsed(monkeypatch, mod):
 
 def test_teacher_on_default_password_must_choose_a_new_one(client, mod):
     mod.app.config["FORCE_TEACHER_PASSWORD_CHANGE"] = True
-    login(client, "miss.islamiyyah", "Start-Here-Teacher-1")
+    login(client, "miss.islamiyyah", "grade1")
     r = client.get("/tools")
     assert r.status_code == 302 and "/profile" in r.headers["Location"]
-    weak = client.post("/profile", data=dict(current_password="Start-Here-Teacher-1", new_password="password123", confirm_password="password123"), follow_redirects=True)
+    weak = client.post("/profile", data=dict(current_password="grade1", new_password="password123", confirm_password="password123"), follow_redirects=True)
     assert b"easy to guess" in weak.data
-    client.post("/profile", data=dict(current_password="Start-Here-Teacher-1", new_password="Orange-Kite-Seven", confirm_password="Orange-Kite-Seven"))
+    client.post("/profile", data=dict(current_password="grade1", new_password="Orange-Kite-Seven", confirm_password="Orange-Kite-Seven"))
     assert client.get("/tools").status_code == 200
     client.get("/logout")
     assert client.post("/login", data=dict(username="miss.islamiyyah", password="Orange-Kite-Seven")).status_code == 302
     assert client.get("/tools").status_code == 200       # no longer on the default, so no forced change
     with mod.app.app_context():   # put the default back so other tests can keep using it
         from werkzeug.security import generate_password_hash
-        u = mod.User.query.filter_by(username="miss.islamiyyah").one(); u.password_hash = generate_password_hash("Start-Here-Teacher-1"); mod.db.session.commit()
+        u = mod.User.query.filter_by(username="miss.islamiyyah").one(); u.password_hash = generate_password_hash("grade1"); mod.db.session.commit()
 
 
 def _count_queries(mod, fn):
@@ -549,16 +549,21 @@ def test_loading_feedback_is_wired_in():
     assert 'data-busy="Signing in' in open(os.path.join(root, "templates", "login.html")).read()
 
 
-def test_old_default_teacher_password_is_revoked(client, mod):
+def test_teacher_passwords_are_restored_once_and_then_left_alone(client, mod):
     from werkzeug.security import generate_password_hash
-    with mod.app.app_context():   # simulate a database made by an older version
-        u = mod.User.query.filter_by(username="miss.mercy").one(); u.password_hash = generate_password_hash("grade4"); mod.db.session.commit()
-        mod.revoke_default_teacher_passwords()
-    r = client.post("/login", data=dict(username="miss.mercy", password="grade4"), follow_redirects=True)
-    assert b"Invalid" in r.data or b"incorrect" in r.data.lower() or b"wrong" in r.data.lower() or b"Sign in" in r.data
-    assert client.get("/tools").status_code in (302, 401, 403)          # still signed out
-    assert mod.password_problem("grade3") is not None                   # and nobody may choose it again
-    assert client.post("/login", data=dict(username="miss.mercy", password="Start-Here-Teacher-1")).status_code == 302   # the starting password works
+    with mod.app.app_context():   # simulate teachers locked out by the earlier version
+        for u in mod.User.query.filter_by(is_super=True).all(): u.password_hash = generate_password_hash("random-unknown-x")
+        mod.db.session.delete(mod.db.session.get(mod.AppMeta, "teacher_pw_restore")) if mod.db.session.get(mod.AppMeta, "teacher_pw_restore") else None
+        mod.db.session.commit()
+        mod.restore_default_teacher_passwords()
+    assert client.post("/login", data=dict(username="master.nuraen", password="grade5")).status_code == 302
+    client.get("/logout")
+    with mod.app.app_context():   # a teacher's own new password is never overwritten after that
+        u = mod.User.query.filter_by(username="master.nuraen").one(); u.password_hash = generate_password_hash("Own-New-Pass-88"); mod.db.session.commit()
+        mod.restore_default_teacher_passwords()
+    assert client.post("/login", data=dict(username="master.nuraen", password="Own-New-Pass-88")).status_code == 302
+    with mod.app.app_context():   # put the default back so other tests can keep using it
+        u = mod.User.query.filter_by(username="master.nuraen").one(); u.password_hash = generate_password_hash("grade5"); mod.db.session.commit()
 
 
 def test_oversized_request_is_refused(client):
@@ -568,7 +573,7 @@ def test_oversized_request_is_refused(client):
 
 def test_audit_log_records_teacher_actions_for_own_grade_only(client, mod):
     register(client, "audited", 1); client.get("/logout")
-    login(client, "miss.islamiyyah", "Start-Here-Teacher-1")
+    login(client, "miss.islamiyyah", "grade1")
     with mod.app.app_context():
         uid = mod.User.query.filter_by(username="audited").one().id
         qq = mod.Question.query.filter_by(grade=1).first(); qq.active = True; mod.db.session.commit(); qid = qq.id   # start visible, so the toggle hides it
@@ -579,7 +584,7 @@ def test_audit_log_records_teacher_actions_for_own_grade_only(client, mod):
     page = client.get("/admin/audit").get_data(as_text=True)
     assert "Password reset" in page and "Question hidden" in page and "Pupil removed" in page and "Tmp-pass-77" not in page
     client.get("/logout")
-    login(client, "mrs.yusuf.so", "Start-Here-Teacher-1")                 # a Grade 2 teacher sees none of it
+    login(client, "mrs.yusuf.so", "grade2")                 # a Grade 2 teacher sees none of it
     assert "audited" not in client.get("/admin/audit").get_data(as_text=True)
     client.get("/logout")
     register(client, "pupil_peek", 1)

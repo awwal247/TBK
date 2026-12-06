@@ -273,27 +273,22 @@ def seed_mult():
         db.session.commit()
 
 
-def _initial_teacher_password():
-    """The one-time starting password for teacher accounts comes from the TEACHER_INITIAL_PASSWORD environment variable
-    (set it in Vercel). If it is not set, new teacher accounts get a random password nobody knows, and a teacher is let in
-    with `flask --app app set-teacher-password <username>` (see README)."""
-    return os.environ.get("TEACHER_INITIAL_PASSWORD") or secrets.token_urlsafe(24)
-
-
 def seed_supers():
     for name, uname, g in SUPERUSERS:
         if not User.query.filter_by(username=uname).first():
             db.session.add(User(username=uname, full_name=name, email=f"{uname}@school.local", grade=g, is_super=True,
-                                password_hash=generate_password_hash(_initial_teacher_password())))
+                                password_hash=generate_password_hash(f"grade{g}")))
     db.session.commit()
 
 
-def revoke_default_teacher_passwords():
-    """Older versions created every teacher with the public password grade<N>. Any teacher still on it gets a new
-    starting password (from TEACHER_INITIAL_PASSWORD, or a random one), so the old default stops working everywhere."""
+def restore_default_teacher_passwords():
+    """ONE-TIME repair: an earlier version replaced the teachers' starting passwords with random ones. This puts every teacher back
+    on grade<N> once (they are then asked to choose their own at first sign-in). It is recorded in app_meta and never runs again,
+    so after that nothing in the app changes a teacher's password except the teacher."""
+    if db.session.get(AppMeta, "teacher_pw_restore"): return
     for t in User.query.filter_by(is_super=True).all():
-        if check_password_hash(t.password_hash, f"grade{t.grade}"):
-            t.password_hash = generate_password_hash(_initial_teacher_password())
+        t.password_hash = generate_password_hash(f"grade{t.grade}")
+    db.session.add(AppMeta(key="teacher_pw_restore", value="done"))
     db.session.commit()
 
 
@@ -301,7 +296,7 @@ def _init_signature():
     """Changes whenever the models, the question bank or the seed settings change (so it needs no manual version number)."""
     cols = ";".join(f"{t.name}:{','.join(c.name for c in t.columns)}" for t in sorted(db.metadata.sorted_tables, key=lambda t: t.name))
     with open(os.path.join(BASE, "question_bank.py"), "rb") as f: bank = hashlib.md5(f.read()).hexdigest()
-    return hashlib.md5(f"{cols}|{bank}|{SUPERUSERS}|{GRADE_TABLES}|{MAX_SECOND_NUMBER}|revoke-defaults-v1".encode()).hexdigest()
+    return hashlib.md5(f"{cols}|{bank}|{SUPERUSERS}|{GRADE_TABLES}|{MAX_SECOND_NUMBER}|restore-defaults-v1".encode()).hexdigest()
 
 
 def init_database():
@@ -322,7 +317,7 @@ def init_database():
         migrate_columns(eng)
     finally:
         if eng is not db.engine: eng.dispose()
-    seed(); seed_mult(); seed_supers(); revoke_default_teacher_passwords()
+    seed(); seed_mult(); seed_supers(); restore_default_teacher_passwords()
     row = db.session.get(AppMeta, "init_signature")
     if row: row.value = sig
     else: db.session.add(AppMeta(key="init_signature", value=sig))
@@ -826,7 +821,7 @@ def login():
         usr = User.query.filter((func.lower(User.username) == ident) | (User.email == ident)).first()
         if usr and check_password_hash(usr.password_hash, request.form.get("password", "")):
             LoginFailure.query.filter_by(username=key, ip=ip).delete()
-            if app.config.get("FORCE_TEACHER_PASSWORD_CHANGE", True) and usr.is_super and os.environ.get("TEACHER_INITIAL_PASSWORD") and request.form.get("password", "") == os.environ["TEACHER_INITIAL_PASSWORD"]:   # the shared starting password: make them choose their own now
+            if app.config.get("FORCE_TEACHER_PASSWORD_CHANGE", True) and usr.is_super and request.form.get("password", "") == f"grade{usr.grade}":   # the public starting password: make them choose their own now
                 usr.must_change_password = True
             usr.last_login = datetime.utcnow(); db.session.commit()
             session.clear(); session["uid"] = usr.id

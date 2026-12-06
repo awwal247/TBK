@@ -5,7 +5,6 @@ sys.path.insert(0, os.path.dirname(HERE))
 _db = os.path.join(tempfile.mkdtemp(), "test.db")
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or "sqlite:///" + _db   # never touch the real database (set TEST_DATABASE_URL to run the suite on a scratch Postgres)
 os.environ.pop("POSTGRES_URL", None)
-os.environ["TEACHER_INITIAL_PASSWORD"] = "Start-Here-Teacher-1"   # starting password the seeded teachers get in tests
 
 import app as appmod  # noqa: E402
 
