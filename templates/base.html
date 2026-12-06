@@ -3,19 +3,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101419">
 <title>{% block title %}60 Seconds of Fame{% endblock %}</title>
-<meta name="csrf-token" content="{{ csrf_token() }}">
-<link rel="manifest" href="{{ url_for('manifest') }}">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="60 Seconds">
-<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
-<link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-<script nonce="{{ csp_nonce() }}">document.documentElement.classList.add('js');(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.theme=t})()</script>
+<script>document.documentElement.classList.add('js');(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.dataset.theme=t;try{if(localStorage.getItem('dys')==='1')d.dataset.font='dys'}catch(e){}})()</script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
-{% from "_ui.html" import icon, brand with context %}
+{% from "_ui.html" import icon, brand, av with context %}
 {% include "_sprite.html" %}
 <a class="skip" href="#main">Skip to content</a>
+<div id="navbar" class="navbar" aria-hidden="true"></div>
 {% set ep = request.endpoint %}
 {% set sub = (request.view_args or {}).get('subject') %}
 <header class="top"><div class="wrap bar">
@@ -27,13 +22,11 @@
       <a href="{{ url_for('report') }}#students">Students</a>
       <a href="{{ url_for('report') }}#analytics">Analytics</a>
       <a href="{{ url_for('report') }}#export">Export</a>
-      <a href="{{ url_for('tools') }}" {% if ep in ('tools','classes','homework','homework_detail','announcements','year_end') or (ep and ep.startswith('admin_question')) %}aria-current="page"{% endif %}>Tools</a>
     {% else %}
       <a href="{{ url_for('dashboard') }}" {% if ep == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
-      {% if not user.archived %}<a href="{{ url_for('quiz', subject='math') }}" {% if sub == 'math' %}aria-current="page"{% endif %}>Mathematics</a>
+      <a href="{{ url_for('quiz', subject='math') }}" {% if sub == 'math' %}aria-current="page"{% endif %}>Mathematics</a>
       <a href="{{ url_for('quiz', subject='english') }}" {% if sub == 'english' %}aria-current="page"{% endif %}>English</a>
-      <a href="{{ url_for('quiz', subject='science') }}" {% if sub == 'science' %}aria-current="page"{% endif %}>Science</a>
-      <a href="{{ url_for('quiz', subject='mult') }}" {% if sub == 'mult' %}aria-current="page"{% endif %}>Multiplication</a>{% endif %}
+      <a href="{{ url_for('quiz', subject='mult') }}" {% if sub == 'mult' %}aria-current="page"{% endif %}>Multiplication</a>
       <a href="{{ url_for('leaderboard') }}" {% if ep == 'leaderboard' %}aria-current="page"{% endif %}>Leaderboard</a>
       <a href="{{ url_for('results') }}" {% if ep == 'results' %}aria-current="page"{% endif %}>My Results</a>
     {% endif %}
@@ -42,7 +35,7 @@
   <div class="hdr-tools">
     <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch theme">{{ icon('sun', 'ic-sun') }}{{ icon('moon', 'ic-moon') }}</button>
     {% if user %}
-    <a class="chip-user" href="{{ url_for('profile') }}" aria-label="Profile: {{ user.username }}"><span class="av" aria-hidden="true">{{ user.username[:1]|upper }}</span><span class="nm">{{ user.username }}</span></a>
+    <a class="chip-user" href="{{ url_for('profile') }}" aria-label="Profile: {{ user.username }}">{{ av(user.avatar, user.username) }}<span class="nm">{{ user.username }}</span></a>
     {% endif %}
   </div>
 </div></header>
@@ -57,11 +50,11 @@
     <a href="{{ url_for('report') }}" {% if ep in ('report', 'report_student') %}aria-current="page"{% endif %}>{{ icon('table') }}<span>Reports</span></a>
     <a href="{{ url_for('report') }}#students">{{ icon('users') }}<span>Students</span></a>
     <a href="{{ url_for('report') }}#analytics">{{ icon('bars') }}<span>Analytics</span></a>
-    <a href="{{ url_for('tools') }}" {% if ep in ('tools','classes','homework','homework_detail','announcements','year_end') %}aria-current="page"{% endif %}>{{ icon('edit') }}<span>Tools</span></a>
+    <a href="{{ url_for('report') }}#export">{{ icon('download') }}<span>Export</span></a>
     <a href="{{ url_for('profile') }}" {% if ep == 'profile' %}aria-current="page"{% endif %}>{{ icon('user') }}<span>Profile</span></a>
   {% else %}
     <a href="{{ url_for('dashboard') }}" {% if ep == 'dashboard' %}aria-current="page"{% endif %}>{{ icon('home') }}<span>Home</span></a>
-    {% if not user.archived %}<a href="{{ url_for('dashboard') }}#play" {% if ep == 'quiz' %}aria-current="page"{% endif %}>{{ icon('play') }}<span>Play</span></a>{% endif %}
+    <a href="{{ url_for('dashboard') }}#play" {% if ep == 'quiz' %}aria-current="page"{% endif %}>{{ icon('play') }}<span>Play</span></a>
     <a href="{{ url_for('leaderboard') }}" {% if ep == 'leaderboard' %}aria-current="page"{% endif %}>{{ icon('bars') }}<span>Ranks</span></a>
     <a href="{{ url_for('results') }}" {% if ep == 'results' %}aria-current="page"{% endif %}>{{ icon('list') }}<span>Results</span></a>
     <a href="{{ url_for('profile') }}" {% if ep == 'profile' %}aria-current="page"{% endif %}>{{ icon('user') }}<span>Profile</span></a>
@@ -75,5 +68,4 @@
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 {% block scripts %}{% endblock %}
-<script nonce="{{ csp_nonce() }}">if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})</script>
 </body></html>

@@ -23,18 +23,48 @@
     renderTrack();
   }
 
-  async function load() {
+  // The questions load while the 3-2-1 countdown plays, so "Go" starts the test with no wait.
+  function fetchQs() {
+    return fetch(`/api/questions/${subject}`).then(async r => {
+      if (r.status === 401) return { auth: true };
+      if (!r.ok) return { fail: true };
+      return { qs: (await r.json()).questions };
+    }).catch(() => ({ fail: true }));
+  }
+  async function begin(pending) {
     $("qerr").hidden = true; $("qskel").hidden = false; $("qtext").hidden = true; $("opts").innerHTML = "";
-    let r;
-    try { r = await fetch(`/api/questions/${subject}`); } catch (e) { r = null; }
-    if (r && r.status === 401) { location.href = "/login"; return; }
-    if (!r || !r.ok) { $("qskel").hidden = true; $("qerr").hidden = false; return; }
-    qs = (await r.json()).questions;
+    const r = await pending;
+    if (done) return;
+    if (r.auth) { location.href = "/login"; return; }
+    if (r.fail || !r.qs) { $("qskel").hidden = true; $("qerr").hidden = false; return; }
+    qs = r.qs;
     $("qskel").hidden = true; $("qtext").hidden = false;
+    fetch("/api/quiz/begin", { method: "POST", keepalive: true }).catch(() => {});   // the server's clock starts at "Go"
     t0 = Date.now(); show(); timer = setInterval(tick, 100);
   }
-  $("startBtn").onclick = () => { $("startBtn").disabled = true; enterFocus(); load(); };
-  $("retryBtn").onclick = load;
+  function countdown() {
+    const box = $("cd"), n = $("cdn"), steps = ["3", "2", "1", "Go!"];
+    box.hidden = false;
+    return new Promise(resolve => {
+      let k = 0;
+      const next = () => {
+        if (done || k >= steps.length) { box.hidden = true; return resolve(); }
+        const last = k === steps.length - 1;
+        n.textContent = steps[k]; n.classList.toggle("go", last);
+        n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop");
+        say(last ? "Go" : (k === 0 ? "Get ready. 3" : steps[k]));
+        k++; setTimeout(next, last ? 450 : 850);
+      };
+      next();
+    });
+  }
+  $("startBtn").onclick = async () => {
+    $("startBtn").disabled = true; enterFocus();
+    const pending = fetchQs();
+    await countdown();
+    begin(pending);
+  };
+  $("retryBtn").onclick = () => begin(fetchQs());
 
   // ----- timer
   function setState(left) {
@@ -98,7 +128,7 @@
     $("saveTitle").textContent = "Time."; $("saveText").textContent = "Saving your results…";
     try {
       const r = await fetch("/api/submit", { method: "POST",
-        headers: { "Content-Type": "application/json", "X-CSRF-Token": document.querySelector('meta[name=csrf-token]')?.content || "" }, body: JSON.stringify({ answers }) });
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers }) });
       const d = await r.json();
       if (!d.attempt_id) throw new Error(d.error || "not saved");
       location.href = `/attempt/${d.attempt_id}`;

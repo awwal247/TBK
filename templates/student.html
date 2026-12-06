@@ -7,35 +7,19 @@
   <div>
     <p class="eyebrow">Grade {{ grade }} · Student</p>
     <h1>{{ st.user.username }}</h1>
-    <p class="muted lede">{{ st.user.email }} · joined {{ st.user.created_at.strftime('%d %b %Y') }} · {{ st.attempts }} test{{ 's' if st.attempts != 1 }}</p>
+    <p class="muted lede">{{ st.user.email }} · joined {{ st.user.created_at.strftime('%d %b %Y') }} · {{ st.attempts }} test{{ 's' if st.attempts != 1 }}{% if st.inactive %} <span class="idle">{{ 'Never played' if st.never else 'Inactive ' ~ st.idle_days ~ ' days' }}</span>{% endif %}</p>
   </div>
   <div class="btn-row">
     <a class="btn btn-quiet" href="{{ url_for('report_student_pdf', uid=st.user.id) }}">{{ icon('file') }}PDF for this student</a>
     <form method="post" action="{{ url_for('clear_student_data', uid=st.user.id) }}" data-confirm data-title="Clear data for {{ st.user.username }}?"
-          data-text="This permanently deletes all {{ st.attempts }} test{{ 's' if st.attempts != 1 }} and answers for {{ st.user.username }}. The account stays. Download the PDF or CSV first if you need a copy. This can't be undone." data-label="Delete their data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          data-text="This permanently deletes all {{ st.attempts }} test{{ 's' if st.attempts != 1 }} and answers for {{ st.user.username }}. The account stays. Download the PDF or CSV first if you need a copy. This can't be undone." data-label="Delete their data">
       <input type="hidden" name="confirm" value="">
       <button class="btn btn-danger-quiet" type="submit" {% if not st.attempts %}disabled{% endif %}>{{ icon('trash') }}Clear data</button>
     </form>
     <form method="post" action="{{ url_for('delete_student', uid=st.user.id) }}" data-confirm data-title="Remove {{ st.user.username }}?"
-          data-text="This permanently deletes the account {{ st.user.username }} ({{ st.user.email }}){% if st.attempts %} with {{ st.attempts }} test{{ 's' if st.attempts != 1 }} and all answers{% endif %}. This can't be undone." data-label="Remove account"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          data-text="This permanently deletes the account {{ st.user.username }} ({{ st.user.email }}){% if st.attempts %} with {{ st.attempts }} test{{ 's' if st.attempts != 1 }} and all answers{% endif %}. This can't be undone." data-label="Remove account">
       <input type="hidden" name="confirm" value="">
       <button class="btn btn-danger-quiet" type="submit">{{ icon('trash') }}Remove account</button>
-    </form>
-  </div>
-</section>
-
-<section class="reveal teacher-actions" aria-labelledby="ta-h">
-  <div class="sec-head"><h2 id="ta-h">Teacher actions</h2></div>
-  <div class="split">
-    <form method="post" action="{{ url_for('reset_student_password', uid=st.user.id) }}" class="form" data-confirm data-title="Reset password for {{ st.user.username }}?" data-text="They will be signed in with the temporary password and asked to choose a new one. Their old password stops working." data-label="Reset password"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="confirm" value="">
-      <div class="field"><label for="tp">Temporary password</label><input id="tp" name="password" minlength="6" placeholder="Leave empty to generate one" autocomplete="off"><span class="hint">For pupils who forgot it or signed up with a wrong email.</span></div>
-      <button class="btn btn-quiet" type="submit">{{ icon('lock') }}Issue temporary password</button>
-    </form>
-    <form method="get" action="{{ url_for('report_card_pdf', uid=st.user.id) }}" target="_blank" class="form">
-      <div class="field"><label for="rd">Report card period</label><select id="rd" name="days"><option value="">All time</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>
-      <div class="field"><label for="rc">Teacher's comment</label><textarea id="rc" name="comment" rows="3" maxlength="600" placeholder="Optional note for the parent"></textarea></div>
-      <button class="btn btn-quiet" type="submit">{{ icon('file') }}Print report card (PDF)</button>
     </form>
   </div>
 </section>
@@ -79,12 +63,6 @@
   {% else %}{{ empty('No multiplication tests yet', 'Accuracy for each times table appears after the first multiplication test.') }}{% endif %}
 </section>
 
-<section class="reveal" aria-labelledby="wt-h">
-  <div class="sec-head"><h2 id="wt-h">Weak topics</h2><p class="muted">Under {{ 70 }}% after 4+ answers, tests and practice combined</p></div>
-  {% if st.weak_topics %}<ul class="weak-list">{% for w in st.weak_topics %}<li><span><b>{{ w.category|capitalize }}</b><small>{{ LABELS[w.subject] }} · {{ w.acc }}% from {{ w.n }} answers</small></span></li>{% endfor %}</ul>
-  {% else %}{{ empty('No weak topics', 'Topics with low accuracy will be listed here once the pupil has answered enough questions.') }}{% endif %}
-</section>
-
 <section class="reveal" aria-labelledby="miss-h">
   <div class="sec-head"><h2 id="miss-h">Most missed questions</h2></div>
   {% if missed %}
@@ -102,7 +80,7 @@
     <h3 id="rm-h">Remove this account</h3>
     <p class="muted small">For accounts you don't recognise. This deletes the account{% if st.attempts %}, its {{ st.attempts }} test{{ 's' if st.attempts != 1 }} and every answer{% endif %}. The person would need to register again. This can't be undone.</p>
     <form method="post" action="{{ url_for('delete_student', uid=st.user.id) }}" data-confirm data-title="Remove {{ st.user.username }}?"
-          data-text="This permanently deletes the account {{ st.user.username }} ({{ st.user.email }}){% if st.attempts %} with {{ st.attempts }} test{{ 's' if st.attempts != 1 }} and all answers{% endif %}. This can't be undone." data-label="Remove account"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          data-text="This permanently deletes the account {{ st.user.username }} ({{ st.user.email }}){% if st.attempts %} with {{ st.attempts }} test{{ 's' if st.attempts != 1 }} and all answers{% endif %}. This can't be undone." data-label="Remove account">
       <input type="hidden" name="confirm" value="">
       <button class="btn btn-danger-quiet btn-sm" type="submit">{{ icon('trash') }}Remove account</button>
     </form>
