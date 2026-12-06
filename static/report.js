@@ -14,7 +14,7 @@
   // ---------- filters: apply on change, close on outside click / Escape
   const filters = $(".filters");
   if (filters) {
-    $$("select, input[type=checkbox]", filters).forEach(s => s.addEventListener("change", () => s.form.submit()));
+    $$("select", filters).forEach(s => s.addEventListener("change", () => s.form.submit()));
     document.addEventListener("click", e => { if (filters.open && !filters.contains(e.target)) filters.open = false; });
     filters.addEventListener("keydown", e => { if (e.key === "Escape") { filters.open = false; $("summary", filters).focus(); } });
   }
@@ -78,7 +78,7 @@
     body.innerHTML = `
       <dl class="kv tight"><div><dt>Username</dt><dd>${esc(d.username)}</dd></div><div><dt>Email</dt><dd>${esc(d.email)}</dd></div>
         <div><dt>Grade</dt><dd>${esc(d.grade)}</dd></div><div><dt>Joined</dt><dd>${esc(day(d.joined))}</dd></div>
-        <div><dt>Tests</dt><dd>${esc(d.attempts)}</dd></div><div><dt>Last active</dt><dd>${d.last ? esc(day(d.last)) : "–"}${d.inactive ? ` <span class="idle">${d.never ? "Never played" : esc("Inactive " + d.idle_days + " days")}</span>` : ""}</dd></div></dl>
+        <div><dt>Tests</dt><dd>${esc(d.attempts)}</dd></div><div><dt>Last active</dt><dd>${d.last ? esc(day(d.last)) : "–"}</dd></div></dl>
       <h3>Summary</h3>
       <table class="plain"><thead><tr><th scope="col">Subject</th><th scope="col">Best</th><th scope="col">Avg</th><th scope="col">Acc.</th><th scope="col">Tests</th></tr></thead><tbody>${rows}</tbody></table>
       ${weak}<h3>Recent tests</h3>${recent}`;

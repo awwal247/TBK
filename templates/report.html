@@ -19,7 +19,7 @@
   </div>
 </section>
 
-{% if overview.students %}
+{% if rows %}
 <section class="reveal" aria-label="Overview">
   <dl class="metrics">
     <div><dt>Students</dt><dd>{{ overview.students }}</dd><small>{{ overview.active }} with tests{% if rng != 'all' %} · {{ rlabel|lower }}{% endif %}</small></div>
@@ -32,19 +32,6 @@
   </table>
 </section>
 
-{% if idle_rows %}
-<section id="inactive" class="idle-box reveal" aria-labelledby="idle-h">
-  <div class="sec-head"><h2 id="idle-h">Needs a nudge</h2>
-    <a class="link" href="{{ url_for('report', inactive=1, range=rng if rng != 'all' else None, subject=subj or None) }}#students">Show only these {{ idle_rows|length }}</a></div>
-  <p class="muted small">{{ idle_rows|length }} student{{ 's' if idle_rows|length != 1 }} with no test in {{ idle_limit }}+ days (or none since signing up).</p>
-  <ul class="idle-list">
-    {% for r in idle_rows[:8] %}<li><button type="button" class="name" data-student="{{ r.user.id }}">{{ r.user.username }}</button>
-      <span class="idle">{{ 'Never played' if r.never else r.idle_days ~ ' days ago' }}</span></li>{% endfor %}
-  </ul>
-  {% if idle_rows|length > 8 %}<p class="fine">And {{ idle_rows|length - 8 }} more. Use "Show only these" to see everyone.</p>{% endif %}
-</section>
-{% endif %}
-
 <section id="analytics" class="reveal" aria-labelledby="heat-h">
   <div class="sec-head">
     <h2 id="heat-h">Performance heatmap</h2>
@@ -55,7 +42,7 @@
   </div>
   <p class="fine top">Accuracy (% of answers correct) · {{ rlabel }}. A dash means no answers yet.</p>
 
-  {% if rows %}<div data-view-panel="subjects">
+  <div data-view-panel="subjects">
     <table class="heat">
       <thead><tr><th scope="col" class="hn">Student</th>{% for k in shown %}<th scope="col">{{ LABELS[k] }}</th>{% endfor %}</tr></thead>
       <tbody>{% for r in rows %}<tr><th scope="row" class="hn"><button type="button" class="name" data-student="{{ r.user.id }}">{{ r.user.username }}</button></th>
@@ -68,7 +55,7 @@
       <tbody>{% for r in rows %}<tr><th scope="row" class="hn"><button type="button" class="name" data-student="{{ r.user.id }}">{{ r.user.username }}</button></th>
         {% for t in tables %}{% set d = r.tables.get(t) %}<td class="hc {{ heat_band(d.acc, d.n) if d else 'none' }}" title="{{ r.user.username }}, ×{{ t }}: {{ d.acc ~ '% from ' ~ d.n ~ ' answers' if d else 'no answers' }}">{{ d.acc if d else '–' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
     </table>
-  </div>{% else %}<p class="muted">No students match this filter.</p>{% endif %}
+  </div>
   <ul class="legend" aria-label="Heatmap legend">
     <li><i class="sw h4"></i>85% and above</li><li><i class="sw h3"></i>70–84%</li><li><i class="sw h2"></i>50–69%</li><li><i class="sw h1"></i>Below 50%</li><li><i class="sw none"></i>No data</li>
   </ul>
@@ -76,9 +63,9 @@
 {% endif %}
 
 <section id="students" class="reveal" aria-labelledby="stu-h">
-  <div class="sec-head"><h2 id="stu-h">Students</h2><p class="muted">{{ rows|length }}{% if only_idle %} of {{ overview.students }}{% endif %} in Grade {{ grade }}</p></div>
+  <div class="sec-head"><h2 id="stu-h">Students</h2><p class="muted">{{ rows|length }} in Grade {{ grade }}</p></div>
 
-  {% if overview.students %}
+  {% if rows %}
   <div class="toolbar">
     <div class="search" role="search">
       {{ icon('search') }}
@@ -92,24 +79,22 @@
       <form method="get" action="{{ url_for('report') }}#students" class="filter-pop">
         <div class="field"><label for="f-sub">Subject</label><select id="f-sub" name="subject"><option value="">All subjects</option>{% for k in SUBJECTS %}<option value="{{ k }}" {% if k == subj %}selected{% endif %}>{{ LABELS[k] }}</option>{% endfor %}</select></div>
         <div class="field"><label for="f-rng">Date range</label><select id="f-rng" name="range">{% for k, v in ranges.items() %}<option value="{{ k }}" {% if k == rng %}selected{% endif %}>{{ v[0] }}</option>{% endfor %}</select></div>
-        <label class="check"><input type="checkbox" name="inactive" value="1" {% if only_idle %}checked{% endif %}>Inactive only ({{ idle_limit }}+ days)</label>
         <div class="btn-row"><button class="btn btn-sm" type="submit">Apply</button><a class="btn btn-quiet btn-sm" href="{{ url_for('report') }}#students">Reset</a></div>
       </form>
     </details>
     {% if nfilters %}<div class="chips">
-      {% if subj %}<a class="chip" href="{{ url_for('report', range=rng if rng != 'all' else None, inactive=1 if only_idle else None) }}#students" aria-label="Remove subject filter: {{ LABELS[subj] }}">{{ LABELS[subj] }}{{ icon('x') }}</a>{% endif %}
-      {% if rng != 'all' %}<a class="chip" href="{{ url_for('report', subject=subj or None, inactive=1 if only_idle else None) }}#students" aria-label="Remove date filter: {{ rlabel }}">{{ rlabel }}{{ icon('x') }}</a>{% endif %}
-      {% if only_idle %}<a class="chip" href="{{ url_for('report', subject=subj or None, range=rng if rng != 'all' else None) }}#students" aria-label="Remove inactive filter">Inactive only{{ icon('x') }}</a>{% endif %}
+      {% if subj %}<a class="chip" href="{{ url_for('report', range=rng if rng != 'all' else None) }}#students" aria-label="Remove subject filter: {{ LABELS[subj] }}">{{ LABELS[subj] }}{{ icon('x') }}</a>{% endif %}
+      {% if rng != 'all' %}<a class="chip" href="{{ url_for('report', subject=subj or None) }}#students" aria-label="Remove date filter: {{ rlabel }}">{{ rlabel }}{{ icon('x') }}</a>{% endif %}
     </div>{% endif %}
   </div>
 
-  {% if rows %}<table class="stu">
+  <table class="stu">
     <thead><tr><th scope="col">Student</th><th scope="col">Tests</th>
       {% for k in shown %}<th scope="col">{{ LABELS[k] }}<small>Best · Avg · Acc</small></th>{% endfor %}
       {% if not subj or subj == 'mult' %}<th scope="col">Needs practice</th>{% endif %}<th scope="col">Last active</th><th scope="col"><span class="sr-only">Full report</span></th></tr></thead>
     <tbody>
     {% for r in rows %}<tr>
-      <th scope="row"><button type="button" class="name" data-student="{{ r.user.id }}">{{ r.user.username }}</button>{% if r.inactive %}<span class="idle">{{ 'Never played' if r.never else 'Inactive ' ~ r.idle_days ~ 'd' }}</span>{% endif %}</th>
+      <th scope="row"><button type="button" class="name" data-student="{{ r.user.id }}">{{ r.user.username }}</button></th>
       <td data-label="Tests">{{ r.attempts }}</td>
       {% for k in shown %}{% set d = r.subjects[k] %}<td data-label="{{ LABELS[k] }}">{% if d.count %}<b>{{ d.best }}</b> · {{ d.avg }} · {{ d.acc }}%{% else %}<span class="muted">No tests</span>{% endif %}</td>{% endfor %}
       {% if not subj or subj == 'mult' %}<td data-label="Needs practice">{% for t in r.weak %}<span class="pill">×{{ t }}</span>{% else %}<span class="muted">–</span>{% endfor %}</td>{% endif %}
@@ -117,7 +102,7 @@
       <td class="row-go"><a class="link" href="{{ url_for('report_student', uid=r.user.id) }}">Full report<span class="sr-only"> for {{ r.user.username }}</span></a></td>
     </tr>{% endfor %}
     </tbody>
-  </table>{% else %}<p class="muted">No students match this filter.</p>{% endif %}
+  </table>
   {% else %}
   {{ empty('No students yet', 'Students who sign up for Grade ' ~ grade ~ ' will appear here once they register.') }}
   {% endif %}

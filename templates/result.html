@@ -10,17 +10,9 @@
 <section class="res-hero">
   <div>
     <p class="eyebrow">{{ icon(ICONS[att.subject]) }}{{ LABELS[att.subject] }} · <time datetime="{{ att.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}" data-local>{{ att.created_at.strftime('%d %b, %H:%M') }} UTC</time></p>
-    <div class="score-fig"><span class="score" aria-hidden="true"{% if mine and fresh %} data-count="{{ att.score }}"{% endif %}>{{ att.score }}</span><span class="sr-only">{{ att.score }}</span><span class="of">correct</span></div>
-    {% if is_pb %}<p class="pb{{ ' big' if mine and fresh }}">{{ icon('trend') }}New personal best<span>previous {{ prev_best }}</span></p>
+    <div class="score-fig"><span class="score">{{ att.score }}</span><span class="of">correct</span></div>
+    {% if is_pb %}<p class="pb">{{ icon('trend') }}New personal best<span>previous {{ prev_best }}</span></p>
     {% elif first %}<p class="pb quiet">First recorded {{ LABELS[att.subject] }} test</p>{% endif %}
-    {% if mine and fresh %}
-    <ul class="gain" aria-label="Rewards from this test">
-      <li class="gain-xp">+{{ xp_gain }} XP</li>
-      {% if perfect %}<li class="gain-perfect">{{ icon('target') }}Perfect score</li>{% endif %}
-      <li class="gain-goal{{ ' met' if goal.met }}">{{ icon('check' if goal.met else 'target') }}Daily goal {{ [goal.done, goal.goal]|min }}/{{ goal.goal }}{% if goal.met %} · done{% endif %}</li>
-    </ul>
-    {% if level_up %}<p class="lvlup" role="status">{{ icon('crown') }}<span>Level up! You are now <b>Level {{ level.level }} · {{ level.name }}</b></span></p>{% endif %}
-    {% endif %}
   </div>
   <dl class="res-stats">
     <div><dt>Answered</dt><dd>{{ att.attempted }}</dd></div>
@@ -29,11 +21,14 @@
     <div><dt>Per answer</dt><dd>{% if avg_sec %}{{ avg_sec }}<small>s</small>{% else %}–{% endif %}</dd></div>
   </dl>
 </section>
+<p class="cheer" role="status">{{ cheer }}</p>
+{% if weak and not user.archived %}<p class="summary">Worth another look: {% for w in weak %}<span class="pill">{{ w.category }}</span>{% endfor %} <a class="link" href="{{ url_for('practice', subject=att.subject) }}">Practise now</a></p>{% endif %}
 <p class="summary">{{ n_wrong }} incorrect · {{ LABELS[att.subject] }} average {{ subj_avg }} · previous best {{ prev_best if prev_best is not none else 'none yet' }}</p>
 
 <div class="btn-row res-actions">
   {% if mine %}
-  <a class="btn" href="{{ url_for('quiz', subject=att.subject) }}">{{ icon('play') }}Play again</a>
+  {% if not user.archived %}<a class="btn" href="{{ url_for('quiz', subject=att.subject) }}">{{ icon('play') }}Play again</a>
+  <a class="btn btn-quiet" href="{{ url_for('practice', subject=att.subject) }}">Practice mode</a>{% endif %}
   <a class="btn btn-quiet" href="{{ url_for('results') }}">{{ icon('list') }}Results history</a>
   <a class="btn btn-quiet" href="{{ url_for('leaderboard', subject=att.subject) }}">{{ icon('bars') }}Leaderboard</a>
   <a class="btn btn-quiet" href="{{ url_for('dashboard') }}">{{ icon('home') }}Dashboard</a>
@@ -60,7 +55,6 @@
       {% if not r.is_correct %}<div class="rv-c"><span class="lbl">Correct answer</span><b>{{ r.question.answer }}</b></div>{% endif %}
     </li>{% endfor %}
   </ol>
-  {% else %}{{ empty('No answers recorded', 'The timer ran out before any question was answered.', url_for('quiz', subject=att.subject) if mine else None, 'Play again') }}{% endif %}
+  {% else %}{{ empty('No answers recorded', 'The timer ran out before any question was answered.', url_for('quiz', subject=att.subject) if mine and not user.archived else None, 'Play again') }}{% endif %}
 </section>
 {% endblock %}
-{% block scripts %}{% if mine and fresh %}{% if celebrate %}<canvas id="confetti" class="confetti" aria-hidden="true"></canvas>{% endif %}<script src="{{ url_for('static', filename='result.js') }}" defer></script>{% endif %}{% endblock %}

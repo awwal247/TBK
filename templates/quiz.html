@@ -11,7 +11,7 @@
     <h1>{{ seconds }} seconds.<br>As many as you can.</h1>
     <ul class="rules">
       <li>Tap an answer and the next question appears straight away.</li>
-      <li>A 3-2-1 countdown plays first. The timer starts on <b>Go</b>.</li>
+      <li>The timer starts when the first question loads.</li>
       {% if subject == 'mult' %}<li>Grade {{ user.grade }} tables: {{ tables|join(', ') }}.</li>{% endif %}
       <li>Your score is the number of correct answers.</li>
     </ul>
@@ -22,10 +22,6 @@
   </section>
 
   <section id="game" class="stage" hidden aria-label="Test in progress">
-    <div id="cd" class="cd" hidden>
-      <p class="cd-lbl">Get ready</p>
-      <div id="cdn" class="cd-n" aria-hidden="true">3</div>
-    </div>
     <div class="stage-top">
       <button type="button" class="icon-btn" id="exitBtn" aria-label="Leave test">{{ icon('x') }}</button>
       <span class="stage-sub">{{ LABELS[subject] }}</span>
