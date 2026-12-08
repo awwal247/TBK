@@ -3,3 +3,5 @@ __pycache__/
 sixty.db
 instance/
 .env
+.vercel
+.env*

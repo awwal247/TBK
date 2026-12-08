@@ -252,13 +252,23 @@ def seed():
     An empty grade/subject gets its whole set. A grade/subject that already has questions only gets topics it is missing
     (for example new reading questions), so a teacher's edits and hidden questions are never overwritten or duplicated.
     Older ungraded questions stay so past attempts still show, but are never served."""
+    todo = []
     for subject in BANK_SUBJECTS:
         for g in GRADES:
             have = {r[0] for r in db.session.query(Question.category).filter_by(subject=subject, grade=g).distinct()}
             rows = [dict(subject=subject, grade=g, category=q["category"], text=q["text"],
                          options=json.dumps(q["options"], ensure_ascii=False), answer=q["answer"])
                     for q in get_questions(g, subject) if q["category"] not in have]
-            if rows: db.session.execute(insert(Question), rows)   # one bulk insert: fast enough for a serverless cold start
+            todo += rows
+    if todo:
+        if RLS_ON and ADMIN_URI:
+            # the restricted app role has no policy to add questions in 'system' mode, so the owner connection does the bulk insert
+            eng = create_engine(ADMIN_URI, connect_args={"prepare_threshold": None})
+            try:
+                with eng.begin() as conn: conn.execute(insert(Question), todo)
+            finally: eng.dispose()
+        else:
+            db.session.execute(insert(Question), todo)   # one bulk insert: fast enough for a serverless cold start
     db.session.commit()
 
 
@@ -311,7 +321,7 @@ def init_database():
         if row and row.value == sig: return
     except Exception:
         db.session.rollback()   # first run or an older database without the meta table: do the full set-up below
-    eng = create_engine(ADMIN_URI) if ADMIN_URI else db.engine   # table changes need the owner connection when RLS is on
+    eng = create_engine(ADMIN_URI, connect_args={"prepare_threshold": None}) if ADMIN_URI else db.engine   # table changes need the owner connection when RLS is on
     try:
         insp = inspect(eng)
         if insp.has_table("user") and "grade" not in [c["name"] for c in insp.get_columns("user")]:

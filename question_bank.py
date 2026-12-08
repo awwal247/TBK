@@ -2522,7 +2522,7 @@ Water becomes ice when it is ___.|frozen|boiled|heated|dried
 Liquid water changes to gas by ___.|evaporation|freezing|melting|rusting
 We use a measuring ___ to measure liquids.|cylinder|ruler|clock|bag
 """)
-    b.rows('plants and animals as living things', """
+    b.rows('plants and animals', """
 Living things grow, breathe, feed, move and ___.|reproduce|rust|melt|float
 Plants make their own food by ___.|photosynthesis|digestion|erosion|evaporation
 Cows give us ___.|milk|cotton|salt|metal
