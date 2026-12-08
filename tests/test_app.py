@@ -670,3 +670,27 @@ def test_database_failure_during_a_request_shows_a_friendly_page_not_a_crash(cli
         assert r.status_code in (500, 503) and b"<html" in r.data     # a normal error page, not an unhandled crash
     finally:
         mod.app.testing = True; mod.DB_STATE["ready"] = True
+
+
+def test_xp_ranking_class_grade_school_and_classes(client, mod):
+    with mod.app.app_context():
+        cl = mod.Classroom(name="Gold", code="GOLD1234", grade=3); mod.db.session.add(cl); mod.db.session.commit(); cid = cl.id
+        mk = lambda n, g, c: mod.User(username=n, email=n + "@x.com", grade=g, is_super=False, password_hash="x", class_id=c)
+        a, b, c5 = mk("xpa", 3, cid), mk("xpb", 3, cid), mk("xpc", 5, None)
+        mod.db.session.add_all([a, b, c5]); mod.db.session.commit()
+        mod.db.session.add_all([mod.Attempt(user_id=a.id, subject="math", score=10, attempted=10),
+                                mod.Attempt(user_id=b.id, subject="math", score=2, attempted=4),
+                                mod.Attempt(user_id=c5.id, subject="math", score=20, attempted=20)])
+        mod.db.session.commit()
+        rows = mod.xp_board()
+        by = {r["name"]: r for r in rows}
+        assert by["xpc"]["xp"] == 205 and by["xpc"]["rank"] < by["xpa"]["rank"] < by["xpb"]["rank"] and by["xpa"]["xp"] == 105
+    register(client, "xpme", 3)
+    assert b"xpc" in client.get("/ranking?scope=school").data       # whole school shows other grades
+    g3 = client.get("/ranking?scope=grade").data
+    assert b"xpa" in g3 and b"xpc" not in g3                         # grade view stays in the grade
+    assert b"Gold" in client.get("/ranking?scope=classes").data
+    assert client.get("/ranking").status_code == 200
+    client.get("/logout"); teacher(client)
+    assert client.get("/ranking?scope=school").status_code == 200 and b"Gold" in client.get("/ranking?scope=classes").data
+    assert b"xpa" in client.get("/ranking?scope=class&class_id=" + str(cid)).data

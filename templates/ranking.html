@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, empty, av with context %}
+{% block title %}XP ranking · 60 Seconds of Fame{% endblock %}
+{% block body %}
+<section class="page-head">
+  <div><p class="eyebrow">Scoreboard</p><h1>XP ranking</h1>
+  <p class="muted lede">
+    {% if scope == 'class' %}Pupils in {{ class_name or 'your class' }}, ranked by total XP.
+    {% elif scope == 'grade' %}Every pupil in Grade {{ user.grade }}, ranked by total XP.
+    {% elif scope == 'school' %}Every pupil in the whole school, from Grade 1 to Grade 5, ranked by total XP.
+    {% else %}Classes ranked by the average XP of their pupils.{% endif %}
+    XP comes from tests, practice and the question of the day.</p></div>
+</section>
+
+<div class="controls">
+  <nav class="segmented" aria-label="Ranking type">
+    {% if has_class %}<a href="{{ url_for('ranking', scope='class', class_id=cid if user.is_super) }}" {% if scope == 'class' %}class="on" aria-current="page"{% endif %}>My class</a>{% endif %}
+    <a href="{{ url_for('ranking', scope='grade') }}" {% if scope == 'grade' %}class="on" aria-current="page"{% endif %}>Grade {{ user.grade }}</a>
+    <a href="{{ url_for('ranking', scope='school') }}" {% if scope == 'school' %}class="on" aria-current="page"{% endif %}>Whole school</a>
+    <a href="{{ url_for('ranking', scope='classes') }}" {% if scope == 'classes' %}class="on" aria-current="page"{% endif %}>Classes</a>
+  </nav>
+  <nav class="segmented" aria-label="Other rankings"><a href="{{ url_for('leaderboard') }}">Subject scores</a></nav>
+</div>
+{% if user.is_super and my_classes and scope in ('class', 'grade') %}
+<nav class="segmented" aria-label="Pick a class">
+  <a href="{{ url_for('ranking', scope='grade') }}" {% if scope == 'grade' %}class="on"{% endif %}>All Grade {{ user.grade }}</a>
+  {% for c in my_classes %}<a href="{{ url_for('ranking', scope='class', class_id=c.id) }}" {% if scope == 'class' and cid == c.id %}class="on" aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
+</nav>
+{% endif %}
+
+{% if scope == 'classes' %}
+  {% if class_rows %}
+  <ol class="board">
+    <li class="bhead" aria-hidden="true"><span>Rank</span><span>Class</span><span class="plays">Pupils</span><span class="best">Avg XP</span></li>
+    {% for c in class_rows %}<li class="brow {{ 'r' ~ c.rank if c.rank <= 3 }} {{ 'me' if user.class_id == c.id }}">
+      <span class="rank"><span class="sr-only">Rank </span>{{ c.rank }}</span>
+      <span class="who"><b>{{ c.name }}</b>{% if user.class_id == c.id %}<em class="tag">Yours</em>{% endif %}<small class="who-sub">Grade {{ c.grade }} · {{ c.pupils }} pupil{{ 's' if c.pupils != 1 }} · {{ c.total }} XP total</small></span>
+      <span class="plays">{{ c.pupils }} pupil{{ 's' if c.pupils != 1 }}</span>
+      <span class="best"><b>{{ c.avg }}</b></span>
+    </li>{% endfor %}
+  </ol>
+  <p class="fine">Average XP per pupil, so a small class can beat a big one.</p>
+  {% else %}{{ empty('No classes yet', 'Classes appear here once teachers make them and pupils join with the class code.') }}{% endif %}
+{% elif rows %}
+<ol class="podium" aria-label="Top {{ rows[:3]|length }}">
+  {% for r in rows[:3] %}{% set me = r.uid == user.id %}
+  <li class="pod p{{ loop.index }} r{{ r.rank }}{{ ' me' if me }}">
+    <span class="pod-who">
+      {% if r.rank == 1 %}<span class="pod-crown" aria-hidden="true">{{ icon('crown') }}</span>{% endif %}
+      {{ av(r.avatar, r.name, 'xl') }}
+      <b class="pod-name">{{ r.name }}</b>{% if me %}<em class="tag">You</em>{% endif %}
+      <span class="pod-score">{{ r.xp }}<small> XP</small></span>
+      <small class="pod-sub">{{ r.level }}{% if scope == 'school' %} · Grade {{ r.grade }}{% endif %}</small>
+    </span>
+    <span class="pod-step"><span class="rank"><span class="sr-only">Rank </span>{{ r.rank }}</span></span>
+  </li>{% endfor %}
+</ol>
+{% macro row(r, me) %}<li class="brow {{ 'me' if me }} {{ 'r' ~ r.rank if r.rank <= 3 }}">
+  <span class="rank"><span class="sr-only">Rank </span>{{ r.rank }}</span>
+  <span class="who">{{ av(r.avatar, r.name, 'sm') }}<b>{{ r.name }}</b>{% if me %}<em class="tag">You</em>{% endif %}<small class="who-sub">{{ r.level }} · Grade {{ r.grade }}{% if r.class_name %} · {{ r.class_name }}{% endif %}</small></span>
+  <span class="plays">Grade {{ r.grade }}</span>
+  <span class="best"><b>{{ r.xp }}</b></span>
+</li>{% endmacro %}
+{% if rows[3:] or mine %}
+<ol class="board">
+  <li class="bhead" aria-hidden="true"><span>Rank</span><span>Pupil</span><span class="plays">Grade</span><span class="best">XP</span></li>
+  {% for r in rows[3:] %}{{ row(r, r.uid == user.id) }}{% endfor %}
+  {% if mine %}<li class="gap" aria-hidden="true">···</li>{{ row(mine, true) }}{% endif %}
+</ol>
+{% endif %}
+<p class="fine">Showing the top {{ rows|length }} of {{ total }}.{% if mine_school and not user.is_super and scope != 'school' %} In the whole school you are #{{ mine_school.rank }} of {{ school_total }}.{% endif %}</p>
+{% else %}
+{{ empty('No XP yet', 'Nobody here has earned XP yet. Take a test or practise to get on the board.', url_for('dashboard') if not user.is_super else None, 'Go to dashboard') }}
+{% endif %}
+{% endblock %}

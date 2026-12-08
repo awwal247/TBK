@@ -28,6 +28,7 @@
       <a href="{{ url_for('report') }}#students">Students</a>
       <a href="{{ url_for('report') }}#analytics">Analytics</a>
       <a href="{{ url_for('report') }}#export">Export</a>
+      <a href="{{ url_for('ranking') }}" {% if ep == 'ranking' %}aria-current="page"{% endif %}>XP Ranking</a>
       <a href="{{ url_for('tools') }}" {% if ep in ('tools','classes','homework','homework_detail','announcements','year_end') or (ep and ep.startswith('admin_question')) %}aria-current="page"{% endif %}>Tools</a>
     {% else %}
       <a href="{{ url_for('dashboard') }}" {% if ep == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
@@ -36,6 +37,7 @@
       <a href="{{ url_for('quiz', subject='science') }}" {% if sub == 'science' %}aria-current="page"{% endif %}>Science</a>
       <a href="{{ url_for('quiz', subject='mult') }}" {% if sub == 'mult' %}aria-current="page"{% endif %}>Multiplication</a>{% endif %}
       <a href="{{ url_for('leaderboard') }}" {% if ep == 'leaderboard' %}aria-current="page"{% endif %}>Leaderboard</a>
+      <a href="{{ url_for('ranking') }}" {% if ep == 'ranking' %}aria-current="page"{% endif %}>XP Ranking</a>
       <a href="{{ url_for('results') }}" {% if ep == 'results' %}aria-current="page"{% endif %}>My Results</a>
     {% endif %}
   </nav>

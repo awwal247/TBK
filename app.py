@@ -1,5 +1,6 @@
 import click
 import re
+import contextvars
 import os, json, random, csv, io, time, string, secrets, hmac, hashlib, urllib.request
 from xml.sax.saxutils import escape as xml_escape
 from datetime import datetime, timedelta, date
@@ -309,10 +310,19 @@ def _init_signature():
     """Changes whenever the models, the question bank or the seed settings change (so it needs no manual version number)."""
     cols = ";".join(f"{t.name}:{','.join(c.name for c in t.columns)}" for t in sorted(db.metadata.sorted_tables, key=lambda t: t.name))
     with open(os.path.join(BASE, "question_bank.py"), "rb") as f: bank = hashlib.md5(f.read()).hexdigest()
-    return hashlib.md5(f"{cols}|{bank}|{SUPERUSERS}|{GRADE_TABLES}|{MAX_SECOND_NUMBER}|restore-defaults-v1".encode()).hexdigest()
+    return hashlib.md5(f"{cols}|{bank}|{SUPERUSERS}|{GRADE_TABLES}|{MAX_SECOND_NUMBER}|restore-defaults-v1|xp-rank-v1".encode()).hexdigest()
+
+
+_STARTUP = contextvars.ContextVar("startup", default=False)   # True while init_database runs (even inside the first request)
 
 
 def init_database():
+    tok = _STARTUP.set(True)
+    try: return _init_database()
+    finally: _STARTUP.reset(tok)
+
+
+def _init_database():
     """Create tables, add missing columns, load questions, create teachers. On a normal cold start (nothing changed since the
     last start) this is ONE query instead of dozens, which matters on serverless where every cold start pays for it."""
     sig = _init_signature()
@@ -328,6 +338,8 @@ def init_database():
             db.metadata.drop_all(eng)   # old schema (no grades): reset as agreed
         db.metadata.create_all(eng)
         migrate_columns(eng)
+        if RLS_ON and ADMIN_URI and eng.dialect.name == "postgresql":
+            with eng.begin() as conn: conn.exec_driver_sql(XP_FUNCTION_SQL)   # school-wide XP ranking (names and XP only), see XP_RANK_SQL
     finally:
         if eng is not db.engine: eng.dispose()
     seed(); seed_mult(); seed_supers(); restore_default_teacher_passwords()
@@ -342,7 +354,7 @@ if RLS_ON:
     def _tell_postgres_who_is_asking(sess, transaction, connection):
         """Row-level security needs to know the current user. Set per transaction (so it resets by itself and is pooler-safe)."""
         mode, uid = "system", ""   # outside a request (start-up, scripts) the app acts as itself
-        if has_request_context():
+        if has_request_context() and not _STARTUP.get():
             mode = "auth" if request.endpoint in ("login", "register") else "user"
             raw = session.get("uid")
             uid = str(raw) if isinstance(raw, int) else ""
@@ -700,6 +712,73 @@ def pick_questions(me, subject, limit=150, mode="timed"):
     key = {x.id: (x.id in seen, x.category not in weak, abs(rate.get(x.id, 0.7) - target) + random.random() * 0.3) for x in qs}
     qs.sort(key=lambda x: key[x.id])
     return qs[:limit]
+
+
+# School-wide XP ranking. XP = tests (10 per correct answer + 5 per test) + practice (3 per correct) + question of the day (10).
+# Row-level security hides other grades from a pupil, so with RLS on this runs inside a SECURITY DEFINER function that returns
+# only pupil id, username, avatar, grade, class and total XP (never answers or scores per test).
+XP_RANK_SQL = f"""SELECT u.id AS uid, u.username AS name, u.avatar AS avatar, u.grade AS grade, u.class_id AS class_id, c.name AS class_name,
+  (COALESCE((SELECT SUM(a.score * {XP_PER_CORRECT} + {XP_PER_TEST}) FROM attempt a WHERE a.user_id = u.id), 0)
+ + COALESCE((SELECT SUM(CASE WHEN p.kind = 'qotd' THEN 10 ELSE 3 END) FROM practice_answer p WHERE p.user_id = u.id AND p.is_correct), 0)) AS xp
+FROM "user" u LEFT JOIN classroom c ON c.id = u.class_id
+WHERE NOT COALESCE(u.is_super, false) AND NOT COALESCE(u.archived, false)"""
+XP_FUNCTION_SQL = ("CREATE OR REPLACE FUNCTION app_xp_rank() RETURNS TABLE(uid int, name text, avatar text, grade int, class_id int, class_name text, xp bigint) "
+                   "LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $f$ " + XP_RANK_SQL + " $f$")
+
+
+def xp_board():
+    """Every active pupil in the school with total XP, highest first (ties by name)."""
+    sql = "SELECT * FROM app_xp_rank()" if RLS_ON else XP_RANK_SQL
+    rows = [dict(r._mapping) for r in db.session.execute(text(sql))]
+    for r in rows: r["xp"] = int(r["xp"] or 0)
+    rows.sort(key=lambda r: (-r["xp"], r["name"].lower()))
+    prev, rank = None, 0
+    for i, r in enumerate(rows, 1):
+        if r["xp"] != prev: rank, prev = i, r["xp"]
+        r["rank"] = rank; r["level"] = level_info(r["xp"])["name"]
+    return rows
+
+
+@app.route("/ranking")
+@login_required
+def ranking():
+    me = current_user()
+    allrows = xp_board()
+    scope = request.args.get("scope", "class" if me.class_id and not me.is_super else "grade")
+    if scope not in ("class", "grade", "school", "classes"): scope = "grade"
+    cid = me.class_id
+    if me.is_super:
+        try: cid = int(request.args.get("class_id")) if request.args.get("class_id") else None
+        except ValueError: cid = None
+    my_classes = Classroom.query.filter_by(grade=me.grade).order_by(Classroom.name).all() if me.is_super else []
+    if scope == "class" and not cid: scope = "grade"
+    if scope == "class": rows = [r for r in allrows if r["class_id"] == cid]
+    elif scope == "grade": rows = [r for r in allrows if r["grade"] == me.grade]
+    else: rows = allrows
+    if scope in ("class", "grade"):   # ranks inside the group, not the school
+        prev, rank = None, 0
+        rows = [dict(r) for r in rows]
+        for i, r in enumerate(rows, 1):
+            if r["xp"] != prev: rank, prev = i, r["xp"]
+            r["rank"] = rank
+    class_rows = []
+    if scope == "classes":
+        groups = {}
+        for r in allrows:
+            if r["class_id"]: groups.setdefault((r["class_id"], r["class_name"], r["grade"]), []).append(r["xp"])
+        class_rows = sorted([dict(id=k[0], name=k[1], grade=k[2], pupils=len(v), total=sum(v), avg=round(sum(v) / len(v)))
+                             for k, v in groups.items()], key=lambda x: (-x["avg"], x["name"]))
+        prev, rank = None, 0
+        for i, r in enumerate(class_rows, 1):
+            if r["avg"] != prev: rank, prev = i, r["avg"]
+            r["rank"] = rank
+    mine_all = next((r for r in allrows if r["uid"] == me.id), None)
+    top = rows[:50]
+    mine = next((r for r in rows if r["uid"] == me.id), None)
+    cname = next((r["class_name"] for r in allrows if r["class_id"] == cid), None) if cid else None
+    return render_template("ranking.html", scope=scope, rows=top, total=len(rows), mine=mine if mine and mine not in top else None,
+                           mine_school=mine_all, school_total=len(allrows), class_rows=class_rows, my_classes=my_classes, cid=cid,
+                           class_name=cname, has_class=bool(cid))
 
 
 def xp_extra(uid):

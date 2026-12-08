@@ -9,6 +9,7 @@
 </section>
 
 <div class="controls">
+  <nav class="segmented" aria-label="Other rankings"><a href="{{ url_for('ranking') }}">XP ranking: class, grade, school</a></nav>
   <nav class="segmented" aria-label="Subject">
     {% for key in SUBJECTS %}<a href="{{ url_for('leaderboard', subject=key, period=period, scope=scope) }}" {% if key == subject %}class="on" aria-current="page"{% endif %}>{{ LABELS[key] }}</a>{% endfor %}
   </nav>
