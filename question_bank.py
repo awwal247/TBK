@@ -2110,6 +2110,74 @@ Which of these is hard?|stone|cotton|sponge|pillow
 Which of these is hot?|fire|ice|snow|cold water
 Which of these is cold?|ice|fire|sun|boiling water
 """)
+    b.rows('energy and light', """
+We get light and heat from the ___.|sun|moon|stone|tree
+Which of these is a natural source of light?|sun|lamp|candle|torch
+Which of these is made by people to give light?|lamp|sun|stars|lightning
+A torch gives us ___.|light|water|food|air
+Which one gives us heat?|fire|ice|cold water|snow
+Food gives our body ___.|energy|noise|paint|metal
+Plants need ___ from the sun to grow.|light|noise|plastic|sand
+Which of these gives energy to cook food?|gas|ice|sand|chalk
+We use a bulb to see in the ___.|dark|sun|day|rain
+Which of these gives light at night?|candle|stone|chair|book
+""")
+    b.rows('water and air', """
+Rain is a source of ___.|water|fire|sand|stone
+Which of these is a source of water?|river|chair|road|shoe
+Which water is safe to drink?|clean water|dirty water|muddy water|pond water
+We should keep our drinking water ___.|clean|dirty|muddy|smelly
+We cannot see air, but we can feel it when it ___.|moves|sleeps|melts|freezes
+Moving air is called ___.|wind|rain|soil|fire
+We breathe in ___.|air|soil|stones|sand
+A kite flies high because of the ___.|wind|soil|stone|water
+A balloon gets big when we fill it with ___.|air|sand|soil|stones
+Living things need air, water and ___.|food|stones|plastic|paint
+""")
+    b.rows('soil', """
+Plants grow in the ___.|soil|plastic|iron|glass
+Which of these can we find in soil?|stones|televisions|beds|cars
+Farmers plant crops in the ___.|soil|sky|river|roof
+Worms and ants live in the ___.|soil|sky|clouds|wind
+We use clay soil to make ___.|pots|shoes|books|glasses
+Which of these is good for planting?|rich soil|hard stone|iron|plastic
+""")
+    b.rows('colours and road signs', """
+What colour is a ripe banana?|yellow|blue|black|white
+What colour is grass?|green|red|blue|white
+What colour is the sky on a clear day?|blue|green|red|black
+On a traffic light, red means ___.|stop|go|run|sleep
+On a traffic light, green means ___.|go|stop|sit|sleep
+On a traffic light, yellow means get ___.|ready|lost|wet|dirty
+We cross the road at the ___ crossing.|zebra|lion|goat|dog
+A zebra crossing has black and ___ stripes.|white|red|blue|green
+Which colour tells us to stop?|red|green|blue|pink
+Which colour tells us to go?|green|red|black|grey
+""")
+    b.rows('simple machines and technology', """
+A machine helps us to do work more ___.|easily|badly|sadly|loudly
+Which of these is a simple machine?|wheel|cloud|rain|soil
+A see-saw is an example of a ___.|lever|wheel|bulb|book
+A wheelbarrow helps us to ___.|carry loads|catch fish|cook food|write
+Scissors are used to ___.|cut paper|wash plates|fry eggs|sweep
+Technology helps to make our work ___.|easier|harder|sadder|louder
+Which of these is an electrical gadget at home?|fan|spoon|broom|bucket
+Which gadget keeps food cold?|fridge|iron|fan|radio
+A radio helps us to ___.|listen to news|wash clothes|sweep|cook
+We use an iron to ___ clothes.|press|wash|cut|sew
+""")
+    b.rows('transport and roads', """
+A bus moves on the ___.|road|water|clouds|ice
+A boat moves on ___.|water|road|sand|grass
+An aeroplane moves through the ___.|air|soil|river|road
+Which of these is land transport?|bicycle|ship|aeroplane|canoe
+Which of these is water transport?|ship|bus|train|bicycle
+Which of these is air transport?|helicopter|truck|boat|bicycle
+Before we cross the road, we look ___.|both ways|at the sky|at our shoes|at the shops
+It is safe to play on the ___.|playground|road|railway line|highway
+Vehicles and people move on a ___.|road|bed|table|cup
+Which of these is a safe place to cross the road?|zebra crossing|the middle of a bend|a busy junction|behind a bus
+""")
     return b.done()
 
 
@@ -2182,6 +2250,110 @@ The sun rises in the ___.|east|west|north|south
 The sun sets in the ___.|west|east|north|south
 The Earth goes round the ___.|sun|moon|stars|clouds
 Which one is a star?|the sun|the moon|a cloud|a kite
+""")
+    b.rows('plants around us', """
+Which part of a plant holds it in the soil?|root|leaf|flower|fruit
+The part of a plant that makes food is the ___.|leaf|root|stone|petal
+A big plant with a hard trunk is a ___.|tree|weed|flower|bean
+Spinach leaves are the ___ part of a plant that we eat.|leaf|root|seed|fruit
+Carrots are ___.|roots|leaves|seeds|flowers
+Mango is a ___.|fruit|root|leaf|stem
+We get wood from ___.|trees|grass|rivers|stones
+We use cotton from plants to make ___.|clothes|plastic|iron|glass
+Which of these is a plant that we eat?|yam|chair|cup|bucket
+Plants give us fresh ___ to breathe.|air|sand|dust|smoke
+""")
+    b.rows('seeds and growing', """
+A seed needs water, air and ___ to grow.|warmth|noise|metal|paper
+A seed that begins to grow is said to ___.|germinate|melt|sink|burn
+Which of these is a seed?|bean|stone|marble|button
+Seeds grow into new ___.|plants|stones|animals|toys
+Where do we plant seeds?|in soil|on a roof|in a fire|in a plate
+A seedling is a ___ plant.|young|dead|old|plastic
+A plant that is never watered will ___.|dry up and die|grow faster|sing|fly
+Which of these is needed for plants to grow well?|sunlight|noise|smoke|plastic
+""")
+    b.rows('harmful substances and rest', """
+Which of these is harmful if we drink it?|kerosene|water|milk|fruit juice
+We should take medicine only when a doctor or ___ gives it to us.|a parent|a stranger|a friend|a child
+Which of these is safe to do?|ask a parent before taking medicine|drink kerosene|taste strange powder|eat unknown berries
+Cigarettes harm our ___.|lungs|shoes|hair|nails
+Cigarettes, alcohol and hard drugs are ___ substances.|harmful|safe|healthy|sweet
+Rest and sleep help our body to grow and get ___.|strong|weak|dirty|cold
+Which of these helps our body to get strong?|enough sleep|fighting|staying hungry|playing all night
+Keep bleach and kerosene ___ from small children.|away|close|near|next
+""")
+    b.rows('computers and IT devices', """
+The screen of a computer is called the ___.|monitor|mouse|keyboard|printer
+We use a ___ to type letters.|keyboard|monitor|speaker|screen
+The small device we move to point on the screen is the ___.|mouse|printer|monitor|speaker
+A computer is a machine that works with ___.|electricity|wind|stones|soil
+Which of these is an IT device?|mobile phone|broom|bucket|mat
+A ___ prints words on paper.|printer|monitor|mouse|speaker
+We listen to sound from a computer through the ___.|speaker|monitor|mouse|keyboard
+A tablet is also an ___ device.|IT|farm|kitchen|sports
+Which is the safe way to use a computer?|keep drinks away from it|pour water on it|hit the keys hard|use it with wet hands
+""")
+    b.rows('soil, colours and sound', """
+Sandy soil feels rough and ___.|loose|sticky|slippery|wet always
+Soil that is sticky when wet is ___ soil.|clay|sandy|rocky|dry
+Pots are made from ___ soil.|clay|sandy|rocky|dusty
+Which colours mix to make green?|blue and yellow|red and white|black and white|red and blue
+Red and yellow make ___.|orange|green|purple|brown
+Red and blue make ___.|purple|orange|green|pink
+The three main colours are red, blue and ___.|yellow|green|black|white
+Sound is made when something shakes very quickly. This is called ___.|vibration|evaporation|erosion|rusting
+A drum makes sound when we ___ it.|beat|paint|wash|freeze
+Sound is a form of ___.|energy|water|soil|plant
+""")
+    b.rows('water uses and purification', """
+Water from a stream may be dirty, so we should ___ it before drinking.|boil or filter|throw it|colour it|freeze it
+Which of these makes dirty water clean?|filtering|painting|burying|shaking only
+Boiling water kills ___.|germs|stones|fish|trees
+Which of these is a source of water?|borehole|stove|bed|lamp
+Packaged water comes in sachets and ___.|bottles|baskets|sacks|boxes
+Which of these dissolves in water?|salt|sand|stone|oil
+Which of these can float in the air?|feather|stone|coin|iron nail
+Which of these floats on water?|cork|coin|stone|key
+""")
+    b.rows('pollution', """
+Pollution means making our environment ___.|dirty|clean|bright|cool
+Smoke from burning rubbish pollutes the ___.|air|water|moon|sun
+Throwing rubbish into a river pollutes the ___.|water|moon|stars|sun
+Dumping rubbish on the ground pollutes the ___.|land|sky|sun|moon
+Very loud noise is called ___ pollution.|noise|air|water|land
+Which is a way to stop pollution?|put rubbish in the bin|burn tyres|throw waste in the river|dump waste anywhere
+Which of these can make a river dirty?|rubbish|clean sand|a fish|rainwater
+Why should we not litter?|it makes the place dirty|it makes the place neat|it helps plants|it makes us rich
+Pollution can make us ___.|sick|strong|taller|faster
+""")
+    b.rows('first aid', """
+First aid is the help we give ___.|before a doctor arrives|after one year|only to animals|only at night
+A first aid box contains plasters and ___.|bandages|hammers|books|shoes
+We use a plaster to cover a small ___.|cut|book|table|ball
+Which of these is found in a first aid box?|bandage|football|pencil|spoon
+If you get a small cut, you should first ___.|wash it with clean water|rub dirt on it|ignore it|bite it
+Who should you tell if a friend is badly hurt?|a teacher or an adult|nobody|a stranger|a bird
+Cotton wool is used to ___ a wound.|clean|cook|write on|sweep
+A first aid box should be kept where it is ___.|easy to reach|hidden away|in the river|under heavy stones
+""")
+    b.rows('games and athletics', """
+In basketball we throw the ball into the ___.|hoop|river|bag|pit
+Which sport is done in water?|swimming|volleyball|jumping|boxing
+In the long jump we jump as ___ as we can.|far|high|slowly|backwards
+In the high jump we jump over a ___.|bar|river|bench|wall
+Before we exercise we should do ___.|warm-up exercises|nothing|fighting|a heavy meal
+Before swimming we must obey the ___ rules.|safety|dancing|cooking|farming
+We swim safely when an ___ is watching.|adult|stranger|dog|ant
+Which of these is a ball game?|basketball|swimming|long jump|high jump
+In the long jump we land in a ___.|sand pit|tarred road|concrete floor|drain
+""")
+    b.rows('clay and moulding', """
+We can mould objects from ___.|clay|iron|wind|smoke
+Before moulding, clay is mixed with a little ___.|water|oil|sand|stones
+Clay pots are ___ to make them hard.|baked|frozen|painted only|washed
+Which of these can be made from clay?|pot|rope|cloth|candle
+After using clay, we should keep it ___ so that it does not dry out.|covered|in the sun|open|in the fire
 """)
     return b.done()
 
@@ -2264,6 +2436,112 @@ Rubbing surfaces make ___, which slows things down.|friction|gravity|light|sound
 Which of these is a simple machine?|lever|computer|radio|television
 A seesaw is an example of a ___.|lever|pulley|wheel|screw
 Sound is made by things that ___.|vibrate|shine|melt|freeze
+""")
+    b.rows('measurement', """
+We measure length with a ___.|ruler|clock|kettle|thermometer
+The unit for measuring length is the ___.|metre|kilogram|litre|second
+We use a weighing scale to measure ___.|mass|length|time|heat
+The unit of mass is the ___.|kilogram|metre|litre|hour
+We use a clock to measure ___.|time|mass|length|heat
+There are ___ minutes in one hour.|60|30|100|24
+There are ___ hours in one day.|24|12|60|7
+100 centimetres make one ___.|metre|kilometre|millimetre|kilogram
+1000 grams make one ___.|kilogram|litre|metre|second
+A tailor uses a tape measure to measure ___.|length|mass|time|heat
+A stopwatch measures ___.|short periods of time|mass|length|volume
+""")
+    b.rows('energy and mirrors', """
+The sun gives us light and ___ energy.|heat|sound|chemical|none
+A ringing bell gives ___ energy.|sound|heat|light|none
+A burning candle gives light and ___.|heat|sound|water|soil
+A radio changes electrical energy into ___ energy.|sound|chemical|water|soil
+Wind is moving air that can turn a ___.|windmill|stove|fridge|bulb
+An electric bulb changes electricity into ___.|light|water|sand|food
+We get energy from ___.|food|stone|plastic|iron
+In a mirror, your right hand looks like your ___ hand.|left|right|third|hidden
+A mirror forms an ___ of an object.|image|echo|odour|taste
+Which of these shows a clear image of you?|mirror|wood|cardboard|brick
+Mirrors reflect ___.|light|sound|soil|rain
+""")
+    b.rows('types of technology', """
+Technology is the use of knowledge and tools to solve ___.|problems|riddles|clouds|colours
+Using a hoe and cutlass to farm is an example of ___ technology.|traditional|digital|space|nuclear
+A tractor is an example of ___ technology.|modern|stone-age|no|rock
+Which of these is an example of modern technology?|computer|clay pot|grinding stone|hoe
+Technology helps us to do work faster and ___.|easier|harder|slower|sadder
+Mobile phones help us to ___.|communicate|dig|cook|sweep
+Which of these is a use of technology in transport?|aeroplane|broom|mat|mortar
+Which of these was made by people using technology?|bridge|river|mountain|rain
+The wheel made it easy for people to ___ loads.|move|eat|paint|sing
+""")
+    b.rows('computer parts and software', """
+The main box that holds the CPU is the ___.|system unit|monitor|keyboard|mouse
+Parts of the computer that we can touch are called ___.|hardware|software|programs|apps
+Programs that make a computer work are called ___.|software|hardware|cables|wires
+Windows is an example of an ___ system.|operating|eating|growing|cooking
+Which of these is hardware?|mouse|Microsoft Word|Windows|Paint
+Which of these is software?|Microsoft Word|monitor|keyboard|printer
+The CPU is the ___ of the computer.|brain|leg|eye|hand
+Early computers were as big as a ___.|room|pencil|coin|shoe
+First generation computers used vacuum ___.|tubes|screens|phones|keys
+Printers are ___ devices.|output|input|storage|sports
+Microsoft Word is used for ___.|typing documents|playing football|cooking|farming
+""")
+    b.rows('athletics and ball games', """
+Track events are done on the running ___.|track|pool|pitch|pit
+Which of these is a track event?|100 metres race|long jump|high jump|javelin
+Which of these is a field event?|javelin|100 metres race|relay|hurdles
+In a relay race, runners pass a ___.|baton|ball|rope|bat
+A football team has ___ players on the pitch.|11|5|6|9
+The player who stops goals is the ___.|goalkeeper|referee|coach|captain
+The person who controls a football match is the ___.|referee|coach|goalkeeper|captain
+Tennis is played with a ___.|racket|club|stick|rope
+Only the goalkeeper may use the hands inside the ___ area.|penalty|kitchen|market|garden
+A basketball team has ___ players on the court.|5|11|7|9
+Before playing sports we should do ___.|warm-up exercises|nothing|a heavy meal|a long sleep
+""")
+    b.rows('air and wind', """
+Moving air is called ___.|wind|rain|steam|smoke
+Wind can turn a ___.|windmill|bulb|fridge|ruler
+Strong winds can ___ houses and trees.|damage|build|paint|clean
+A weather vane shows the ___ of the wind.|direction|colour|weight|sound
+Wind helps ___ to fly.|kites|stones|fish|cars
+A gentle wind is called a ___.|breeze|storm|flood|hurricane
+A very strong wind with rain is a ___.|storm|breeze|drizzle|dew
+Wet clothes dry faster on a ___ day.|windy and sunny|rainy|cold and cloudy|dark
+We cannot see air, but we can ___ it when it moves.|feel|taste|paint|weigh
+""")
+    b.rows('water', """
+Pure water has no colour, no taste and no ___.|smell|weight|shape|name
+Water takes the shape of its ___.|container|colour|weight|taste
+Drinking dirty water can cause ___.|cholera|growth|sleep|laughing
+Which method removes solid dirt from water?|filtering|singing|folding|painting
+Packaged water that is safe has a ___ number on the pack.|NAFDAC|football|bus|house
+Water changes to steam when it is ___.|heated|frozen|painted|dried
+Water becomes ice when it is ___.|frozen|boiled|heated|dried
+Liquid water changes to gas by ___.|evaporation|freezing|melting|rusting
+We use a measuring ___ to measure liquids.|cylinder|ruler|clock|bag
+""")
+    b.rows('plants and animals as living things', """
+Living things grow, breathe, feed, move and ___.|reproduce|rust|melt|float
+Plants make their own food by ___.|photosynthesis|digestion|erosion|evaporation
+Cows give us ___.|milk|cotton|salt|metal
+Goats eat grass, so they are ___ eaters.|plant|meat|stone|paper
+Plants give us ___ for building houses.|timber|iron|plastic|glass
+The skin of animals is used to make leather bags and ___.|shoes|paper|glass|salt
+Living things need food, water and ___ to stay alive.|air|stones|metals|plastics
+Which of these is a characteristic of animals?|they move from place to place|they make food from sunlight|they have roots|they stay in one place
+""")
+    b.rows('pollution and first aid', """
+Pollution is the addition of harmful things into the ___.|environment|stomach|kitchen|bucket
+Burning tyres causes ___ pollution.|air|noise|water|none
+Oil spills pollute ___.|water|only the moon|only the stars|only the sun
+A way to reduce pollution is to ___.|plant trees|burn waste|dump rubbish in drains|use more smoke
+Blocked drains cause ___ when it rains.|flooding|dry weather|earthquakes|sunshine
+Loud music in the street causes ___ pollution.|noise|air|land|water
+A person who gives first aid is called a ___.|first aider|farmer|driver|pilot
+Which of these is used to clean a wound?|antiseptic|petrol|ink|pepper
+To stop a bleeding wound, we ___ it with a clean cloth.|press|rub|wash with oil|tie with wire
 """)
     return b.done()
 
@@ -2358,6 +2636,112 @@ The Moon shines because it reflects light from the ___.|Sun|stars|Earth|clouds
 """)
     b.rows("health", """
 Typhoid is caught by eating or drinking ___.|contaminated food or water|too much sugar|cold air|sunlight
+""")
+    b.rows('changes', """
+Melting ice is a ___ change.|temporary|permanent|harmful|hidden
+Burning wood is a ___ change.|permanent|temporary|reversible|small
+A change that cannot be reversed is called a ___ change.|permanent|temporary|cold|simple
+Which of these is a permanent change?|cooking an egg|melting ice|stretching rubber|freezing water
+Which of these is a temporary change?|freezing water|burning paper|baking bread|rusting iron
+The falling of leaves in the dry season is a change in ___.|plants|animals|rocks|water
+A plant produces flowers before it produces ___.|fruits|roots|stones|soil
+A young frog is called a ___.|tadpole|puppy|chick|calf
+The young of a butterfly is called a ___.|caterpillar|tadpole|chick|calf
+A young cow is called a ___.|calf|kid|lamb|chick
+A young goat is called a ___.|kid|lamb|calf|foal
+""")
+    b.rows('weather', """
+Which of these is a type of weather?|rainy|loamy|sandy|stony
+A thermometer measures ___.|temperature|rainfall|wind speed|time
+A rain gauge measures ___.|rainfall|temperature|wind|time
+A wind vane shows the ___ of the wind.|direction|rainfall|temperature|time
+Which instrument measures air pressure?|barometer|thermometer|rain gauge|wind vane
+A cloud with raindrops on a weather chart means ___ weather.|rainy|sunny|windy|snowy
+A sun symbol on a weather chart means ___ weather.|sunny|rainy|cloudy|windy
+Nigeria has two main seasons: the rainy season and the ___ season.|dry|snowy|frozen|icy
+The harmattan is a ___ wind.|dry and dusty|wet and warm|snowy|salty
+Weather records help us to ___ our activities.|plan|forget|break|hide
+""")
+    b.rows('road safety and accidents', """
+An accident is an event that happens ___.|suddenly and unexpectedly|on purpose|slowly|only at night
+A common cause of road accidents is ___.|overspeeding|walking|sleeping at home|reading
+Using a phone while driving can cause an ___.|accident|exam|rainbow|election
+Road safety officers in Nigeria belong to the ___.|FRSC|WAEC|NNPC|NEPA
+Pedestrians should cross the road at a ___.|zebra crossing|bend in the road|top of a hill|busy junction
+Car passengers should always fasten their ___.|seat belts|shoes|bags|hats
+A motorcyclist should wear a ___.|crash helmet|cap|scarf|slippers
+Which traffic light tells drivers to stop?|red|green|blue|white
+Ignoring road signs can lead to ___.|accidents|good health|rain|sleep
+Overloading a vehicle is ___.|dangerous|safe|good|cheap
+""")
+    b.rows('computers and ICT', """
+ICT means Information and ___ Technology.|Communication|Cooking|Colour|Calculation
+Which of these is an ICT gadget?|mobile phone|hoe|broom|stool
+Starting a computer is called ___.|booting|baking|bouncing|boiling
+Starting a computer that is switched off is a ___ boot.|cold|warm|hot|dry
+Raw facts and figures are called ___.|data|software|hardware|power
+Data that has been processed and is meaningful is called ___.|information|noise|dust|waste
+A computer works in three steps: input, process and ___.|output|outing|inning|outside
+Which gadget can we use to watch videos on the internet?|smartphone|stove|bucket|mat
+Hardware is the part of the computer that we can ___.|touch|forget|eat|smell
+Which of these is an example of software?|Microsoft Word|monitor|mouse|CPU
+""")
+    b.rows('water cycle', """
+Water changing from liquid to vapour is called ___.|evaporation|condensation|freezing|melting
+Water vapour turning into tiny drops of water is called ___.|condensation|evaporation|melting|erosion
+Clouds are formed by ___.|condensation|erosion|digestion|photosynthesis
+Rain falling from clouds is called ___.|precipitation|evaporation|condensation|erosion
+The heat that causes evaporation comes from the ___.|sun|moon|stars|wind
+When water freezes it changes to ___.|ice|steam|oil|smoke
+The sun heats water in rivers and seas and it changes into ___.|water vapour|ice|soil|oil
+The never-ending movement of water between earth and sky is the ___ cycle.|water|rock|plant|food
+The unit for measuring liquid volume is the ___.|litre|kilogram|metre|second
+""")
+    b.rows('vehicles and energy sources', """
+A vehicle is a machine used to carry people and ___.|goods|stones only|air|rain
+Which of these is a land vehicle?|lorry|ship|aeroplane|canoe
+A ship is a ___ vehicle.|water|land|air|rail
+Most cars use petrol or ___ as fuel.|diesel|water|sand|sugar
+The part that makes a vehicle move is the ___.|engine|seat|window|mirror
+Which of these is a renewable source of energy?|the sun|petrol|coal|diesel
+Solar panels change sunlight into ___.|electricity|rain|oil|wind
+A wind turbine uses moving air to produce ___.|electricity|petrol|coal|water
+The Kainji Dam uses flowing ___ to produce electricity.|water|wind|sunlight|coal
+Petrol and diesel come from ___.|crude oil|rivers|clouds|rocks only
+Energy is the ability to do ___.|work|nothing|sleep|laugh
+""")
+    b.rows('first aid and body care', """
+A thermometer in a first aid box measures body ___.|temperature|mass|length|time
+Teeth are used for biting and ___.|chewing|smelling|hearing|seeing
+The tongue helps us to taste and ___.|speak|see|hear|smell
+We should brush our teeth at least ___ a day.|twice|never|ten times|once a week
+Sugary foods can cause tooth ___.|decay|growth|colour|music
+Which of these keeps teeth healthy?|brushing and avoiding too many sweets|eating sweets all day|never brushing|biting hard stones
+Gloves in a first aid box protect the helper's ___ from germs.|hands|shoes|hair|bag
+Which of these is a locomotor movement?|running|standing still|sitting|stretching
+Which of these is a non-locomotor movement?|bending|running|hopping|skipping
+""")
+    b.rows('races and ball games', """
+A 5000 metres race is a ___ distance race.|long|short|middle|jump
+A 100 metres race is a ___ race.|sprint|marathon|middle|long
+A marathon is about ___ kilometres long.|42|10|5|100
+In volleyball players hit the ball over a ___.|net|wall|river|pit
+A volleyball team has ___ players on the court.|6|5|11|7
+Dribbling in basketball means ___ the ball.|bouncing|kicking|hiding|eating
+A basketball team has ___ players on the court.|5|6|11|7
+Drinking water after a race helps to replace lost ___.|water|shoes|sound|colour
+In a long race, runners should pace themselves to save ___.|energy|shoes|colour|noise
+""")
+    b.rows('measuring and shapes', """
+We measure liquids with a ___.|measuring cylinder|ruler|scale|clock
+1000 millilitres make one ___.|litre|metre|kilogram|gram
+A square has ___ equal sides.|4|3|5|2
+A triangle has ___ sides.|3|4|5|6
+A circle can be drawn using a pair of ___.|compasses|scissors|tongs|pliers
+A tool for cutting paper shapes is ___.|scissors|ruler|pencil|eraser
+The opposite sides of a rectangle are ___.|equal|different|curved|missing
+A tool for drawing straight lines is a ___.|ruler|compass|scissors|eraser
+Cutting tools should be used ___.|carefully|carelessly|while running|while playing
 """)
     return b.done()
 
@@ -2456,6 +2840,156 @@ Lack of protein in children causes ___.|kwashiorkor|scurvy|rickets|malaria
 Lack of vitamin D or calcium can cause ___.|rickets|scurvy|anaemia|goitre
 Lack of iron in the blood causes ___.|anaemia|rickets|scurvy|goitre
 Which of these diseases can spread from person to person?|malaria|rickets|kwashiorkor|scurvy
+""")
+    b.rows('programming language', """
+A set of instructions that tells a computer what to do is a ___.|program|poem|picture|puzzle
+The person who writes computer programs is a ___.|programmer|pilot|painter|plumber
+Which of these is a programming language?|Python|Facebook|Google Chrome|Windows
+Scratch is a programming language that uses coloured ___.|blocks|pencils|stones|books
+A step-by-step plan for solving a problem is an ___.|algorithm|alphabet|antenna|album
+A diagram that shows the steps of a process is a ___.|flowchart|calendar|timetable|map
+A mistake in a program is called a ___.|bug|bee|worm|bat
+Finding and fixing mistakes in a program is called ___.|debugging|baking|booting|browsing
+Which of these is a programming language?|Java|Jupiter|Juice|Joint
+The language that a computer understands is made of 0 and 1 and is called ___ code.|binary|colour|secret|picture
+HTML is used to build ___.|web pages|houses|roads|cars
+A program works only if its instructions are in the correct ___.|order|colour|size|price
+""")
+    b.rows('creativity', """
+Creativity is the ability to think of new ___.|ideas|rules|problems|stones
+Making a toy car from waste bottles shows ___.|creativity|laziness|pollution|fear
+Which of these is a creative activity?|drawing and painting|sleeping|shouting|complaining
+Using old things to make new useful things is called ___.|recycling|erosion|pollution|melting
+Which of these helps us to be creative?|trying new ideas|giving up|fear of mistakes|copying always
+Weaving baskets, pottery and beadwork are examples of ___.|crafts|sports|diseases|machines
+An artist uses a ___ to paint.|brush|hammer|ruler|bucket
+A person who designs and builds new things is an ___.|inventor|spectator|visitor|passenger
+Adire cloth dyeing is an example of Nigerian ___.|creative art|sports|bad habit|machine
+Which of these shows an original idea?|inventing a new game|copying a friend's work exactly|breaking a toy|doing nothing
+Mixing colours to get new ones is part of ___.|art|football|farming|mining
+""")
+    b.rows('rhythmic activities', """
+Rhythm is a regular ___ in music or movement.|beat|colour|taste|smell
+Which of these is a rhythmic activity?|dancing|sleeping|reading silently|sitting still
+Skipping with a rope is a ___ activity.|rhythmic|silent|slow|dangerous
+The dundun, or talking drum, is popular among the ___ people.|Yoruba|Maasai|Inuit|Zulu
+Clapping in time with a song shows a sense of ___.|rhythm|colour|smell|taste
+Atilogwu is a lively dance of the ___ people.|Igbo|Yoruba|Hausa|Tiv
+Swange is a dance of the ___ people.|Tiv|Igbo|Yoruba|Efik
+Aerobics, gymnastics and dance are examples of ___.|rhythmic activities|ball games|field events|swimming strokes
+Before rhythmic activities we should do a ___.|warm-up|heavy meal|fight|long sleep
+A steady beat in music is also called the ___.|pulse|pot|pit|path
+Skipping a rope improves ___ and heart health.|coordination|eyesight|hair|nails
+""")
+    b.rows('erosion', """
+Erosion is the wearing away and carrying away of ___ by water, wind or ice.|soil|plastic|metal|glass
+Which of these causes soil erosion?|heavy rainfall|laughing|singing|drinking water
+Which of these can prevent erosion?|planting trees and grass|cutting down trees|bush burning|overgrazing
+Removing plants from the land makes erosion ___.|worse|better|slower|impossible
+Large channels cut into the land by running water are called ___.|gullies|ponds|hills|roads
+Wind erosion is common in ___ areas.|dry|swampy|rainforest|wet
+Making steps on hillsides, called terracing, helps to ___ erosion.|reduce|increase|cause|hide
+Which of these is a human cause of erosion?|deforestation|rain|wind|sunshine
+Bare soil is easily eroded because it has no ___ to hold it.|plant roots|rain|sun|wind
+Erosion can destroy farmlands and ___.|roads|rainfall|sunlight|stars
+Building drainage channels helps to ___ erosion.|control|start|increase|hide
+South-eastern Nigeria is known for serious gully ___.|erosion|volcanoes|snowfall|earthquakes
+""")
+    b.rows('pollution', """
+Pollution is the presence of harmful substances in the ___.|environment|school bag|mouth|book
+Smoke from vehicles and factories causes ___ pollution.|air|land|water|noise
+Dumping refuse on the roadside causes ___ pollution.|land|air|noise|sound
+Oil spills in rivers and seas cause ___ pollution.|water|noise|light|heat
+Loud generators and car horns cause ___ pollution.|noise|land|water|soil
+Acid rain is caused by polluted ___.|air|soil|stones|food
+Too much carbon dioxide in the air causes global ___.|warming|cooling|freezing|growing
+Which of these reduces pollution?|recycling waste|burning plastics|dumping waste in drains|using more petrol
+Plastic bags that are thrown away can block drains and cause ___.|floods|sunshine|rainbows|snow
+Polluted water can spread ___.|cholera and typhoid|stronger bones|good hearing|better sight
+Which of these is a type of pollution?|noise|sweet|colourful|friendly
+Burning rubbish and smoking are examples of ___ pollution.|air|water|noise|light
+""")
+    b.rows('internet', """
+The Internet is a worldwide network of connected ___.|computers|roads|rivers|markets
+A program for browsing websites is called a ___.|web browser|word processor|calculator|painter
+Which of these is a web browser?|Google Chrome|Microsoft Word|Windows|Paint
+An electronic message sent over the internet is an ___.|email|envelope|egg|empire
+The address of a website is called a ___.|URL|SUV|ATM|TV
+A search engine helps us to ___ information online.|find|burn|wash|cook
+Which of these is a search engine?|Google|Microsoft Excel|Paint|Notepad
+WWW stands for World Wide ___.|Web|Water|Wind|Way
+We should never share our ___ with strangers online.|password|favourite colour|shoe size|class
+Which of these is a safe online habit?|telling a parent if something upsets you|sharing your password|meeting online strangers alone|opening unknown links
+Wi-Fi and mobile data are ways to ___ to the internet.|connect|burn|dig|weigh
+Cyberbullying means ___ others online.|harassing|helping|teaching|praising
+""")
+    b.rows('file extensions', """
+A file extension is the group of letters after the ___ in a file name.|dot|comma|bracket|slash
+The extension .docx is used for ___ files.|Microsoft Word|pictures|music|videos
+A file ending with .jpg is a ___.|picture|song|video|spreadsheet
+A file ending with .mp3 is an ___ file.|audio|image|text|zip
+A file ending with .mp4 is a ___ file.|video|audio|Word|zip
+PDF stands for Portable ___ Format.|Document|Drawing|Digital|Data
+The extension .xlsx belongs to a ___ file.|spreadsheet|picture|video|song
+The extension .pptx belongs to a ___.|presentation|photograph|song|game
+The extension .txt is for a ___ file.|plain text|picture|video|music
+The extension .exe is for a ___ that can run.|program|picture|song|letter
+Files ending with .zip are ___ files.|compressed|printed|painted|frozen
+Which extension is for pictures?|.png|.mp3|.docx|.xlsx
+Which extension is for music?|.mp3|.jpg|.pptx|.txt
+""")
+    b.rows('athletics field events', """
+The javelin is a ___ that is thrown.|spear|ball|rope|bat
+Which of these is a field event?|shot put|100 metres race|relay|hurdles
+The discus is shaped like a flat ___.|disc|spear|ball|rod
+In the shot put, athletes ___ a heavy metal ball.|push|kick|roll|bounce
+The triple jump has the hop, the step and the ___.|jump|skip|throw|run
+In the pole vault, athletes use a long ___.|pole|rope|bat|net
+Which event uses a landing sand pit?|long jump|discus|javelin|shot put
+Which of these is a throwing event?|discus|long jump|high jump|triple jump
+Which of these is a jumping event?|high jump|discus|javelin|shot put
+In the high jump, athletes are judged by the ___ they clear.|height|colour|noise|speed
+Chioma Ajunwa won Nigeria's first individual Olympic gold in the ___ in 1996.|long jump|high jump|triple jump|pole vault
+""")
+    b.rows('ball games', """
+Which game is played over a high net by teams of six?|volleyball|football|cricket|hockey
+In football, only the ___ may handle the ball inside the penalty area.|goalkeeper|referee|captain|coach
+A football team has ___ players on the pitch.|11|9|15|7
+Table tennis is also called ___.|ping-pong|squash|polo|golf
+In cricket, the player who hits the ball is the ___.|batsman|goalkeeper|referee|umpire
+A game played with a racket and a shuttlecock is ___.|badminton|football|handball|polo
+In handball, players throw the ball with their ___.|hands|feet|heads|elbows only
+The official who controls a match is the ___.|referee|coach|manager|fan
+Which of these is NOT a ball game?|long jump|football|volleyball|tennis
+Sportsmanship means ___.|playing fairly and respecting others|cheating|fighting|boasting
+In tennis, points are won by hitting the ball over the ___.|net|river|pit|fence
+""")
+    b.rows('flowering plants', """
+The part of a flower that attracts insects is the ___.|petal|root|stem|seed
+The ___ protects the flower bud.|sepal|petal|stamen|stigma
+A flower develops into a ___ after fertilisation.|fruit|root|leaf|stem
+The ovary becomes the ___.|fruit|petal|stem|leaf
+Ovules become ___.|seeds|roots|fruit|petals
+The sticky top of the pistil is the ___.|stigma|anther|petal|sepal
+Which of these is a flowering plant?|hibiscus|moss|fern|mushroom
+The stem carries water up from the ___.|roots|petals|anthers|stigma
+Flowers produce seeds for ___.|reproduction|erosion|pollution|evaporation
+Seeds are protected inside the ___.|fruit|root|petal|sepal
+Bright colours and sweet scent attract ___ to flowers.|insects|stones|rain|fish
+""")
+    b.rows('pollination', """
+Pollination is the transfer of pollen from the anther to the ___.|stigma|root|petal|stem
+Which of these is a pollinating agent?|bee|iron|plastic|soil
+Pollen carried to a flower of a different plant of the same kind is ___ pollination.|cross|self|false|dry
+Pollen transferred within the same flower is ___ pollination.|self|cross|wind|insect
+Flowers pollinated by wind usually have ___ petals.|small and dull|large and bright|sweet-scented|nectar-filled
+Insects visit flowers to collect ___.|nectar|stones|water|soil
+Maize and grasses are mostly pollinated by ___.|wind|bees|birds|bats
+After pollination, the next stage is ___.|fertilisation|germination|erosion|evaporation
+Fertilisation happens when the male cell joins the ___.|ovule|petal|sepal|stem
+Wind-pollinated flowers produce large amounts of light ___.|pollen|petals|nectar|fruit
+Seeds can be dispersed by wind, water, animals and ___.|exploding pods|painting|singing|cooking
+Without pollinators like bees, many crops would produce less ___.|fruit|rain|wind|sunlight
 """)
     return b.done()
 
